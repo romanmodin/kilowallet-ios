@@ -31,8 +31,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Releas
 app="$archive/Products/Applications/Kilowallet.app"
 xcrun lipo "$app/Kilowallet" -verify_arch arm64
 python3 -I "$helper/check-unsigned-bundle.py" "$app" "$number"
-ditto -c -k --keepParent "$archive" "$receipt/Kilowallet.xcarchive.zip"
+ditto -c -k --norsrc --noextattr --keepParent "$archive" "$receipt/Kilowallet.xcarchive.zip"
 (cd "$receipt" && shasum -a 256 Kilowallet.xcarchive.zip > SHA256SUMS)
+python3 -I "$helper/check-archive-handoff.py" "$receipt/Kilowallet.xcarchive.zip" \
+  "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" "$number" > "$receipt/archive-check.json"
 python3 -I - "$receipt" "$number" "$source_sha" "$source_tree" <<'PY'
 import json, os, sys
 from pathlib import Path
