@@ -6,15 +6,19 @@ on:
       screen:
         description: 'Screen verification scope'
         type: choice
-        options: [all, review]
+        options: [all, review, rc8-unsigned]
         default: all
+      reserved_build:
+        description: 'For rc8-unsigned only: publisher build number already reserved in the Apple ledger'
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   review:
-    if: ${{ inputs.screen != 'review' }}
+    if: ${{ inputs.screen == 'all' }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -56,6 +60,7 @@ jobs:
             build/audit-xcodebuild.log
 
   screens:
+    if: ${{ inputs.screen != 'rc8-unsigned' }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -94,3 +99,35 @@ jobs:
             build/simulator.log
             core/build/test-results/
             core/build/reports/tests/
+
+  rc8-unsigned:
+    if: ${{ inputs.screen == 'rc8-unsigned' && github.repository == 'romanmodin/kilowallet-ios' }}
+    runs-on: macos-15
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Fetch the pinned publisher Lightning artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/romanmodin/kilowallet-ios/actions/artifacts/13926151586/zip > "$RUNNER_TEMP/rc8-lnd-artifact.zip"
+      - name: Build the pinned unsigned device archive
+        env:
+          RESERVED_BUILD: ${{ inputs.reserved_build }}
+        run: bash docs/release-evidence/rc8/produce-unsigned.sh "$RESERVED_BUILD"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc8-unsigned-handoff
+          path: ${{ runner.temp }}/kilowallet-unsigned.*/handoff/
+          if-no-files-found: error
+          compression-level: 0
