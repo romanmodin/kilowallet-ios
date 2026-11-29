@@ -794,5 +794,11 @@
   "The saved JoinBlaket commitment history could not be read or saved. Nothing was signed or sent.": "No se pudo leer o guardar el historial de compromisos de JoinBlaket. No se ha firmado ni enviado nada.",
   "added": "añadido",
   "testing…": "probando…",
-  "Could not save RPC settings.": "No se pudo guardar la configuración RPC."
+  "Could not save RPC settings.": "No se pudo guardar la configuración RPC.",
+  "Node settings were not changed.": "No se ha cambiado la configuración del nodo.",
+  " Where do I copy the address?": " ¿Dónde copio la dirección?",
+  "NOT on BLAKE2b": "NO está en BLAKE2b",
+  "REMOVE MY NODE": "QUITAR MI NODO",
+  "not on BLAKE2b": "no está en BLAKE2b",
+  "not on blake2b": "no está en blake2b"
 }

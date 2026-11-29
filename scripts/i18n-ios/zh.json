@@ -560,5 +560,6 @@
   "no connection through Tor on this platform": "此平台上无法通过 Tor 连接",
   "added": "已添加",
   "testing…": "正在测试…",
-  "Could not save RPC settings.": "无法保存 RPC 设置。"
+  "Could not save RPC settings.": "无法保存 RPC 设置。",
+  "Node settings were not changed.": "节点设置未更改。"
 }

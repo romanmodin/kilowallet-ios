@@ -1129,8 +1129,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     /** Read BTC from the node by RPC (true) or from the Electrum server (false). */
     fun useRpc(): Boolean = prefs.get(K_RPC_ON) == "1" && rpcConns().isNotEmpty()
 
+    private fun nodeChangeBlocked(): Boolean {
+        val s = state.value
+        return setupBusy || s.send is SendPhase.Signing || s.send is SendPhase.Pending ||
+            s.zpub?.let { prefs.get(pendingKey(it)) } != null || poolActionBlocked()
+    }
+
     fun setRpcConns(list: List<RpcConn>) {
-        if (poolActionBlocked() || setupBusy || state.value.send is SendPhase.Signing || state.value.send is SendPhase.Pending) return
+        if (nodeChangeBlocked()) return
         platform.secretPut(K_RPC, if (list.isEmpty()) null else RpcConn.listToJson(list))
         rpcCache = list
         resetChainSelection()
@@ -1139,7 +1145,11 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
 
     fun setUseRpc(on: Boolean) {
-        if (poolActionBlocked() || setupBusy || state.value.send is SendPhase.Signing || state.value.send is SendPhase.Pending) return
+        if (nodeChangeBlocked()) return
+        applyUseRpc(on)
+    }
+
+    private fun applyUseRpc(on: Boolean) {
         resetChainSelection()
         prefs.put(K_RPC_ON, if (on && rpcConns().isNotEmpty()) "1" else null)
         if (_state.value.zpub != null) { _state.update { it.copy(rows = emptyList(), txs = emptyList()) }; scan() }
@@ -1174,9 +1184,54 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
     private fun chainPin(s: UiState): String? = if (useRpc() && s.zpub != null) null else s.pinned
 
+    /**
+     * What is at an Electrum server [host]:[port] (Android 1.6.6): its software and height, checked to
+     * follow BLAKE2b (164-byte headers), or why it failed. A certificate pinned before for it still counts.
+     */
+    suspend fun testElectrum(host: String, port: Int): Result<String> = withContext(Dispatchers.Default) {
+        runCatching {
+            val ep = NodeEndpoint(host, port, true)
+            val c = com.kilombino.kilowallet.core.chain.ElectrumClient(ep, prefs.get(pinKey(ep)), platform.transports)
+            try {
+                c.connect()
+                val h = c.blockHeight()
+                if (c.tipHeaderHex().length != 328) throw IllegalStateException("not on BLAKE2b")
+                "${c.serverVersion ?: "Electrum"} · block $h · BLAKE2b ✓"
+            } finally { runCatching { c.close() } }
+        }
+    }
+
+    /** "Your node" as an Electrum server: RPC reading off, the server saved, rescanned. */
+    fun useElectrumNode(host: String, port: Int): Boolean = applyElectrumNode(host, port)
+
+    private fun applyElectrumNode(host: String, port: Int?): Boolean {
+        if (nodeChangeBlocked()) return false
+        prefs.put(K_RPC_ON, null)
+        applyServer(host, port)
+        return true
+    }
+
+    /** "Your node" by RPC: [c] first (others kept after it), reading by RPC on. */
+    fun useRpcNode(c: RpcConn): Boolean {
+        if (nodeChangeBlocked()) return false
+        val next = try {
+            (listOf(c) + rpcConns().filter { it.url != c.url }).also {
+                platform.secretPut(K_RPC, RpcConn.listToJson(it))
+            }
+        } catch (_: Exception) { return false }
+        rpcCache = next
+        applyUseRpc(true)
+        return true
+    }
+
+    /** Back to the default server: RPC reading off (its connections kept), no Electrum server of one's own. */
+    fun removeOwnNode(): Boolean = applyElectrumNode("", null)
+
     fun setServer(host: String, port: Int?) {
-        if (poolActionBlocked()) return
-        if (setupBusy || state.value.send is SendPhase.Signing) return
+        if (!nodeChangeBlocked()) applyServer(host, port)
+    }
+
+    private fun applyServer(host: String, port: Int?) {
         cancelAction(); scanJob?.cancel(); walletEpoch++
         val e = if (host.isBlank() || port == null) NodeEndpoint.DEFAULT
                 else NodeEndpoint(host.trim(), port, !(host.trim() == NodeEndpoint.DEFAULT.host && port == NodeEndpoint.DEFAULT.port))

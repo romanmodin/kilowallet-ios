@@ -36,6 +36,11 @@ class WalletModelTest {
         val secrets = HashMap<String, String>()
         var loadedId: String? = null
         val deletedIds = mutableListOf<String>()
+        var rejectNodeSecretWrites = false
+        override fun secretPut(name: String, value: String?) {
+            check(!rejectNodeSecretWrites) { "Synthetic Keychain write failure" }
+            prefs.put("secret.$name", value)
+        }
         var saveError: String? = null
         var probeError = false
         var deleteError: String? = null
@@ -163,6 +168,12 @@ class WalletModelTest {
             assertEquals(0, p.loadCalls)
             assertEquals(0, p.saveCalls)
             assertTrue(p.deletedIds.isEmpty())
+            assertFalse(upgraded.useRpcNode(RpcConn.parse("https://synthetic.invalid:8332")))
+            assertFalse(upgraded.useElectrumNode("synthetic.invalid", 50002))
+            assertFalse(upgraded.removeOwnNode())
+            assertEquals(settings, p.values)
+            assertEquals(secrets, p.secrets)
+            assertTrue(upgraded.rpcConns().isEmpty())
             upgraded.go(Screen.Send)
             assertIs<SendPhase.Pending>(upgraded.state.value.send)
             assertTrue(p.sent.isEmpty())
@@ -173,6 +184,9 @@ class WalletModelTest {
         model.setUpDemo("review"); advanceUntilIdle()
         model.confirmSend()
         val before = p.values.toMap()
+        assertFalse(model.useRpcNode(RpcConn.parse("https://synthetic.invalid:8332")))
+        assertFalse(model.useElectrumNode("synthetic.invalid", 50002))
+        assertFalse(model.removeOwnNode())
         model.setRpcConns(listOf(RpcConn.parse("http://test:synthetic@192.168.1.20:8332")))
         model.setUseRpc(true)
         assertEquals(before, p.values)
@@ -180,6 +194,17 @@ class WalletModelTest {
         assertFalse(model.useRpc())
         assertIs<SendPhase.Signing>(model.state.value.send)
         assertTrue(p.sent.isEmpty())
+    }
+
+    @Test fun failedNodeSaveKeepsPreviousRpcCredentialsAndRoute() = checkModel { model, p ->
+        val first = RpcConn.parse("https://first.invalid:8332")
+        assertTrue(model.useRpcNode(first))
+        val before = p.values.toMap()
+        p.rejectNodeSecretWrites = true
+        assertFalse(model.useRpcNode(RpcConn.parse("https://second.invalid:8332")))
+        assertEquals(before, p.values)
+        assertEquals(listOf(first), model.rpcConns())
+        assertTrue(model.useRpc())
     }
 
     @Test fun rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity() = checkModel { model, p ->

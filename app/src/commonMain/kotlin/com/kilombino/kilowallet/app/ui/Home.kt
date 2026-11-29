@@ -64,6 +64,7 @@ import com.kilombino.kilowallet.core.market.paymentRequest
 import com.kilombino.kilowallet.core.chain.Chain
 import com.kilombino.kilowallet.core.market.Fiat
 import com.kilombino.kilowallet.core.wallet.TxConf
+import com.kilombino.kilowallet.core.wallet.movementAmount
 import com.kilombino.kilowallet.core.wallet.formatBtc
 import com.kilombino.kilowallet.core.wallet.formatSats
 import kotlinx.coroutines.delay
@@ -375,7 +376,7 @@ private fun MovementRow(tx: TxConf, hidden: Boolean, note: TransactionNote?, uni
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             val a = tx.amount
-            Text(if (hidden) "•••• " + unit.label else if (a == null) "? " + unit.label else (if (a > 0) "+" else "") + unit.text(a),
+            Text(if (hidden) "•••• " + unit.label else movementAmount(tx, unit.label, unit::number) ?: "? " + unit.label,
                 style = MaterialTheme.typography.bodyLarge, color = if (a != null && a > 0) Good else TextMain)
             if (!hidden && !note?.label.isNullOrEmpty()) Text(note.label,
                 style = MaterialTheme.typography.bodyMedium, color = TextMain, maxLines = 2)
