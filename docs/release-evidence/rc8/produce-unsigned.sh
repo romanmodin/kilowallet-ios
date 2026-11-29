@@ -1,0 +1,43 @@
+#!/bin/bash
+# Called only from a separately reviewed, ephemeral, read-only, credentials-isolated build job.
+# Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
+set -euo pipefail
+umask 077
+source_sha=abb36490931b14d7a277801fa320f1afcc657915
+source_tree=90ff5fe9ab1cc7a26cd7db77f3c23a1733519c51
+helper=$(cd "$(dirname "$0")" && pwd)
+number=${1:?expected the publisher-reserved build number}
+[[ "$number" =~ ^[1-9][0-9]*$ ]]
+[[ "$(uname -s)" = Darwin && "${GITHUB_ACTIONS:-}" = true && "${RUNNER_ENVIRONMENT:-}" = github-hosted && "${GITHUB_REPOSITORY:-}" = romanmodin/kilowallet-ios ]]
+[[ -n "${RUNNER_TEMP:-}" && -d "$RUNNER_TEMP" && -n "${GITHUB_RUN_ID:-}" && -n "${GITHUB_RUN_ATTEMPT:-}" ]]
+# Secondary checks; absence of a named variable is not a substitute for job-level separation.
+[[ -z "${TEAM_ID:-}${APP_STORE_CONNECT_API_KEY_CONTENT:-}${MATCH_PASSWORD:-}" ]]
+identities=$(security find-identity -v -p codesigning)
+grep -Eq '^[[:space:]]*0 valid identities found' <<< "$identities"
+root=$(mktemp -d "$RUNNER_TEMP/kilowallet-unsigned.XXXXXXXX")
+receipt="$root/handoff"
+mkdir "$receipt"
+git -c core.hooksPath=/dev/null clone --no-checkout https://github.com/romanmodin/kilowallet-ios.git "$root/source"
+git -C "$root/source" -c core.hooksPath=/dev/null checkout --detach "$source_sha"
+cd "$root/source"
+[[ "$(git rev-parse HEAD)" = "$source_sha" && "$(git rev-parse 'HEAD^{tree}')" = "$source_tree" ]]
+for engine in lnd ark tor; do ./scripts/fetch-engine.sh "$engine"; done
+unset GH_TOKEN GITHUB_TOKEN
+archive="$root/Kilowallet.xcarchive"
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+  -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$root/dd" \
+  -archivePath "$archive" CURRENT_PROJECT_VERSION="$number" CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' DEVELOPMENT_TEAM='' archive >"$root/archive.log" 2>&1
+app="$archive/Products/Applications/Kilowallet.app"
+xcrun lipo "$app/Kilowallet" -verify_arch arm64
+python3 -I "$helper/check-unsigned-bundle.py" "$app" "$number"
+ditto -c -k --keepParent "$archive" "$receipt/Kilowallet.xcarchive.zip"
+(cd "$receipt" && shasum -a 256 Kilowallet.xcarchive.zip > SHA256SUMS)
+python3 -I - "$receipt" "$number" "$source_sha" "$source_tree" <<'PY'
+import json, os, sys
+from pathlib import Path
+p=Path(sys.argv[1])
+data=dict(sourceCommit=sys.argv[3],sourceTree=sys.argv[4],bundleId="com.kilombino.kilowallet",marketingVersion="1.0.0",build=sys.argv[2],run=os.environ["GITHUB_RUN_ID"],attempt=os.environ["GITHUB_RUN_ATTEMPT"],archiveSha256=(p/"SHA256SUMS").read_text().split()[0],signed=False,uploaded=False)
+(p/"receipt.json").write_text(json.dumps(data,sort_keys=True,indent=2)+"\n")
+PY
+echo "Unsigned handoff: $receipt"
