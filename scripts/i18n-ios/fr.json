@@ -560,5 +560,6 @@
   "no connection through Tor on this platform": "pas de connexion par Tor sur cette plateforme",
   "added": "ajouté",
   "testing…": "test en cours…",
-  "Could not save RPC settings.": "Impossible d’enregistrer les paramètres RPC."
+  "Could not save RPC settings.": "Impossible d’enregistrer les paramètres RPC.",
+  "Node settings were not changed.": "Les paramètres du nœud n’ont pas été modifiés."
 }

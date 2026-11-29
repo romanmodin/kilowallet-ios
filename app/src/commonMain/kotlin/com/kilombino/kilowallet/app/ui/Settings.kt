@@ -78,6 +78,8 @@ fun SettingsScreen(model: WalletModel, state: UiState, platform: AppPlatform) {
         // language), as in the Android app's settings.
         Panel {
             SectionLabel("settings")
+            // First of all, where BTC is read from: one field for the node's address (Android 1.6.6).
+            YourNodePanel(model, state, platform)
             Text("Language", style = MaterialTheme.typography.bodyMedium, color = TextMain)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip("Automatic", I18n.choice.value == I18n.AUTO) { I18n.set(I18n.AUTO) }

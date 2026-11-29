@@ -44,7 +44,7 @@ fun App(platform: AppPlatform, model: WalletModel = remember { WalletModel(platf
             withFrameNanos { }
             platform.markReady("ui-" + platform.demoScreen)
             I18n.ensure(I18n.lang.value) // the screenshot waits for the table, not English first
-            model.setUpDemo(it)
+            if (platform.demoScreen != "history") model.setUpDemo(it)
         }
     }
     val state by model.state.collectAsState()

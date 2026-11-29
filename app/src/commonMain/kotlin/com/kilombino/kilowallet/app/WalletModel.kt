@@ -1129,8 +1129,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     /** Read BTC from the node by RPC (true) or from the Electrum server (false). */
     fun useRpc(): Boolean = prefs.get(K_RPC_ON) == "1" && rpcConns().isNotEmpty()
 
+    private fun nodeChangeBlocked(): Boolean {
+        val s = state.value
+        return setupBusy || s.send is SendPhase.Signing || s.send is SendPhase.Pending ||
+            s.zpub?.let { prefs.get(pendingKey(it)) } != null || poolActionBlocked()
+    }
+
     fun setRpcConns(list: List<RpcConn>) {
-        if (poolActionBlocked() || setupBusy || state.value.send is SendPhase.Signing || state.value.send is SendPhase.Pending) return
+        if (nodeChangeBlocked()) return
         platform.secretPut(K_RPC, if (list.isEmpty()) null else RpcConn.listToJson(list))
         rpcCache = list
         resetChainSelection()
@@ -1139,7 +1145,11 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
 
     fun setUseRpc(on: Boolean) {
-        if (poolActionBlocked() || setupBusy || state.value.send is SendPhase.Signing || state.value.send is SendPhase.Pending) return
+        if (nodeChangeBlocked()) return
+        applyUseRpc(on)
+    }
+
+    private fun applyUseRpc(on: Boolean) {
         resetChainSelection()
         prefs.put(K_RPC_ON, if (on && rpcConns().isNotEmpty()) "1" else null)
         if (_state.value.zpub != null) { _state.update { it.copy(rows = emptyList(), txs = emptyList()) }; scan() }
@@ -1174,9 +1184,54 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
     private fun chainPin(s: UiState): String? = if (useRpc() && s.zpub != null) null else s.pinned
 
+    /**
+     * What is at an Electrum server [host]:[port] (Android 1.6.6): its software and height, checked to
+     * follow BLAKE2b (164-byte headers), or why it failed. A certificate pinned before for it still counts.
+     */
+    suspend fun testElectrum(host: String, port: Int): Result<String> = withContext(Dispatchers.Default) {
+        runCatching {
+            val ep = NodeEndpoint(host, port, true)
+            val c = com.kilombino.kilowallet.core.chain.ElectrumClient(ep, prefs.get(pinKey(ep)), platform.transports)
+            try {
+                c.connect()
+                val h = c.blockHeight()
+                if (c.tipHeaderHex().length != 328) throw IllegalStateException("not on BLAKE2b")
+                "${c.serverVersion ?: "Electrum"} · block $h · BLAKE2b ✓"
+            } finally { runCatching { c.close() } }
+        }
+    }
+
+    /** "Your node" as an Electrum server: RPC reading off, the server saved, rescanned. */
+    fun useElectrumNode(host: String, port: Int): Boolean = applyElectrumNode(host, port)
+
+    private fun applyElectrumNode(host: String, port: Int?): Boolean {
+        if (nodeChangeBlocked()) return false
+        prefs.put(K_RPC_ON, null)
+        applyServer(host, port)
+        return true
+    }
+
+    /** "Your node" by RPC: [c] first (others kept after it), reading by RPC on. */
+    fun useRpcNode(c: RpcConn): Boolean {
+        if (nodeChangeBlocked()) return false
+        val next = try {
+            (listOf(c) + rpcConns().filter { it.url != c.url }).also {
+                platform.secretPut(K_RPC, RpcConn.listToJson(it))
+            }
+        } catch (_: Exception) { return false }
+        rpcCache = next
+        applyUseRpc(true)
+        return true
+    }
+
+    /** Back to the default server: RPC reading off (its connections kept), no Electrum server of one's own. */
+    fun removeOwnNode(): Boolean = applyElectrumNode("", null)
+
     fun setServer(host: String, port: Int?) {
-        if (poolActionBlocked()) return
-        if (setupBusy || state.value.send is SendPhase.Signing) return
+        if (!nodeChangeBlocked()) applyServer(host, port)
+    }
+
+    private fun applyServer(host: String, port: Int?) {
         cancelAction(); scanJob?.cancel(); walletEpoch++
         val e = if (host.isBlank() || port == null) NodeEndpoint.DEFAULT
                 else NodeEndpoint(host.trim(), port, !(host.trim() == NodeEndpoint.DEFAULT.host && port == NodeEndpoint.DEFAULT.port))
@@ -1721,20 +1776,39 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         println("KW ark-live: backup round trip: $how")
     }
 
+    private fun installDemoIdentity(): String {
+        // Official public BIP84 fixture, independently derived by CoreTest.bip84OfficialVector.
+        val zpub = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
+        _state.update { it.copy(kind = WalletKind.HOT, zpub = zpub, walletId = WalletCatalog.LEGACY_ID,
+            wallets = listOf(WalletInfo(WalletCatalog.LEGACY_ID, "Everyday", WalletKind.HOT, zpub)), screen = Screen.Home) }
+        return zpub
+    }
+
+    private fun installDemoMovements(screen: String, zpub: String) {
+        val txid = "ab".repeat(32)
+        val note = TransactionNote("Mining payout", "October test payout")
+        val notes = if (platform.demoScreen == "history") mapOf(txid to note) else transactionNotes.save(zpub, txid, note.label, note.note)
+        _state.update { it.copy(
+            rows = listOf(AddressRow(0, 0, "demo", "demo", "demo", confirmed = 250_000)),
+            txs = listOf(TxConf(txid, 12, false, 250_000, height = 970_000),
+                TxConf("cd".repeat(32), 0, true, -25_000)),
+            height = 970_011, scan = ScanPhase.Done, lastSyncedAt = platform.nowMillis(),
+            notes = notes, simple = screen == "simple", hideAmounts = screen == "private", amountUnit = if (screen == "units") AmountUnit.XBT else AmountUnit.SATS) }
+        if (screen != "history") platform.markReady(screen) // History signals after its rows are laid out.
+    }
+
     /** Throwaway state for the screenshot run in CI: the well-known "abandon … about" test wallet. */
     fun setUpDemo(screen: String) {
         val words = List(11) { "abandon" } + "about"
         when (screen) {
+            "history" -> installDemoMovements(screen, installDemoIdentity())
             "welcome" -> platform.markReady(screen)
             "create" -> { go(Screen.CreateShow(Bip39.generate(12))); platform.markReady(screen) }
             // App marks this fixture ready only after the actual restore UI draws.
             "restore" -> go(Screen.Restore)
             "watch" -> { go(Screen.Watch); platform.markReady(screen) }
             else -> scope.launch {
-                // Official public BIP84 fixture, independently derived by CoreTest.bip84OfficialVector.
-                val zpub = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
-                _state.update { it.copy(kind = WalletKind.HOT, zpub = zpub, walletId = WalletCatalog.LEGACY_ID,
-                    wallets = listOf(WalletInfo(WalletCatalog.LEGACY_ID, "Everyday", WalletKind.HOT, zpub)), screen = Screen.Home) }
+                val zpub = installDemoIdentity()
                 when (screen) {
                     "wallets" -> {
                         val savings = withContext(cryptoDispatcher) { Signer.accountZpub(words, "demo-savings") }
@@ -1744,17 +1818,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                             WalletInfo(WalletCatalog.idFor(watch), "Watch-only", WalletKind.WATCH, watch))) }
                         go(Screen.Wallets); platform.markReady(screen)
                     }
-                    "history", "simple", "private", "note", "export", "filters", "units" -> {
-                        val txid = "ab".repeat(32)
-                        val note = TransactionNote("Mining payout", "October test payout")
-                        val notes = transactionNotes.save(zpub, txid, note.label, note.note)
-                        _state.update { it.copy(
-                            rows = listOf(AddressRow(0, 0, "demo", "demo", "demo", confirmed = 250_000)),
-                            txs = listOf(TxConf(txid, 12, false, 250_000, height = 970_000),
-                                TxConf("cd".repeat(32), 0, true, -25_000)),
-                            height = 970_011, scan = ScanPhase.Done, lastSyncedAt = platform.nowMillis(),
-                            notes = notes, simple = screen == "simple", hideAmounts = screen == "private", amountUnit = if (screen == "units") AmountUnit.XBT else AmountUnit.SATS) }
-                        if (screen != "history") platform.markReady(screen) // History signals after its rows are laid out.
+                    "simple", "private", "note", "export", "filters", "units" -> {
+                        installDemoMovements(screen, zpub)
                     }
                     "home" -> scan()
                     "immature" -> scan()
@@ -1944,6 +2009,12 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             }
         }
     }
+    init {
+        // The cold simulator may spend its first frames measuring Welcome. Start this offline
+        // case directly in History; only the laid-out rows may emit its capture marker.
+        if (platform.demoScreen == "history") setUpDemo("history")
+    }
+
 }
 
 /** Screenshot demos of the LIGHTNING tab: made-up figures, never a real node. */
