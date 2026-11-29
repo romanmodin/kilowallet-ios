@@ -135,6 +135,20 @@ class WalletModelTest {
         finally { model.close(); advanceUntilIdle(); Dispatchers.resetMain() }
     }
 
+    @Test fun historyFixtureIsReadyForLayoutBeforeAnyFrameOrSchedulerAdvance() = checkModel { _, _ ->
+        val p = FakePlatform().apply { demoScreen = "history" }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val model = WalletModel(p, dispatcher, dispatcher)
+        try {
+            val s = model.state.value
+            assertEquals(Screen.Home, s.screen)
+            assertEquals("Mining payout", s.notes[s.txs.first().txid]?.label)
+            assertEquals(0, p.connections)
+            assertEquals(0, p.loadCalls)
+            assertEquals(0, p.saveCalls)
+        } finally { model.close() }
+    }
+
     @Test fun version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies() = checkModel { model, p ->
         val one = Signer.accountZpub(words, "")
         val two = Signer.accountZpub(words, "second")

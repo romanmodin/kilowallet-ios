@@ -1776,20 +1776,39 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         println("KW ark-live: backup round trip: $how")
     }
 
+    private fun installDemoIdentity(): String {
+        // Official public BIP84 fixture, independently derived by CoreTest.bip84OfficialVector.
+        val zpub = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
+        _state.update { it.copy(kind = WalletKind.HOT, zpub = zpub, walletId = WalletCatalog.LEGACY_ID,
+            wallets = listOf(WalletInfo(WalletCatalog.LEGACY_ID, "Everyday", WalletKind.HOT, zpub)), screen = Screen.Home) }
+        return zpub
+    }
+
+    private fun installDemoMovements(screen: String, zpub: String) {
+        val txid = "ab".repeat(32)
+        val note = TransactionNote("Mining payout", "October test payout")
+        val notes = if (platform.demoScreen == "history") mapOf(txid to note) else transactionNotes.save(zpub, txid, note.label, note.note)
+        _state.update { it.copy(
+            rows = listOf(AddressRow(0, 0, "demo", "demo", "demo", confirmed = 250_000)),
+            txs = listOf(TxConf(txid, 12, false, 250_000, height = 970_000),
+                TxConf("cd".repeat(32), 0, true, -25_000)),
+            height = 970_011, scan = ScanPhase.Done, lastSyncedAt = platform.nowMillis(),
+            notes = notes, simple = screen == "simple", hideAmounts = screen == "private", amountUnit = if (screen == "units") AmountUnit.XBT else AmountUnit.SATS) }
+        if (screen != "history") platform.markReady(screen) // History signals after its rows are laid out.
+    }
+
     /** Throwaway state for the screenshot run in CI: the well-known "abandon … about" test wallet. */
     fun setUpDemo(screen: String) {
         val words = List(11) { "abandon" } + "about"
         when (screen) {
+            "history" -> installDemoMovements(screen, installDemoIdentity())
             "welcome" -> platform.markReady(screen)
             "create" -> { go(Screen.CreateShow(Bip39.generate(12))); platform.markReady(screen) }
             // App marks this fixture ready only after the actual restore UI draws.
             "restore" -> go(Screen.Restore)
             "watch" -> { go(Screen.Watch); platform.markReady(screen) }
             else -> scope.launch {
-                // Official public BIP84 fixture, independently derived by CoreTest.bip84OfficialVector.
-                val zpub = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
-                _state.update { it.copy(kind = WalletKind.HOT, zpub = zpub, walletId = WalletCatalog.LEGACY_ID,
-                    wallets = listOf(WalletInfo(WalletCatalog.LEGACY_ID, "Everyday", WalletKind.HOT, zpub)), screen = Screen.Home) }
+                val zpub = installDemoIdentity()
                 when (screen) {
                     "wallets" -> {
                         val savings = withContext(cryptoDispatcher) { Signer.accountZpub(words, "demo-savings") }
@@ -1799,17 +1818,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                             WalletInfo(WalletCatalog.idFor(watch), "Watch-only", WalletKind.WATCH, watch))) }
                         go(Screen.Wallets); platform.markReady(screen)
                     }
-                    "history", "simple", "private", "note", "export", "filters", "units" -> {
-                        val txid = "ab".repeat(32)
-                        val note = TransactionNote("Mining payout", "October test payout")
-                        val notes = transactionNotes.save(zpub, txid, note.label, note.note)
-                        _state.update { it.copy(
-                            rows = listOf(AddressRow(0, 0, "demo", "demo", "demo", confirmed = 250_000)),
-                            txs = listOf(TxConf(txid, 12, false, 250_000, height = 970_000),
-                                TxConf("cd".repeat(32), 0, true, -25_000)),
-                            height = 970_011, scan = ScanPhase.Done, lastSyncedAt = platform.nowMillis(),
-                            notes = notes, simple = screen == "simple", hideAmounts = screen == "private", amountUnit = if (screen == "units") AmountUnit.XBT else AmountUnit.SATS) }
-                        if (screen != "history") platform.markReady(screen) // History signals after its rows are laid out.
+                    "simple", "private", "note", "export", "filters", "units" -> {
+                        installDemoMovements(screen, zpub)
                     }
                     "home" -> scan()
                     "immature" -> scan()
@@ -1999,6 +2009,12 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             }
         }
     }
+    init {
+        // The cold simulator may spend its first frames measuring Welcome. Start this offline
+        // case directly in History; only the laid-out rows may emit its capture marker.
+        if (platform.demoScreen == "history") setUpDemo("history")
+    }
+
 }
 
 /** Screenshot demos of the LIGHTNING tab: made-up figures, never a real node. */
