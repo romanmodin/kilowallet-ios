@@ -21,8 +21,23 @@ git -c core.hooksPath=/dev/null clone --no-checkout https://github.com/romanmodi
 git -C "$root/source" -c core.hooksPath=/dev/null checkout --detach "$source_sha"
 cd "$root/source"
 [[ "$(git rev-parse HEAD)" = "$source_sha" && "$(git rev-parse 'HEAD^{tree}')" = "$source_tree" ]]
-for engine in lnd ark tor; do ./scripts/fetch-engine.sh "$engine"; done
 unset GH_TOKEN GITHUB_TOKEN
+# Public release downloads for Ark and Tor need no Actions token.
+outer="$RUNNER_TEMP/rc8-lnd-artifact.zip"
+inner="$root/Lndmobile.xcframework.zip"
+outer_hash=cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319
+inner_hash=321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a
+grep -Fxq 'artifact_id=13926151586' lnd-engine/ENGINE
+grep -Fxq "artifact_sha256=$outer_hash" lnd-engine/ENGINE
+grep -Fxq "sha256=$inner_hash" lnd-engine/ENGINE
+echo "$outer_hash  $outer" | shasum -a 256 -c -
+unzip -p "$outer" build/lnd/Lndmobile.xcframework.zip > "$inner"
+echo "$inner_hash  $inner" | shasum -a 256 -c -
+mkdir -p iosApp/Frameworks
+test ! -e iosApp/Frameworks/Lndmobile.xcframework
+unzip -q "$inner" -d iosApp/Frameworks
+test -d iosApp/Frameworks/Lndmobile.xcframework
+for engine in ark tor; do ./scripts/fetch-engine.sh "$engine"; done
 archive="$root/Kilowallet.xcarchive"
 xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$root/dd" \

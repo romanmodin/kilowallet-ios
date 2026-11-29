@@ -106,6 +106,7 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -114,6 +115,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Fetch the pinned publisher Lightning artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/romanmodin/kilowallet-ios/actions/artifacts/13926151586/zip > "$RUNNER_TEMP/rc8-lnd-artifact.zip"
       - name: Build the pinned unsigned device archive
         env:
           RESERVED_BUILD: ${{ inputs.reserved_build }}
