@@ -6,6 +6,28 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.*
 
+/** Foundation reports disk errors through return values. Surface them to the restore caller. */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal object ArkFileWriter {
+    private fun ensureParent(path: String) {
+        check(NSFileManager.defaultManager.createDirectoryAtPath(path.substringBeforeLast('/'), true, null, null)) {
+            "Could not create the Ark wallet folder."
+        }
+    }
+
+    fun writeText(path: String, text: String) {
+        ensureParent(path)
+        check(NSString.create(string = text).writeToFile(path, true, NSUTF8StringEncoding, null)) {
+            "Could not write the Ark wallet file."
+        }
+    }
+
+    fun writeBytes(path: String, bytes: ByteArray) {
+        ensureParent(path)
+        check(bytes.toNSData().writeToFile(path, true)) { "Could not write the Ark wallet file." }
+    }
+}
+
 /** Ark on iPhone: the engine and its words through Swift, its folder through Foundation. */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosArk(private val bridge: IosBridge, private val prefs: Prefs, private val owner: String, private val memoryWords: Boolean) : ArkPlatform {
@@ -27,15 +49,9 @@ class IosArk(private val bridge: IosBridge, private val prefs: Prefs, private va
             return r.status() to r.body()
         }
         override fun readText(path: String): String? = NSData.create(contentsOfFile = path)?.toBytes()?.decodeToString()
-        override fun writeText(path: String, text: String) {
-            fm.createDirectoryAtPath(path.substringBeforeLast('/'), true, null, null)
-            (NSString.create(string = text)).writeToFile(path, true, NSUTF8StringEncoding, null)
-        }
+        override fun writeText(path: String, text: String) = ArkFileWriter.writeText(path, text)
         override fun readBytes(path: String): ByteArray? = NSData.create(contentsOfFile = path)?.toBytes()
-        override fun writeBytes(path: String, bytes: ByteArray) {
-            fm.createDirectoryAtPath(path.substringBeforeLast('/'), true, null, null)
-            bytes.toNSData().writeToFile(path, true)
-        }
+        override fun writeBytes(path: String, bytes: ByteArray) = ArkFileWriter.writeBytes(path, bytes)
         override fun exists(path: String) = fm.fileExistsAtPath(path)
         override fun delete(path: String) { fm.removeItemAtPath(path, null) }
         override fun list(path: String): List<String> = fm.contentsOfDirectoryAtPath(path, null)?.map { it.toString() } ?: emptyList()
