@@ -1613,15 +1613,16 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         }
     }
 
-    private fun applySettings(app: kotlinx.serialization.json.JsonObject?) {
-        val store = app?.get("store") as? kotlinx.serialization.json.JsonObject ?: return
+    private fun applySettings(app: kotlinx.serialization.json.JsonObject?) =
+        restoreAppSections(app, ::applyStoreSettings) { runCatching { lightning.stageRestore(it) } }
+
+    private fun applyStoreSettings(store: kotlinx.serialization.json.JsonObject) {
         fun v(k: String) = ((store[k] as? kotlinx.serialization.json.JsonObject)?.get("v") as? kotlinx.serialization.json.JsonPrimitive)
         v("fiat")?.content?.let { if (it == Fiat.OFF || Fiat.ALL.any { f -> f.code == it }) setFiat(it) }
         v("refresh_open_s")?.content?.toIntOrNull()?.let { if (it in listOf(0, 30, 60, 300)) setRefreshSeconds(it) }
         v("ios_gap_limit")?.content?.toIntOrNull()?.let { setGapLimit(it) }
         v("ios_street_mode")?.content?.toBooleanStrictOrNull()?.let { setStreetMode(it) }
         v("coinjoin_enabled")?.content?.toBooleanStrictOrNull()?.let { pools.setEnabled(it) }
-        (app["lightning"] as? kotlinx.serialization.json.JsonObject)?.let { runCatching { lightning.stageRestore(it) } }
     }
 
     /** Make the backup file (words, passphrase and settings, sealed with [password]) and ask where to save it. */
@@ -2069,3 +2070,12 @@ internal fun decodeSecret(s: String): Pair<List<String>, String> {
 /** A payment URI or bare address. Throws for incompatible/ambiguous requests. */
 fun parsePaymentText(text: String) = com.kilombino.kilowallet.core.wallet.PaymentRequest.parse(text)
 fun btcToSats(s: String) = com.kilombino.kilowallet.core.wallet.PaymentRequest.toSats(s)
+
+internal fun restoreAppSections(
+    app: kotlinx.serialization.json.JsonObject?,
+    applyStore: (kotlinx.serialization.json.JsonObject) -> Unit,
+    stageLightning: (kotlinx.serialization.json.JsonObject) -> Unit,
+) {
+    (app?.get("store") as? kotlinx.serialization.json.JsonObject)?.let(applyStore)
+    (app?.get("lightning") as? kotlinx.serialization.json.JsonObject)?.let(stageLightning)
+}
