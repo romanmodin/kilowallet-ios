@@ -1,0 +1,30 @@
+{
+  "assignedReplacementBuild": null,
+  "bundleId": "com.kilombino.kilowallet",
+  "engineManifests": {
+    "ark": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+    "lnd": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+    "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
+  },
+  "locales": {
+    "ca.json": "7ef7346ef9c6c224dc9e8fdf6d5500a2f62862d61025bb26ba0ba48064a60157",
+    "de.json": "04f414b20a18e7f656c1ef05ba9e2ae63d2a987da7c5616a143519e9dff78611",
+    "es.json": "c9e8d3335c7ada26f62f9ea78ef00de2e9ed2564bb2a19d0cac0fe3e8df49624",
+    "fr.json": "7f5d82de9944a04aad972538427c98e6d60ccd1586f232723eb7d972ffdec481",
+    "it.json": "b65038f096e45accfc1cb77d98407e8206853d77c2bc02f6edfdec4b40a54e86",
+    "pt.json": "20c3281132a6e749994c6b387d0cf50c15773fe88f153261318f47a21ed1201b",
+    "zh.json": "1043f8839b172db60a3b55831d26bef6d48f3bb2eca36ca11398404be71a4034"
+  },
+  "nativeAttempt": 1,
+  "nativeCaseCount": 19,
+  "nativeJob": 142161535284,
+  "nativeRun": 46502037533,
+  "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
+  "productPR": 34,
+  "publisherBase": "3f5beee29cfbbd257a5d967f6d2e505bfec4c1b3",
+  "publisherSourceCommit": "e1ecbb7ad2d88afa06489c3965f2f6d92e6cb66c",
+  "publisherTree": "a9ffaf6eda133c6aa0a9ad8f7a285a5fb7222825",
+  "scope": "public replacement review only",
+  "unchangedSubmittedBuild": "30",
+  "version": "1.0.0"
+}
