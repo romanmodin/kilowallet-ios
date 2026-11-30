@@ -3082,5 +3082,6 @@
   "▾ Where do I copy the address?": "▾ Où copier l'adresse ?",
   "✓ Connected to your Electrum server: {0}": "✓ Connecté à votre serveur Electrum : {0}",
   "✓ Connected to your node by RPC: {0}": "✓ Connecté à votre nœud par RPC : {0}",
-  "Node settings were not changed.": "Les paramètres du nœud n’ont pas été modifiés."
+  "Node settings were not changed.": "Les paramètres du nœud n’ont pas été modifiés.",
+  "Could not back up Ark. No backup file was written.": "Impossible de sauvegarder Ark. Aucun fichier de sauvegarde n’a été écrit."
 }

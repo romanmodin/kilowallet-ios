@@ -561,5 +561,6 @@
   "added": "已添加",
   "testing…": "正在测试…",
   "Could not save RPC settings.": "无法保存 RPC 设置。",
-  "Node settings were not changed.": "节点设置未更改。"
+  "Node settings were not changed.": "节点设置未更改。",
+  "Could not back up Ark. No backup file was written.": "无法备份 Ark。未写入备份文件。"
 }
