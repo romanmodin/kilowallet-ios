@@ -1636,7 +1636,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 val (words, pass) = decodeSecret(secret)
                 // Ark's wallet goes in when it runs on the wallet's words or on words derived from them
                 // (Android's fullSnapshot); an Ark of other words keeps its own backup.
-                val arkFiles = ark.backupFiles(words, pass)
+                val arkFiles = try {
+                    ark.backupFiles(words, pass)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (epoch == walletEpoch && sameWallet(backupState)) say("Could not back up Ark. No backup file was written.")
+                    return@launch
+                }
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
                 val settings = settingsJson()
                 val file = withContext(Dispatchers.Default) {
@@ -1646,6 +1653,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                             arkDerived = arkFiles?.second == true), password)
                 }
                 val day = kotlin.time.Clock.System.now().toString().take(10).replace("-", "")
+                if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
                 platform.saveFile("kilowallet-$day.kab", file) { err ->
                     when (err) {
                         null -> { say("Backup file saved. Keep it and its password apart: together they open the wallet."); go(Screen.Settings) }
