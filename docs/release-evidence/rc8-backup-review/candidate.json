@@ -1,0 +1,81 @@
+{
+  "appleBuildId": null,
+  "appleBuildNumber": null,
+  "bundleId": "com.kilombino.kilowallet",
+  "coordinatorGitBlobs": {
+    ".github/scripts/kilowallet-v1-beta-plan.mjs": "27267eaf8a6991cfc85d03106d3eb64e13da18cd",
+    ".github/workflows/build-kilowallet.yml": "5a68552f5c93af8cd49e5877fe6bd4340dbe9f1c",
+    ".github/workflows/kilowallet-v1-beta.yml": "da784c7b9ef92d8fbe86bdd2d7cc2e9e57b3f179"
+  },
+  "coordinatorRevisionReviewed": "19a8e1d875216c5c827d10de6ce8145388866fe3",
+  "engines": {
+    "ark": {
+      "asset": "KilombinoArk.xcframework.zip",
+      "publisherManifestSha256": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+      "publisherSha256": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+      "upstreamReleaseAssetId": 808008663,
+      "upstreamSha256": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647"
+    },
+    "lnd": {
+      "asset": "Lndmobile.xcframework.zip",
+      "publisherArtifactId": 13926151586,
+      "publisherArtifactSha256": "cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+      "publisherBuilderCommit": "eeb8e800b2db0d165135c813461eb52c5890e7c0",
+      "publisherEngineRun": "43176758670",
+      "publisherManifestSha256": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+      "publisherRecoveryPatchSha256": "fb08082fd64a16a1cc0e6b2313f3d61811a3d1d01b62cb71f378f9a308396864",
+      "publisherSha256": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a",
+      "upstreamReleaseAssetId": 808008403,
+      "upstreamSha256": "e135aeaa1dad6cdd5a77f1d6c7f194e49298cf67ce54f3811dfd9ac6c68da69d"
+    },
+    "tor": {
+      "asset": "KilombinoTor.xcframework.zip",
+      "publisherManifestSha256": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009",
+      "publisherSha256": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+      "upstreamReleaseAssetId": 808008839,
+      "upstreamSha256": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea"
+    }
+  },
+  "expectedInternalGroup": "Kilowallet Internal",
+  "expectedNativeAttempt": 1,
+  "expectedNativeRun": 46502812470,
+  "locales": {
+    "ca.json": "8b1f612026a08bda3327ec2f340f7803fc096a21182061fe7c2ce48c7769c4a2",
+    "de.json": "61a3efd17425c89466f08fea0adef08f62740aed0411ff25206dcc369c85a61f",
+    "es.json": "414dc2a6270f99d7c788ba80243ec83db4a3aabb7cd91cacc7d9d0a5cea9ad93",
+    "fr.json": "917e5ec5fa8ad42b473a9ba636253a3db3f0911403cfaf6a9b54e9a33b76a987",
+    "it.json": "89c3f5d11c425ef8daaa30d92e51385ff6f17e4a8ff34cff245530cfafa002b9",
+    "pt.json": "9bb4c832c153ce39c828427bdca000a18c57d14c44e6232ec06b05668bcb153a",
+    "zh.json": "d445d36fc977e4d91642c89a726830493c427532196011630cf0d71f26e23de3"
+  },
+  "nativeAttempt": 1,
+  "nativeJob": 142171558576,
+  "nativeQualificationReceipt": null,
+  "nativeRun": 46502812470,
+  "permitExternalGroups": false,
+  "permitPublicSubmission": false,
+  "persistedRoundTestSha256": "a58c51400cfeff3819929e87c1fe8b590464264a209b77401c377b2aac0b7d9c",
+  "priorTestPinRevision": "32e3beb3f9b5d78628c50ca5756345e6cc08a1c0",
+  "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
+  "productPR": 36,
+  "publisherBase": "abb36490931b14d7a277801fa320f1afcc657915",
+  "publisherCommit": "4b72421e86dfa82c1a768a2f75b5c584a24e8082",
+  "publisherMarketingVersion": "1.0.0",
+  "publisherSourceCommit": "4b72421e86dfa82c1a768a2f75b5c584a24e8082",
+  "publisherSourcePR": 36,
+  "publisherTree": "0e4e89383011b51f50a39eaeb19185162e5d41aa",
+  "purpose": "review-only; no signing or distribution authority",
+  "releaseId": 462269550,
+  "scope": "internal TestFlight only",
+  "signingApproved": false,
+  "sourceRepository": "romanmodin/kilowallet-ios",
+  "tag": "v1.0.0-rc8",
+  "unchangedSubmittedBuild": "30",
+  "unsignedPublisherArchiveSha256": null,
+  "upstreamArchiveRun": 46253328567,
+  "upstreamBundleVersion": "6",
+  "upstreamCommit": "621f27957fe0c358be80af6815859639d2713c98",
+  "upstreamMarketingVersion": "0.4.1",
+  "upstreamRepository": "Kilombino/kilowallet-ios",
+  "version": "1.0.0"
+}
