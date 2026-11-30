@@ -107,16 +107,46 @@ object Ark {
     /** What the backup file (.kab) keeps of Ark: config.toml, the database and its WAL (Android's `Ark.snapshot`). */
     class Files(val config: String, val db: ByteArray, val dbWal: ByteArray?)
 
-    /** The engine's files as they are with it stopped (it starts again after). Null when there is no Ark wallet here. */
+    /** No snapshot for an absent wallet or one backed by a different secret. */
+    suspend fun snapshotForWallet(words: List<String>, passphrase: String): Pair<Files, Boolean>? = lock.withLock {
+        val secret = snapshotSecret() ?: return@withLock null
+        val savedWords = secret.substringBefore('\n').trim().split(" ").filter { it.isNotEmpty() }
+        val savedPass = secret.substringAfter('\n', "")
+        val same = savedWords == words && savedPass == passphrase
+        val derived = !same && savedPass.isEmpty() && savedWords == ArkDerive.words(words, passphrase)
+        if (!same && !derived) return@withLock null
+        readSnapshotLocked() to derived
+    }
+
+    private fun snapshotSecret(): String? {
+        val secret = loadText()
+        check(secret != null || (!enabled() && !host.exists("${host.dir}/db.sqlite") && !host.exists("${host.dir}/db.sqlite-wal"))) {
+            "Could not verify the Ark wallet for backup."
+        }
+        check(secret == null || secret.substringBefore('\n').isNotBlank()) { "Could not verify the Ark wallet for backup." }
+        return secret
+    }
+
+    /** A known wallet must yield a complete snapshot or fail the export. */
     suspend fun snapshotFiles(): Files? = lock.withLock {
-        if (!hasWords() || !host.exists("${host.dir}/db.sqlite")) return@withLock null
+        snapshotSecret() ?: return@withLock null
+        readSnapshotLocked()
+    }
+
+    private fun readSnapshotLocked(): Files {
         val wasRunning = token != null
         stopLocked()
         try {
-            val config = host.readText("${host.dir}/config.toml") ?: return@withLock null
-            val db = host.readBytes("${host.dir}/db.sqlite") ?: return@withLock null
-            val wal = host.readBytes("${host.dir}/db.sqlite-wal")?.takeIf { it.isNotEmpty() }
-            Files(config, db, wal)
+            val config = checkNotNull(host.readText("${host.dir}/config.toml")?.takeIf { it.isNotBlank() }) {
+                "Could not read the Ark configuration."
+            }
+            val db = checkNotNull(host.readBytes("${host.dir}/db.sqlite")?.takeIf { it.isNotEmpty() }) {
+                "Could not read the Ark database."
+            }
+            val walPath = "${host.dir}/db.sqlite-wal"
+            val wal = host.readBytes(walPath)
+            check(wal != null || !host.exists(walPath)) { "Could not read the Ark database journal." }
+            return Files(config, db, wal?.takeIf { it.isNotEmpty() })
         } finally {
             if (wasRunning) runCatching { startLocked() }
         }

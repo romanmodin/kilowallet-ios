@@ -561,5 +561,8 @@
   "added": "afegit",
   "testing…": "provant…",
   "Could not save RPC settings.": "No s’ha pogut desar la configuració RPC.",
-  "Node settings were not changed.": "No s’ha canviat la configuració del node."
+  "Node settings were not changed.": "No s’ha canviat la configuració del node.",
+  " Where do I copy the address?": " On copio l'adreça?",
+  "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "No cal Orbot ni cap VPN: Kilowallet porta el seu propi Tor per a les adreces .onion, i Tor dins de Tor sol fallar.",
+  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat."
 }

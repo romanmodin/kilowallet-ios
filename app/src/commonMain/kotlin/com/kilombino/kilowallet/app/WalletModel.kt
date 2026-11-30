@@ -1613,15 +1613,16 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         }
     }
 
-    private fun applySettings(app: kotlinx.serialization.json.JsonObject?) {
-        val store = app?.get("store") as? kotlinx.serialization.json.JsonObject ?: return
+    private fun applySettings(app: kotlinx.serialization.json.JsonObject?) =
+        restoreAppSections(app, ::applyStoreSettings) { runCatching { lightning.stageRestore(it) } }
+
+    private fun applyStoreSettings(store: kotlinx.serialization.json.JsonObject) {
         fun v(k: String) = ((store[k] as? kotlinx.serialization.json.JsonObject)?.get("v") as? kotlinx.serialization.json.JsonPrimitive)
         v("fiat")?.content?.let { if (it == Fiat.OFF || Fiat.ALL.any { f -> f.code == it }) setFiat(it) }
         v("refresh_open_s")?.content?.toIntOrNull()?.let { if (it in listOf(0, 30, 60, 300)) setRefreshSeconds(it) }
         v("ios_gap_limit")?.content?.toIntOrNull()?.let { setGapLimit(it) }
         v("ios_street_mode")?.content?.toBooleanStrictOrNull()?.let { setStreetMode(it) }
         v("coinjoin_enabled")?.content?.toBooleanStrictOrNull()?.let { pools.setEnabled(it) }
-        (app["lightning"] as? kotlinx.serialization.json.JsonObject)?.let { runCatching { lightning.stageRestore(it) } }
     }
 
     /** Make the backup file (words, passphrase and settings, sealed with [password]) and ask where to save it. */
@@ -1636,7 +1637,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 val (words, pass) = decodeSecret(secret)
                 // Ark's wallet goes in when it runs on the wallet's words or on words derived from them
                 // (Android's fullSnapshot); an Ark of other words keeps its own backup.
-                val arkFiles = ark.backupFiles(words, pass)
+                val arkFiles = try {
+                    ark.backupFiles(words, pass)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (epoch == walletEpoch && sameWallet(backupState)) say("Could not back up Ark. No backup file was written.")
+                    return@launch
+                }
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
                 val settings = settingsJson()
                 val file = withContext(Dispatchers.Default) {
@@ -1646,6 +1654,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                             arkDerived = arkFiles?.second == true), password)
                 }
                 val day = kotlin.time.Clock.System.now().toString().take(10).replace("-", "")
+                if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
                 platform.saveFile("kilowallet-$day.kab", file) { err ->
                     when (err) {
                         null -> { say("Backup file saved. Keep it and its password apart: together they open the wallet."); go(Screen.Settings) }
@@ -2061,3 +2070,12 @@ internal fun decodeSecret(s: String): Pair<List<String>, String> {
 /** A payment URI or bare address. Throws for incompatible/ambiguous requests. */
 fun parsePaymentText(text: String) = com.kilombino.kilowallet.core.wallet.PaymentRequest.parse(text)
 fun btcToSats(s: String) = com.kilombino.kilowallet.core.wallet.PaymentRequest.toSats(s)
+
+internal fun restoreAppSections(
+    app: kotlinx.serialization.json.JsonObject?,
+    applyStore: (kotlinx.serialization.json.JsonObject) -> Unit,
+    stageLightning: (kotlinx.serialization.json.JsonObject) -> Unit,
+) {
+    (app?.get("store") as? kotlinx.serialization.json.JsonObject)?.let(applyStore)
+    (app?.get("lightning") as? kotlinx.serialization.json.JsonObject)?.let(stageLightning)
+}
