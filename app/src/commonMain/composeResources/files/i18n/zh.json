@@ -3097,5 +3097,6 @@
   "The JoinMarket wallet reads BTC through an Electrum server (Fulcrum, Frigate…). It is the same node setting as the BTC wallet's: changing it here changes it there too.": "JoinMarket 钱包通过 Electrum 服务器（Fulcrum、Frigate…）读取 BTC。它与 BTC 钱包使用同一个节点设置：在这里修改，那里也会改变。",
   "calculating…": "计算中…",
   "change the node": "更改节点",
-  "📋 COPY LOG": "📋 复制日志"
+  "📋 COPY LOG": "📋 复制日志",
+  "Could not back up Ark. No backup file was written.": "无法备份 Ark。未写入备份文件。"
 }

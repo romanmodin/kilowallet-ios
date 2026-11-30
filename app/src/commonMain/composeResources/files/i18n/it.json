@@ -3109,5 +3109,6 @@
   "The JoinMarket wallet reads BTC through an Electrum server (Fulcrum, Frigate…). It is the same node setting as the BTC wallet's: changing it here changes it there too.": "Il portafoglio JoinMarket legge BTC tramite un server Electrum (Fulcrum, Frigate…). È la stessa impostazione del nodo del portafoglio BTC: se la cambi qui, cambia anche lì.",
   "calculating…": "calcolo…",
   "change the node": "cambia il nodo",
-  "📋 COPY LOG": "📋 COPIA REGISTRO"
+  "📋 COPY LOG": "📋 COPIA REGISTRO",
+  "Could not back up Ark. No backup file was written.": "Impossibile eseguire il backup di Ark. Non è stato scritto alcun file di backup."
 }

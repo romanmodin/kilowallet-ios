@@ -563,5 +563,6 @@
   "Could not save RPC settings.": "Die RPC-Einstellungen konnten nicht gespeichert werden.",
   "Node settings were not changed.": "Die Knoteneinstellungen wurden nicht geändert.",
   " Where do I copy the address?": " Wo kopiere ich die Adresse?",
-  "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "Kein Orbot und kein VPN nötig: Kilowallet hat ein eigenes Tor für .onion-Adressen, und Tor in Tor scheitert oft."
+  "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "Kein Orbot und kein VPN nötig: Kilowallet hat ein eigenes Tor für .onion-Adressen, und Tor in Tor scheitert oft.",
+  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben."
 }

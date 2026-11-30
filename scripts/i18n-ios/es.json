@@ -801,5 +801,6 @@
   "REMOVE MY NODE": "QUITAR MI NODO",
   "not on BLAKE2b": "no está en BLAKE2b",
   "not on blake2b": "no está en blake2b",
-  "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "No hace falta Orbot ni una VPN: Kilowallet lleva su propio Tor para las direcciones .onion, y Tor dentro de Tor suele fallar."
+  "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "No hace falta Orbot ni una VPN: Kilowallet lleva su propio Tor para las direcciones .onion, y Tor dentro de Tor suele fallar.",
+  "Could not back up Ark. No backup file was written.": "No se pudo hacer la copia de seguridad de Ark. No se guardó ningún archivo de copia de seguridad."
 }
