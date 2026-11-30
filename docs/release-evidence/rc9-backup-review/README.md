@@ -1,0 +1,5 @@
+RC9 internal TestFlight only. These review pins belong to the product commit and tree in candidate.json. No Apple build number is assigned. The native run ID identifies the candidate job and does not mean it passed.
+
+First authenticate a successful GitHub run, its attempt, full job log and actual checkout. Use check-checkout.py with the exact run JSON, job JSON, git commit JSON, job log, run ID, attempt and job ID. Match the reports artifact to that run/attempt and verify its ZIP digest against GitHub. Run check-native-cases.py on those reports with that digest: all 19 named iOS simulator cases must execute and pass. Also verify the native runtime evidence and the unsigned device build.
+
+After a separately reviewed and authenticated publisher archive exists, run check-packaged-locales.py against it. All seven packaged files must match the new translations and exact source bytes. A desktop pass, upstream archive, older product, or a CI run for this pins branch cannot qualify the product. Keep archive production and protected signing separate.

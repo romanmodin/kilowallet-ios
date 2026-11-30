@@ -1,0 +1,118 @@
+{
+  "appleBuildId": null,
+  "appleBuildNumber": null,
+  "arkWriteControlReceiptSha256": "674687e84c5350b5de573befdd19f7c085c0d4e72e004c36ff42a28acaae7496",
+  "bundleId": "com.kilombino.kilowallet",
+  "deltaSincePublisherSource": "88a89b77385409b70d168b24b742ae23d7e71a5b",
+  "distributionScope": "internal TestFlight only",
+  "engines": {
+    "ark": {
+      "commit": "fe7cccd73bdb0b44312a56b65c01b33823c264b6",
+      "manifestSha256": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+      "repo": "https://github.com/Kilombino/paperclip-wallet-app",
+      "run": "41278303674",
+      "sha256": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+      "upstreamAsset": "KilombinoArk.xcframework.zip"
+    },
+    "lnd": {
+      "artifact_id": "13926151586",
+      "artifact_repo": "romanmodin/kilowallet-ios",
+      "artifact_sha256": "cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+      "btcwallet_commit": "f2c79d772865e29c955516666c5a57dd12994633",
+      "builder_commit": "eeb8e800b2db0d165135c813461eb52c5890e7c0",
+      "commit": "cae303b36594a2c48c9ce0cbb238672e3a1b284e",
+      "manifestSha256": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+      "patch_sha256": "fb08082fd64a16a1cc0e6b2313f3d61811a3d1d01b62cb71f378f9a308396864",
+      "repo": "https://github.com/Kilombino/lnd",
+      "run": "43176758670",
+      "sha256": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a",
+      "upstreamAsset": "Lndmobile.xcframework.zip"
+    },
+    "tor": {
+      "commit": "ce8bc6e0998bd5a4efdf06dd62dce53c98ea1087",
+      "manifestSha256": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009",
+      "repo": "https://gitlab.torproject.org/tpo/core/arti",
+      "run": "41369494122",
+      "sha256": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+      "upstreamAsset": "KilombinoTor.xcframework.zip"
+    }
+  },
+  "iosWorkflowBlob": "9d69541384fadda63802c1dd96da11799925f456",
+  "marketingVersion": "1.0.0",
+  "nativePrBase": "abb36490931b14d7a277801fa320f1afcc657915",
+  "observedNativeRunId": 46502015793,
+  "offlineQualificationSha256": "f7eb81dc1759af41c2a9015336fec81c7a77515222af0864724ce3b5081c67f7",
+  "parentPublisherSource": "4782dd5781d6a18ff79764c8ed0c39636f2caad5",
+  "permitExternalGroups": false,
+  "permitPublicSubmission": false,
+  "priorApplicationRestoreControlSha256": "311bdd5d1969bdf5696f5c4840bef0f7871dd8b4ed80eeb4f479682c9c795c38",
+  "priorPinReviewCommit": "8fc5ab90237796b49b04d07f0621a6f3bf0b8c57",
+  "productPullRequest": 35,
+  "publisherNativeRun": null,
+  "publisherSourceCommit": "498efc2994b3c581447a1a9a8973629a5f005c8e",
+  "publisherTree": "a05a7dd06c7c89adc2016aae4838a8fdc61b5757",
+  "purpose": "Independent review of the RC9 internal TestFlight candidate. Native qualification and archive evidence pending.",
+  "releaseId": 462535959,
+  "requiredIosCases": 19,
+  "reviewedPublisherDelta": [
+    "app/src/commonMain/composeResources/files/i18n/ca.json",
+    "app/src/commonMain/composeResources/files/i18n/de.json",
+    "app/src/commonMain/composeResources/files/i18n/es.json",
+    "app/src/commonMain/composeResources/files/i18n/fr.json",
+    "app/src/commonMain/composeResources/files/i18n/it.json",
+    "app/src/commonMain/composeResources/files/i18n/pt.json",
+    "app/src/commonMain/composeResources/files/i18n/zh.json",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ArkModel.kt",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletModel.kt",
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ArkExportTest.kt",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/Ark.kt",
+    "scripts/i18n-ios/ca.json",
+    "scripts/i18n-ios/de.json",
+    "scripts/i18n-ios/es.json",
+    "scripts/i18n-ios/fr.json",
+    "scripts/i18n-ios/it.json",
+    "scripts/i18n-ios/pt.json",
+    "scripts/i18n-ios/zh.json"
+  ],
+  "signingApproved": false,
+  "sourceRepository": "romanmodin/kilowallet-ios",
+  "tag": "v1.0.0-rc9",
+  "unsignedPublisherArchiveSha256": null,
+  "upstreamArchiveAttempt": 1,
+  "upstreamArchiveRunId": 46290684480,
+  "upstreamBundleVersion": "7",
+  "upstreamCommit": "26f84baafbe6bca621ad72ebe68240276bb8a77e",
+  "upstreamMarketingVersion": "0.4.1",
+  "upstreamRepository": "Kilombino/kilowallet-ios",
+  "verifiedAssets": {
+    "KilombinoArk.xcframework.zip": {
+      "digest": "sha256:e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+      "id": 809262568
+    },
+    "KilombinoTor.xcframework.zip": {
+      "digest": "sha256:d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+      "id": 809262799
+    },
+    "Kilowallet-1.0.0-rc9-SHA256SUMS": {
+      "digest": "sha256:00e7e1ccacbaf3ea6e55554eab8801b739593c3ce96ed5e29d0b5435417dbe8e",
+      "id": 809305767
+    },
+    "Kilowallet-1.0.0-rc9-unsigned.ipa": {
+      "digest": "sha256:1b045acf369c018178f5eab28dc5eaacbd9a96a821b100385f40421dae96eb3d",
+      "id": 809305765
+    },
+    "Kilowallet-1.0.0-rc9-unsigned.xcarchive.zip": {
+      "digest": "sha256:a6c98f2cd3a6391a323aafaca83a8934a693d0e7a01deef06d8c0b5b9b47313f",
+      "id": 809305763
+    },
+    "Lndmobile.xcframework.zip": {
+      "digest": "sha256:e135aeaa1dad6cdd5a77f1d6c7f194e49298cf67ce54f3811dfd9ac6c68da69d",
+      "id": 809262205
+    },
+    "SHA256SUMS": {
+      "digest": "sha256:ab3251569b0ac9666e569dbc6a11ea80543f014848376802ec14509405ca35f8",
+      "id": 809262922
+    }
+  },
+  "verifiedV1Tip": "26f84baafbe6bca621ad72ebe68240276bb8a77e"
+}
