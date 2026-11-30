@@ -1,7 +1,7 @@
-package com.kilombino.kilowallet.core
+package com.kilombino.kilowallet.app
 
 import com.kilombino.kilowallet.core.ark.*
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
 class ArkExportTest {
@@ -27,49 +27,49 @@ class ArkExportTest {
         override fun deleteWords(): Unit = error("unexpected delete")
     }
     private fun host(secret: String? = words.joinToString(" ")) = Host(secret).also { Ark.host = it }
-    @Test fun unreadableDatabaseAborts() = runBlocking {
+    @Test fun unreadableDatabaseAborts() = runTest {
         host().unreadable = "db.sqlite"
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
         Unit
     }
-    @Test fun unreadableConfigurationAborts() = runBlocking {
+    @Test fun unreadableConfigurationAborts() = runTest {
         host().unreadable = "config.toml"
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
         Unit
     }
-    @Test fun presentButUnreadableWalAborts() = runBlocking {
+    @Test fun presentButUnreadableWalAborts() = runTest {
         host().apply { files["db.sqlite-wal"] = byteArrayOf(99); unreadable = "db.sqlite-wal" }
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
         Unit
     }
-    @Test fun missingDatabaseWithKnownWordsAborts() = runBlocking {
+    @Test fun missingDatabaseWithKnownWordsAborts() = runTest {
         host().files.remove("db.sqlite")
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
         Unit
     }
-    @Test fun absentWalIsOptional() = runBlocking {
+    @Test fun absentWalIsOptional() = runTest {
         host()
         assertNull(assertNotNull(Ark.snapshotFiles()).dbWal)
     }
-    @Test fun unrelatedWalletIsNotIncluded() = runBlocking {
+    @Test fun unrelatedWalletIsNotIncluded() = runTest {
         host(words.joinToString(" ") + "\nother-pass").unreadable = "db.sqlite"
         assertNull(Ark.snapshotForWallet(words, ""))
     }
-    @Test fun absentArkIsOptional() = runBlocking {
+    @Test fun absentArkIsOptional() = runTest {
         host(null).files.clear()
         assertNull(Ark.snapshotForWallet(words, ""))
     }
-    @Test fun existingArkWithUnavailableSecretAborts() = runBlocking {
+    @Test fun existingArkWithUnavailableSecretAborts() = runTest {
         host(null)
         assertFailsWith<IllegalStateException> { Ark.snapshotForWallet(words, "") }
         Unit
     }
-    @Test fun enabledArkWithNoReadableStateAborts() = runBlocking {
+    @Test fun enabledArkWithNoReadableStateAborts() = runTest {
         host(null).apply { files.clear(); active = true }
         assertFailsWith<IllegalStateException> { Ark.snapshotForWallet(words, "") }
         Unit
     }
-    @Test fun matchingAndDerivedWalletsKeepTheirJournal() = runBlocking {
+    @Test fun matchingAndDerivedWalletsKeepTheirJournal() = runTest {
         val pass = "synthetic-pass"
         for (derived in listOf(false, true)) {
             val secret = if (derived) ArkDerive.words(words, pass).joinToString(" ") else words.joinToString(" ") + "\n" + pass
@@ -80,7 +80,7 @@ class ArkExportTest {
             assertContentEquals(byteArrayOf(28), files.dbWal)
         }
     }
-    @Test fun emptyRequiredDatabaseAborts() = runBlocking {
+    @Test fun emptyRequiredDatabaseAborts() = runTest {
         host().files["db.sqlite"] = byteArrayOf()
         assertFailsWith<IllegalStateException> { Ark.snapshotForWallet(words, "") }
         Unit
