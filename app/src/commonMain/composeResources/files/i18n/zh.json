@@ -3069,5 +3069,6 @@
   "▾ Where do I copy the address?": "▾ 地址在哪里复制？",
   "✓ Connected to your Electrum server: {0}": "✓ 已连接到你的 Electrum 服务器：{0}",
   "✓ Connected to your node by RPC: {0}": "✓ 已通过 RPC 连接到你的节点：{0}",
-  "Node settings were not changed.": "节点设置未更改。"
+  "Node settings were not changed.": "节点设置未更改。",
+  "Could not back up Ark. No backup file was written.": "无法备份 Ark。未写入备份文件。"
 }

@@ -3319,5 +3319,6 @@
   "NOT on BLAKE2b": "NO está en BLAKE2b",
   "REMOVE MY NODE": "QUITAR MI NODO",
   "not on BLAKE2b": "no está en BLAKE2b",
-  "not on blake2b": "no está en blake2b"
+  "not on blake2b": "no está en blake2b",
+  "Could not back up Ark. No backup file was written.": "No se pudo hacer la copia de seguridad de Ark. No se guardó ningún archivo de copia de seguridad."
 }

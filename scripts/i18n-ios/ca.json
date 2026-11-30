@@ -561,5 +561,6 @@
   "added": "afegit",
   "testing…": "provant…",
   "Could not save RPC settings.": "No s’ha pogut desar la configuració RPC.",
-  "Node settings were not changed.": "No s’ha canviat la configuració del node."
+  "Node settings were not changed.": "No s’ha canviat la configuració del node.",
+  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat."
 }

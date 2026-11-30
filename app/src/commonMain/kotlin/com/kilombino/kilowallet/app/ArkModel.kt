@@ -176,12 +176,8 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
      * fullSnapshot keeps the file to the wallet's words then).
      */
     suspend fun backupFiles(words: List<String>, passphrase: String): Pair<Ark.Files, Boolean>? = withContext(ioDispatcher) {
-        if (!available || !Ark.hasWords()) return@withContext null
-        val arkWords = Ark.loadWords() ?: return@withContext null
-        val derived = Ark.passphrase().isEmpty() && arkWords == ArkDerive.words(words, passphrase)
-        val same = arkWords == words && Ark.passphrase() == passphrase
-        if (!derived && !same) return@withContext null
-        runCatching { Ark.snapshotFiles() }.getOrNull()?.let { it to derived }
+        if (!available) return@withContext null
+        Ark.snapshotForWallet(words, passphrase)
     }
 
     /** Puts back the Ark wallet of a backup file and starts it (Android's Ark.restore). */

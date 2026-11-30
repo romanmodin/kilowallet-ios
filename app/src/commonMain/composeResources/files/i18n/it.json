@@ -3081,5 +3081,6 @@
   "▾ Where do I copy the address?": "▾ Dove copio l'indirizzo?",
   "✓ Connected to your Electrum server: {0}": "✓ Connesso al tuo server Electrum: {0}",
   "✓ Connected to your node by RPC: {0}": "✓ Connesso al tuo nodo via RPC: {0}",
-  "Node settings were not changed.": "Le impostazioni del nodo non sono state modificate."
+  "Node settings were not changed.": "Le impostazioni del nodo non sono state modificate.",
+  "Could not back up Ark. No backup file was written.": "Impossibile eseguire il backup di Ark. Non è stato scritto alcun file di backup."
 }

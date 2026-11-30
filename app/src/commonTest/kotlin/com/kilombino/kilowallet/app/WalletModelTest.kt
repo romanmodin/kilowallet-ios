@@ -100,6 +100,14 @@ class WalletModelTest {
         override val appVersion = "test"
     }
 
+    @Test fun restoreLightningWhenBackupOmitsDisplaySettings() = checkModel { _, platform ->
+        val ln = buildJsonObject { put("birthday", 1700000000L); put("scb", "c3ludGhldGlj") }
+        restoreAppSections(buildJsonObject { put("lightning", ln) }, { fail("No display settings in backup") }, LightningModel(platform)::stageRestore)
+        assertEquals("c3ludGhldGlj", platform.values["ln.restore_scb"])
+        assertEquals("1700000000", platform.values["ln.birthday"])
+        assertEquals(0, platform.saveCalls)
+    }
+
     @Test fun poolDemoDoesNotStartLiveWalletRefresh() = checkModel { model, platform ->
         platform.demoScreen = "pool-intro"
         model.setUpDemo("receive")

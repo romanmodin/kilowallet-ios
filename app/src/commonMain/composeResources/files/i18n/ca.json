@@ -3082,5 +3082,6 @@
   "▾ Where do I copy the address?": "▾ On copio l'adreça?",
   "✓ Connected to your Electrum server: {0}": "✓ Connectat al teu servidor Electrum: {0}",
   "✓ Connected to your node by RPC: {0}": "✓ Connectat al teu node per RPC: {0}",
-  "Node settings were not changed.": "No s’ha canviat la configuració del node."
+  "Node settings were not changed.": "No s’ha canviat la configuració del node.",
+  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat."
 }

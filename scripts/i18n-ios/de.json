@@ -561,5 +561,6 @@
   "added": "hinzugefügt",
   "testing…": "wird getestet…",
   "Could not save RPC settings.": "Die RPC-Einstellungen konnten nicht gespeichert werden.",
-  "Node settings were not changed.": "Die Knoteneinstellungen wurden nicht geändert."
+  "Node settings were not changed.": "Die Knoteneinstellungen wurden nicht geändert.",
+  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben."
 }
