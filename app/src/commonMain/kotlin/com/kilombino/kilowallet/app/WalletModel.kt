@@ -1719,11 +1719,9 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         if (!lightning.torOn) return
         // GetInfo can answer while the full server is still starting. The demo's
         // checks require the tower RPC and peer startup to finish, not just GetInfo.
-        // A clean activation-date recovery can outlast ten minutes over Tor.
-        // Run 41792640577 finished recovery two minutes after that old deadline.
-        // Keep actual tower/peer/backup success required, within the runner's
-        // 2600-second readiness budget; this changes only the CI demo wait.
-        withTimeoutOrNull(1_200_000) {
+        // Status.Running means GetInfo works, not that recovery has finished.
+        // Leave time for a cold wallet rescan before testing the three real RPCs.
+        withTimeoutOrNull(30 * 60_000L) {
             while (runCatching { ln.towers() }.getOrDefault(emptyList()).isEmpty()) {
                 println("KW ln-live: waiting for native server/tower; info: " +
                     runCatching { ln.info().toString() }.getOrElse { it.message ?: "unavailable" })
@@ -1859,17 +1857,16 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                         launch {
                             // A transient startup failure can precede the poller's recovery.
                             // Do not mark the native demo ready before its engine checks run.
-                            // One deadline covers initial sync plus all tower/onion checks;
-                            // missing results still fail the independent runtime verifier.
-                            // Run42014957376 spent 28m44s reaching the full server after
-                            // cold header sync and activation-date recovery. Keep a bounded
-                            // 40-minute probe so the real onion/tower/SCB checks can finish.
-                            // No real wallet birthday, trust rule or success gate changes.
-                            val completed = withTimeoutOrNull(2_400_000) {
+                            // A slow header sync must not consume the subsequent recovery budget.
+                            // The shell allows 90 minutes for these two bounded phases together.
+                            val started = withTimeoutOrNull(45 * 60_000L) {
                                 lightning.status.first { it is LightningModel.Status.Running }
+                            } != null
+                            val completed = started && withTimeoutOrNull(40 * 60_000L) {
                                 lightningOverTorCheck()
                                 true
                             } == true
+                            if (!started) println("KW ln-live: timed out waiting for node startup")
                             println("KW ln-live: native qualification completed: $completed")
                             platform.markReady(screen)
                         }

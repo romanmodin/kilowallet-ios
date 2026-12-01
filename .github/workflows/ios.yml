@@ -18,9 +18,8 @@ jobs:
   native:
     name: iPhone release and simulator qualification
     runs-on: macos-15-intel
-    # Measured prior run: ~43m setup/tests +124m capture +device compilation.
-    # Keep every runtime assertion and per-screen deadline; budget device build too.
-    timeout-minutes: 260
+    # Include the cold Lightning probe and the unsigned device build in the job budget.
+    timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
 
