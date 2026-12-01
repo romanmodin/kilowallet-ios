@@ -13,6 +13,9 @@ def check_engines(log):
       'torStarted':r'KW tor-live: Tor SOCKS port [1-9][0-9]* ',
     }
     checks={k:bool(re.search(v,log)) for k,v in patterns.items()}
+    # Only a completed probe may qualify; its individual RPC results are still required.
+    outcomes=re.findall(r'^KW ln-live: native qualification completed: (true|false)\s*$',log,re.M)
+    checks['lightningProbeCompleted']=outcomes == ['true']
     tls=re.findall(r'KW tor-live: Electrum through Tor: ([^\n]+)',log)
     checks['electrumEvidencePresent']=bool(tls)
     return {'checks':checks,'passed':all(checks.values()),'electrumResult':tls,

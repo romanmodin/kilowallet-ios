@@ -11,6 +11,7 @@ KW ln-live: node running, Tor in LND: true, SOCKS 9001
 KW ln-live: connect Kilombino by onion: OK; peers {public=test.onion:9735}
 KW ln-live: towers [(public, [test.onion:9911], true)]
 KW ln-live: own channel backup 45 bytes; RestoreChannelBackups by RPC: OK
+KW ln-live: native qualification completed: true
 KW tor-live: pool list through Tor via onion: 0 pool(s)
 KW tor-live: Tor SOCKS port 9001 
 KW tor-live: Electrum through Tor: Error(message=Unapproved certificate)
@@ -22,6 +23,13 @@ class RuntimeEvidenceTest(unittest.TestCase):
         for line in GOOD.strip().splitlines():
             with self.subTest(line=line):
                 self.assertFalse(runtime.check_engines(GOOD.replace(line, ""))["passed"])
+    def test_unfinished_or_ambiguous_probe_rejected_even_with_successful_rpcs(self):
+        marker = "KW ln-live: native qualification completed: true"
+        failed = marker.replace("true", "false")
+        for evidence in (failed, failed + "\n" + marker, marker + "\n" + marker):
+            with self.subTest(evidence=evidence):
+                self.assertFalse(runtime.check_engines(GOOD.replace(marker, evidence))["passed"])
+
     def test_starting_server_rejected(self):
         self.assertFalse(runtime.check_engines(GOOD.replace("onion: OK", "onion: server is still starting"))["passed"])
     def test_backup_rpc_failure_rejected(self):
