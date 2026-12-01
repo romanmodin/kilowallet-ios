@@ -127,14 +127,18 @@ jobs:
         run: python3 scripts/check-runtime.py screenshots-logs
 
       - uses: actions/upload-artifact@v4
+        id: upload_screenshots
         if: always()
         with:
+          if-no-files-found: error
           name: screenshots
           path: screenshots/
 
       - uses: actions/upload-artifact@v4
+        id: upload_reports
         if: always()
         with:
+          if-no-files-found: error
           name: reports
           path: |
             core/build/reports/tests/
@@ -158,7 +162,38 @@ jobs:
           xcrun lipo build/dd/Build/Products/Release-iphoneos/Kilowallet.app/Kilowallet -verify_arch arm64
           du -sh build/dd/Build/Products/Release-iphoneos/Kilowallet.app
       - uses: actions/upload-artifact@v4
+        id: upload_release_build_log
         if: always()
         with:
+          if-no-files-found: error
           name: release-build-log
           path: build/xcodebuild-release.log
+
+      - name: Record finalized qualification artifacts
+        if: ${{ !cancelled() }}
+        env:
+          SCREENSHOTS_ID: ${{ steps.upload_screenshots.outputs.artifact-id }}
+          SCREENSHOTS_SHA: ${{ steps.upload_screenshots.outputs.artifact-digest }}
+          SCREENSHOTS_URL: ${{ steps.upload_screenshots.outputs.artifact-url }}
+          REPORTS_ID: ${{ steps.upload_reports.outputs.artifact-id }}
+          REPORTS_SHA: ${{ steps.upload_reports.outputs.artifact-digest }}
+          REPORTS_URL: ${{ steps.upload_reports.outputs.artifact-url }}
+          RELEASE_BUILD_LOG_ID: ${{ steps.upload_release_build_log.outputs.artifact-id }}
+          RELEASE_BUILD_LOG_SHA: ${{ steps.upload_release_build_log.outputs.artifact-digest }}
+          RELEASE_BUILD_LOG_URL: ${{ steps.upload_release_build_log.outputs.artifact-url }}
+        run: |
+          python3 - <<'PYRECEIPT'
+          import json, os, re
+          e = os.environ
+          rows = {}
+          seen = set()
+          for name in ("screenshots", "reports", "release-build-log"):
+              prefix = name.upper().replace("-", "_")
+              aid, sha, url = (e[prefix + "_" + k] for k in ("ID", "SHA", "URL"))
+              expected = f"https://github.com/{e['GITHUB_REPOSITORY']}/actions/runs/{e['GITHUB_RUN_ID']}/artifacts/{aid}"
+              if not re.fullmatch(r"[1-9][0-9]*", aid) or aid in seen or not re.fullmatch(r"[0-9a-f]{64}", sha) or url != expected:
+                  raise SystemExit(f"{name}: incomplete or inconsistent upload output")
+              seen.add(aid)
+              rows[name] = {"id": int(aid), "sha256": sha, "url": url}
+          print("KW_FINAL_ARTIFACTS " + json.dumps(rows, sort_keys=True))
+          PYRECEIPT
