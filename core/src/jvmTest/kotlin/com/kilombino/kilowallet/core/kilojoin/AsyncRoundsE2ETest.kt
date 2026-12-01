@@ -773,9 +773,18 @@ class AsyncRoundsE2ETest {
         b.requestClose(); waitFor("voting") { listOf(a, b, c).all { it.st.phase == Phase.VOTING } }
         a.vote(true); c.vote(true); allSigning(a, b, c)
         a.sign(); b.sign(); c.sign()
-        waitFor("all signatures") { listOf(a, b, c).all { it.st.txid != null && it.st.sigs.size == 3 } }
+        // The in-memory txid is set before env.save finishes serializing the round.
+        // Retain the exact immutable disk snapshot that met the restart preconditions.
+        var persistedRound: String? = null
+        waitFor("all three wallets saved the signed broadcast round") {
+            val snapshots = listOf(a, b, c).map { it.savedJson ?: return@waitFor false }
+            val rounds = snapshots.map { PoolSession.State.parse(J.parse(it)) }
+            val txid = rounds.first().txid ?: return@waitFor false
+            rounds.all { it.phase == Phase.BROADCAST && it.txid == txid && it.sigs.size == 3 }
+                .also { if (it) persistedRound = snapshots.first() }
+        }
         listOf(a, b, c).forEach { it.stop() }
-        val restored = PoolSession.State.parse(J.parse(a.savedJson!!))
+        val restored = PoolSession.State.parse(J.parse(requireNotNull(persistedRound)))
         val session = PoolSession(a.env, restored, relay)
         try {
             val plan = session.plan()!!

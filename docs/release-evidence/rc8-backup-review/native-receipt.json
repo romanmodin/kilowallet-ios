@@ -1,0 +1,53 @@
+{
+  "pr": 46,
+  "run": 46715614973,
+  "attempt": 1,
+  "job": 142886722008,
+  "base": "4b72421e86dfa82c1a768a2f75b5c584a24e8082",
+  "head": "cd64188e789d4b5a15e04a63c9be141cb0d5484f",
+  "tree": "4426b10cbc2665df5018ec7547779f46b410a12f",
+  "checkout": "4d7cadfad2816e86f65c74fe26778c6241449bc4",
+  "artifacts": {
+    "release-build-log": {
+      "id": 15541368896,
+      "sha256": "88014c484dd3bba7d5cebed86c33df41d1c7584005ce6079e824f9de2bf0df46",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15541368896"
+    },
+    "reports": {
+      "id": 15537634454,
+      "sha256": "59e2025926bb32918999e8f40e6817c4f92be30384509fc3ae410b2f08e87255",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15537634454"
+    },
+    "screenshots": {
+      "id": 15537978946,
+      "sha256": "b4f7fd961ecf12e989490ff3157659021e36d5e695d911657ed9d04c329c4fbf",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15537978946"
+    }
+  },
+  "runtime": {
+    "checks": {
+      "arkBackupRestored": true,
+      "lightningUsesTor": true,
+      "onionPeerConnected": true,
+      "watchtowerRegistered": true,
+      "emptyChannelBackupRpc": true,
+      "coinjoinRelayThroughTor": true,
+      "torStarted": true,
+      "lightningProbeCompleted": true,
+      "electrumEvidencePresent": true
+    },
+    "passed": true,
+    "electrumResult": [
+      "Error(message=Check the TLS certificate fingerprint of fulcrum.kilombino.com:17717 before trusting it. No application data was sent.) (null: no answer in 3 min); height 0"
+    ],
+    "physicalPhoneTested": false,
+    "fundedChannelRestoreTested": false,
+    "note": "Empty-channel RPC and tower registration do not prove funded recovery or accepted tower backups. Inspect Electrum result separately; a rejected unapproved certificate is not a successful scan."
+  },
+  "nativeCases": 19,
+  "pngCount": 76,
+  "unsignedDeviceBuild": "success",
+  "jobLogSha256": "e1b3a47e109f97930a084a25b0f97e67b72b9a18e2f2098327d7083ae304fd79",
+  "attemptLogSha256": "039d7e528ebd46ee5bb70f6d75929ea38c6b5d62d1152f9503d2eaec68b414fa",
+  "signingApproved": false
+}
