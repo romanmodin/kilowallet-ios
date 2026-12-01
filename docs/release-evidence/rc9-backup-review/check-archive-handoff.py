@@ -7,6 +7,8 @@ import hashlib
 import json
 import plistlib
 import re
+import struct
+import uuid
 import stat
 import sys
 import unicodedata
@@ -19,6 +21,33 @@ LIMIT = 2 * 1024**3
 def require(value, message):
     if not value:
         raise ValueError(message)
+
+def device_identity(stream, filetype):
+    """Inspect the thin arm64 device format emitted by the publisher's archive."""
+    header = stream.read(32)
+    require(len(header) == 32, "Truncated Mach-O header")
+    magic, cpu, _, kind, count, size, _, _ = struct.unpack("<8I", header)
+    require((magic, cpu, kind) == (0xfeedfacf, 0x0100000c, filetype), "Unexpected device binary")
+    require(0 < count <= 1024 and 8 * count <= size <= 1024**2, "Invalid load-command table")
+    data = stream.read(size)
+    require(len(data) == size, "Truncated load-command table")
+    pos, identifiers, platforms = 0, [], []
+    for _ in range(count):
+        require(pos + 8 <= size, "Missing load command")
+        cmd, length = struct.unpack_from("<II", data, pos)
+        require(length >= 8 and length % 8 == 0 and pos + length <= size, "Invalid load command")
+        if cmd == 0x1b:  # LC_UUID
+            require(length == 24, "Invalid UUID command")
+            identifiers.append(uuid.UUID(bytes=data[pos+8:pos+24]))
+        elif cmd == 0x32:  # LC_BUILD_VERSION
+            require(length >= 24, "Invalid platform command")
+            platform, _, _, ntools = struct.unpack_from("<4I", data, pos+8)
+            require(length == 24 + 8 * ntools, "Invalid build tool table")
+            platforms.append(platform)
+        pos += length
+    require(pos == size and platforms == [2], "Expected exactly one iOS device platform")
+    require(len(identifiers) == 1 and identifiers[0].int != 0, "Missing or ambiguous build UUID")
+    return str(identifiers[0])
 
 def check(path, digest, number):
     require(re.fullmatch(r"[0-9a-f]{64}", digest) and re.fullmatch(r"[1-9][0-9]*", number), "Missing reviewed digest or build")
@@ -62,8 +91,14 @@ def check(path, digest, number):
             keys = dict(CFBundleIdentifier="com.kilombino.kilowallet", CFBundleVersion=number,CFBundleShortVersionString="1.0.0")
             require(all(props.get(k)==app.get(k)==v for k,v in keys.items()), "App or archive identity differs")
             require(app.get("DTPlatformName")=="iphoneos" and app.get("CFBundlePackageType")=="APPL" and app.get("CFBundleExecutable")=="Kilowallet", "Unexpected product type")
-            require(z.getinfo(APP+"/Kilowallet").file_size>0 and z.testzip() is None, "Missing executable or broken CRC")
-            return dict(**keys, archiveSha256=digest, members=len(infos))
+            dwarf = ROOT + "/dSYMs/Kilowallet.app.dSYM/Contents/Resources/DWARF/Kilowallet"
+            require(APP+"/Kilowallet" in z.namelist() and dwarf in z.namelist(), "Missing binary or symbols")
+            with z.open(APP+"/Kilowallet") as stream:
+                build_uuid = device_identity(stream, 2)  # MH_EXECUTE
+            with z.open(dwarf) as stream:
+                require(device_identity(stream, 10) == build_uuid, "Debug symbols do not match executable")
+            require(z.testzip() is None, "Broken archive CRC")
+            return dict(**keys, archiveSha256=digest, members=len(infos), executableUUID=build_uuid)
 
 if __name__ == "__main__":
     print(json.dumps(check(*sys.argv[1:]),sort_keys=True))
