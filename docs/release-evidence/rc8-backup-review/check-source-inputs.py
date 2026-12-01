@@ -1,0 +1,20 @@
+"""Check the clean publisher checkout against independent pins before fetching build inputs."""
+import hashlib,json,subprocess,sys
+from pathlib import Path
+def check(root,src,tree,pins):
+    def read(name):return json.loads((pins/name).read_bytes())
+    def git(*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
+    c=read('candidate.json')
+    if c['tag']!='v1.0.0-rc8' or c['expectedInternalGroup']!='Kilowallet Internal' or c['permitPublicSubmission'] is not False or c['permitExternalGroups'] is not False:raise ValueError('wrong tag or distribution scope')
+    if (src,tree)!=(c['publisherSourceCommit'],c['publisherTree']) or (src,tree)!=(git('rev-parse','HEAD'),git('rev-parse','HEAD^{tree}')):raise ValueError('publisher source or tree differs')
+    if git('status','--porcelain','--untracked-files=all'):raise ValueError('checkout is not clean')
+    engines={k:v['publisherManifestSha256'] for k,v in c['engines'].items()}
+    if set(engines)!={'ark','lnd','tor'} or set(c['locales'])!={k+'.json' for k in ('ca','de','es','fr','it','pt','zh')}:raise ValueError('incomplete input pins')
+    files={k+'-engine/ENGINE':v for k,v in engines.items()}
+    files.update({'app/src/commonMain/composeResources/files/i18n/'+k:v for k,v in c['locales'].items()})
+    files['iosApp/iosApp/PrivacyInfo.xcprivacy']=c['privacy']
+    for name,digest in files.items():
+        f=root/name
+        if f.is_symlink() or hashlib.sha256(f.read_bytes()).hexdigest()!=digest:raise ValueError('input differs: '+name)
+    return dict(source=src,tree=tree,files=files)
+if __name__=='__main__':print(json.dumps(check(Path(sys.argv[1]),sys.argv[2],sys.argv[3],Path(__file__).resolve().parent),sort_keys=True))
