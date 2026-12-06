@@ -52,6 +52,8 @@ class AsyncRoundsE2ETest {
         val key: ByteArray = newKey()
         val coin = PoolTx.Coin(randomHex(32), 0, value, Ec.publicKey(key)).also { chain.fund(it) }
         val mix = script(newKey()); val change = script(newKey())
+        @Volatile var rejectToken: String? = null
+        val faults = AtomicLong(0)
         @Volatile var savedJson: String? = null
         lateinit var session: PoolSession
         val log = CopyOnWriteArrayList<String>()
@@ -62,6 +64,10 @@ class AsyncRoundsE2ETest {
             override fun conflictDepth(coin: PoolTx.Coin, roundTxid: String): Int? = chain.conflictDepth(coin.outpoint, roundTxid)
             override fun now(): Long = this@AsyncRoundsE2ETest.now()
             override fun save(state: PoolSession.State) {
+                if (rejectToken?.let { it in state.accepts } == true) {
+                    faults.incrementAndGet()
+                    throw IllegalStateException("injected local store unavailable")
+                }
                 val j = state.toJson()
                 // What is saved must come back as it was (the restart tests depend on it). Noted, not thrown: the
                 // session would swallow it. The test fails on it at the end.
@@ -194,6 +200,32 @@ class AsyncRoundsE2ETest {
     }
 
     private fun allSigning(vararg ws: W) = waitFor("signing", 90) { ws.all { it.st.phase == Phase.SIGNING } }
+
+    @Test fun confirmationRequiresDurableVote() {
+        val (a,b,c) = threeInAPool()
+        b.requestClose()
+        waitFor("vote open") { listOf(a,b,c).all { it.st.phase == Phase.VOTING } }
+        val token = th(c)
+        val vote = requireNotNull(c.st.voteId)
+        assertTrue(vote.isNotEmpty())
+        assertFalse(token in PoolSession.State.parse(J.parse(a.savedJson!!)).accepts)
+        a.rejectToken = token
+        c.vote(true)
+        waitFor("creator attempted local save", 20) { a.faults.get() > 0 }
+        // Keep normal wallet retry timers running while the local store rejects this update.
+        val until = System.nanoTime() + 9_000_000_000L
+        while (System.nanoTime() < until && c.st.voteAcked != vote) Thread.sleep(100)
+        val premature = c.st.voteAcked == vote
+        assertFalse(token in PoolSession.State.parse(J.parse(a.savedJson!!)).accepts)
+        println("REJECTED_STORE writes_rejected=${a.faults.get()} member_confirmed=$premature durable_vote=false")
+        assertFalse(premature, "member saw recorded while creator's durable store lacked the vote")
+        a.rejectToken = null
+        waitFor("durable vote and member confirmation after recovery", 25) {
+            c.st.voteAcked == vote && token in PoolSession.State.parse(J.parse(a.savedJson!!)).accepts
+        }
+        assertEquals(1, PoolSession.State.parse(J.parse(a.savedJson!!)).accepts.count { it == token })
+        println("RECOVERED durable_vote=true member_confirmed=true count=1")
+    }
 
     // ------------------------------------------------------------------ the cases
 
