@@ -11,3 +11,5 @@ The handoff check also reads the executable and its dSYM from the ZIP without ex
 Check every camera purpose string in the authenticated archive and again in the signed IPA using check-packaged-camera.py ZIP_PATH AUTHENTICATED_SHA256 archive|ipa RESERVED_BUILD CLEAN_PR50_SOURCE. Require all eight locales. No replacement build is currently assigned.
 
 The native and desktop receipts in this directory bind the wallet preservation tests to the current product commit. No distribution archive or Apple build number has been assigned to this candidate.
+
+The unsigned archive must contain the pinned arm64 Tor framework binary at the executable's framework search path. The producer records that digest and verifies the app requires the framework. A changed binary (including a new Xcode stripping transformation) requires separate inspection; do not reuse this unsigned-byte comparison after signing.
