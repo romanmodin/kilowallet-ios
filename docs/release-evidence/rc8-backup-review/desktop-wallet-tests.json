@@ -1,0 +1,92 @@
+{
+  "sourceTree": [
+    "ce62df4544fc53cca8dd6418c863c9bdd6825dbe",
+    "76cd81b1aec62a339de872166f6495759aaf1372"
+  ],
+  "suites": {
+    "ArkExportTest": {
+      "cases": [
+        "matchingAndDerivedWalletsKeepTheirJournal[desktop]",
+        "missingDatabaseWithKnownWordsAborts[desktop]",
+        "unrelatedWalletIsNotIncluded[desktop]",
+        "absentArkIsOptional[desktop]",
+        "unreadableDatabaseAborts[desktop]",
+        "enabledArkWithNoReadableStateAborts[desktop]",
+        "presentButUnreadableWalAborts[desktop]",
+        "unreadableConfigurationAborts[desktop]",
+        "emptyRequiredDatabaseAborts[desktop]",
+        "absentWalIsOptional[desktop]",
+        "existingArkWithUnavailableSecretAborts[desktop]"
+      ],
+      "passed": 11,
+      "sha256": "e08cbcfcd789175729a04aff86ee512353f70cc9c4225f529e1821677df9600d"
+    },
+    "CoinControlTest": {
+      "cases": [
+        "manualSelectionUsesExactlySelectedInputsAndNeverFallsBack[desktop]",
+        "freezePersistsByWalletAndCorruptionFailsClosed[desktop]",
+        "frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[desktop]"
+      ],
+      "passed": 3,
+      "sha256": "62d9e4241424ac20ef1b21c9e4d5a49b6914283a702b5fd2a7751ae7248c89ac"
+    },
+    "EngineIsolationTest": {
+      "cases": [
+        "twoWalletsCannotReadOrEraseEachOthersChannelRestore[desktop]",
+        "liveNativeEngineCannotBeReboundByASecondWalletOrBackgroundWorker[desktop]"
+      ],
+      "passed": 2,
+      "sha256": "edf89cc15eb6b51a1f61dd4b709b34fcaf7bad0685ae4dbf1f49f689d0616c3c"
+    },
+    "WalletModelTest": {
+      "cases": [
+        "exportUsesOneWalletAndRequiresExplicitSuccessfulSnapshot[desktop]",
+        "removingWatchOnlyNeverDeletesHotSecretsAndRemovingOneHotKeepsOthers[desktop]",
+        "poolDemoDoesNotStartLiveWalletRefresh[desktop]",
+        "rapidConfirmOnlyPromptsOnceAndBackgroundInvalidatesUnlock[desktop]",
+        "backupCheckRequiresAuthenticationAndMatchesExactPassphrase[desktop]",
+        "backgroundBeforeDerivationCompletesDoesNotAddOrOverwriteWallet[desktop]",
+        "corruptFreezePolicyBlocksReviewWithoutOverwritingIt[desktop]",
+        "rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity[desktop]",
+        "privacyPreferencePersistsAcrossWalletSwitchAndRestart[desktop]",
+        "successfulSyncSetsTimeFailuresKeepItAndServerSwitchClearsIt[desktop]",
+        "recoveryPreservesPassphraseAndRejectsInvalidBackup[desktop]",
+        "historyFixtureIsReadyForLayoutBeforeAnyFrameOrSchedulerAdvance[desktop]",
+        "backgroundCancelsBackupVerificationAndLateUnlock[desktop]",
+        "corruptCatalogCannotBeOverwrittenByNewWalletSetup[desktop]",
+        "simplePreviewRendersOfflineWithoutReadingSecrets[desktop]",
+        "frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[desktop]",
+        "legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[desktop]",
+        "duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[desktop]",
+        "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction[desktop]",
+        "roundReservationChangingDuringUnlockBlocksSend[desktop]",
+        "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[desktop]",
+        "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[desktop]",
+        "pendingPaymentBelongsToItsWalletAndBlocksOnlyThatWalletsRemoval[desktop]",
+        "temporaryKeychainFailureDoesNotDiscardInterruptedSetup[desktop]",
+        "restoresAllFiveStandardWordCountsWithoutChangingPassphrase[desktop]",
+        "scannerFindsIssuedAddressesBeyondAnEmptyGapOnBothBranches[desktop]",
+        "receiveVisitIsStableButNextVisitAndRestartGetFreshAddresses[desktop]",
+        "incompleteRecoveryConfirmationCannotStoreSeed[desktop]",
+        "publicKeyMetadataAliasesCannotDuplicateOneWallet[desktop]",
+        "recipientsAndUnitsSurviveSwitchAndStaleRecipientEditIsRejected[desktop]",
+        "failedNodeSaveKeepsPreviousRpcCredentialsAndRoute[desktop]",
+        "failedDeletionKeepsWalletMetadata[desktop]",
+        "navigatingAwayInvalidatesRecoveryWordCallback[desktop]",
+        "cancellingAuthenticationDoesNotConsumeAChangeAddress[desktop]",
+        "selectionFreezingMaxAndBackgroundUseTheSamePolicy[desktop]",
+        "savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[desktop]",
+        "rpcSettingsCannotChangeDuringSigning[desktop]",
+        "switchingInvalidatesDelayedUnlockAndResetsSendReview[desktop]",
+        "noteEditFromPreviousWalletIsRejected[desktop]",
+        "cancelledAuthenticationReturnsToReviewWithoutSending[desktop]",
+        "restoreLightningWhenBackupOmitsDisplaySettings[desktop]",
+        "unusedReceiveLimitStillLetsUserReceiveOnLatestAddress[desktop]",
+        "removalInvalidatesDelayedRecoveryWordCallback[desktop]",
+        "storageFailureDoesNotCommitWalletMetadata[desktop]"
+      ],
+      "passed": 44,
+      "sha256": "a92385f04e9eca89b13b3d279a99d0149357e7f5f95f6e8a824096c72002d651"
+    }
+  }
+}

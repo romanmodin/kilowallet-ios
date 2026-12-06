@@ -1,53 +1,53 @@
 {
-  "pr": 46,
-  "run": 46715614973,
-  "attempt": 1,
-  "job": 142886722008,
-  "base": "4b72421e86dfa82c1a768a2f75b5c584a24e8082",
-  "head": "cd64188e789d4b5a15e04a63c9be141cb0d5484f",
-  "tree": "4426b10cbc2665df5018ec7547779f46b410a12f",
-  "checkout": "4d7cadfad2816e86f65c74fe26778c6241449bc4",
   "artifacts": {
     "release-build-log": {
-      "id": 15541368896,
-      "sha256": "88014c484dd3bba7d5cebed86c33df41d1c7584005ce6079e824f9de2bf0df46",
-      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15541368896"
+      "id": 16006451009,
+      "sha256": "def13cf79fbcb74bfe29f24f48c0ce2ef538778242c2474085e7458ff1ef3edc"
     },
     "reports": {
-      "id": 15537634454,
-      "sha256": "59e2025926bb32918999e8f40e6817c4f92be30384509fc3ae410b2f08e87255",
-      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15537634454"
+      "id": 16004280368,
+      "sha256": "a980122fe8bffca973e21caf0b67bf52e345eaa85860ea22b5c3738887512f5a"
     },
     "screenshots": {
-      "id": 15537978946,
-      "sha256": "b4f7fd961ecf12e989490ff3157659021e36d5e695d911657ed9d04c329c4fbf",
-      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/46715614973/artifacts/15537978946"
+      "id": 16003816699,
+      "sha256": "445c5cf39e4e28f217489135ab22f2965def5a46c78f6741efff0da6a8ed9ffc"
     }
   },
-  "runtime": {
-    "checks": {
-      "arkBackupRestored": true,
-      "lightningUsesTor": true,
-      "onionPeerConnected": true,
-      "watchtowerRegistered": true,
-      "emptyChannelBackupRpc": true,
-      "coinjoinRelayThroughTor": true,
-      "torStarted": true,
-      "lightningProbeCompleted": true,
-      "electrumEvidencePresent": true
+  "attempt": 1,
+  "base": "92a2f8f3a82aa9f41c2a5672514ea5d3471bafc9",
+  "checkout": "d745700cf95749a43362128987abc360f58bd146",
+  "finalOutputs": {
+    "release-build-log": {
+      "id": 16006451009,
+      "sha256": "def13cf79fbcb74bfe29f24f48c0ce2ef538778242c2474085e7458ff1ef3edc",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/47672900523/artifacts/16006451009"
     },
-    "passed": true,
-    "electrumResult": [
-      "Error(message=Check the TLS certificate fingerprint of fulcrum.kilombino.com:17717 before trusting it. No application data was sent.) (null: no answer in 3 min); height 0"
-    ],
-    "physicalPhoneTested": false,
-    "fundedChannelRestoreTested": false,
-    "note": "Empty-channel RPC and tower registration do not prove funded recovery or accepted tower backups. Inspect Electrum result separately; a rejected unapproved certificate is not a successful scan."
+    "reports": {
+      "id": 16004280368,
+      "sha256": "a980122fe8bffca973e21caf0b67bf52e345eaa85860ea22b5c3738887512f5a",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/47672900523/artifacts/16004280368"
+    },
+    "screenshots": {
+      "id": 16003816699,
+      "sha256": "445c5cf39e4e28f217489135ab22f2965def5a46c78f6741efff0da6a8ed9ffc",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/47672900523/artifacts/16003816699"
+    }
   },
-  "nativeCases": 19,
-  "pngCount": 76,
-  "unsignedDeviceBuild": "success",
-  "jobLogSha256": "e1b3a47e109f97930a084a25b0f97e67b72b9a18e2f2098327d7083ae304fd79",
-  "attemptLogSha256": "039d7e528ebd46ee5bb70f6d75929ea38c6b5d62d1152f9503d2eaec68b414fa",
-  "signingApproved": false
+  "head": "ce62df4544fc53cca8dd6418c863c9bdd6825dbe",
+  "job": 146155929150,
+  "jobLogSha256": "30c56c8bb58eb6f6214edd8c7eea5132b029c7f551d280a8209269d62b2fe2b7",
+  "legacyCases": "19 required iOS simulator cases passed",
+  "passingNamedCases": {
+    "ArkExportTest": 11,
+    "ArkFileWriterTest": 1,
+    "AsyncRoundsE2ETest": 1,
+    "CoinControlTest": 3,
+    "EngineIsolationTest": 2,
+    "WalletModelTest": 44
+  },
+  "pr": 51,
+  "run": 47672900523,
+  "signingApproved": false,
+  "tree": "76cd81b1aec62a339de872166f6495759aaf1372",
+  "unsignedDeviceBuild": "success"
 }
