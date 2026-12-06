@@ -1569,7 +1569,14 @@ class PoolSession(private val env: Env, private val s: State, private val socket
             return
         }
         if (th in s.accepts) return ack("recorded")
-        s.accepts.add(th); save()
+        s.accepts.add(th)
+        try {
+            save()
+        } catch (failure: Exception) {
+            // A normal retry must not confirm a vote that the creator could not persist.
+            s.accepts.remove(th)
+            throw failure
+        }
         ack("recorded")
         if (s.seats.all { it.tokenHash in s.accepts }) callClosing(s.seats.toList(), "agreed")
         else publishState()
