@@ -1,19 +1,18 @@
 {
   "executed": "desktopTest",
   "junitSha256": {
-    "ArkExportTest": "ad2141c34f38284d2c2fb3e8465398aa73fcdd99fa8265efdb5a918e84707792",
-    "EngineIsolationTest": "874548f55b43baf039bf5f6d98da28a6f8c6306bb2cd98f1317b3928c1921c33",
-    "I18nTest": "604ca021d5ea45985ca3c65717e0b5e299d34c457cd52b9992a1c0d7a63fe329",
-    "WalletModelTest": "2c8519848fa8aca6e35319ab8a267a8c426624555b8cedf5c04fe45ee33bd598"
+    "ArkExportTest": "4a92386201342fa3514fe26b9cbb200d3f3bef0ccb1156f718e165302bf18587",
+    "CoinControlTest": "964ec504418c4ed3991251626bd26b84580a2ecec96cc4c752f339d48f88da9b",
+    "EngineIsolationTest": "173128e52ceae60c9f4b8e99b498dbb32790cfcf25d3e38d655eb943136996f6",
+    "WalletModelTest": "b5b32b3cd19c583d0d58ccf0c9c56a6d0b1a33d3cf22fc3818ebbc211cd62160"
   },
-  "nativeQualified": false,
-  "product": "498efc2994b3c581447a1a9a8973629a5f005c8e",
+  "product": "56ce6cfda541811fa3edac5f08af6845120ff595",
   "suites": {
     "ArkExportTest": 11,
+    "CoinControlTest": 3,
     "EngineIsolationTest": 2,
-    "I18nTest": 9,
     "WalletModelTest": 44
   },
   "syntheticOnly": true,
-  "tree": "a05a7dd06c7c89adc2016aae4838a8fdc61b5757"
+  "tree": "08e82c621c9bb8b0d78da533dd270ba04ce05f44"
 }

@@ -1,0 +1,34 @@
+{
+  "attempt": 1,
+  "base": "04ea8b4fcb455223c7e6b50d5f31f4d9e42340c8",
+  "checkout": "07590b49d649fa793e54a69036c5f228149ff939",
+  "distributionArchive": null,
+  "job": 146155974043,
+  "nativeArtifacts": {
+    "release-build-log": {
+      "id": 16004745816,
+      "sha256": "7bc432e4cb70d5c61e204e84145d109853a509c04c14080cb3eb927467d71f4e"
+    },
+    "reports": {
+      "id": 16003500212,
+      "sha256": "99d474ae6b6d29c6288a92627daef782adca2b98d3e2bd7469b035af1a2a1d9b"
+    },
+    "screenshots": {
+      "id": 16002811879,
+      "sha256": "a2155620ecc51bb7c7286e6bdc10c24e5ca622c7cceeef4425a436a9cb5be283"
+    }
+  },
+  "passingNamedCases": {
+    "ArkExportTest": 11,
+    "ArkFileWriterTest": 1,
+    "AsyncRoundsE2ETest": 1,
+    "CoinControlTest": 3,
+    "EngineIsolationTest": 2,
+    "WalletModelTest": 44
+  },
+  "product": "56ce6cfda541811fa3edac5f08af6845120ff595",
+  "requiredLegacyCases": 19,
+  "run": 47672915421,
+  "signingApproved": false,
+  "tree": "08e82c621c9bb8b0d78da533dd270ba04ce05f44"
+}
