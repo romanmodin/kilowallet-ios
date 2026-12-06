@@ -1,0 +1,36 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 16005441804,
+      "sha256": "7ef4b9884cd8aaa4eaaf6a8a6631034cefca8cfc69e0105dfe9a6fcd62a3ffe7"
+    },
+    "reports": {
+      "id": 16004235466,
+      "sha256": "9b12038864ed81f04d54b83c77fe8b546d4e172c8c10d16df380fd460907a3ec"
+    },
+    "screenshots": {
+      "id": 16003757570,
+      "sha256": "5125df7b84ed32ced0cd12e747484e2c252266766b960e5bc329ba00250f280e"
+    }
+  },
+  "attempt": 1,
+  "base": "d46ee98fc7aedd77be587bcb5b09e04fa7b6000c",
+  "checkout": "9024ecddb9b4382a728a06bac8e2976abb411577",
+  "head": "1dc6dceb425267e8740d43944ce14c242cf3e8b3",
+  "job": 146155892695,
+  "jobLogSha256": "a56a9654f23b77ca1fd217d1f0775abda593cefaa86b30900f0cee00e483720d",
+  "legacyCases": "19 required iOS simulator cases passed",
+  "passingNamedCases": {
+    "ArkExportTest": 11,
+    "ArkFileWriterTest": 1,
+    "AsyncRoundsE2ETest": 1,
+    "CoinControlTest": 3,
+    "EngineIsolationTest": 2,
+    "WalletModelTest": 42
+  },
+  "pr": 50,
+  "run": 47672888545,
+  "signingApproved": false,
+  "tree": "c60c5a21095aca46d1fbaeeced421b5258aaae88",
+  "unsignedDeviceBuild": "success"
+}
