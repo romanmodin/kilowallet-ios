@@ -13,7 +13,7 @@ class ArkDemoActivationTest {
     @Test fun engineFailureNeverStartsBackup() {
         assertEquals(false, arkDemoActivationReady(ArkModel.View.Failed("fixture"), null))
         assertNull(arkDemoActivationReady(ArkModel.View.Starting, null))
-        assertNull(arkDemoActivationReady(ArkModel.View.NoWallet, null))
+        assertEquals(false, arkDemoActivationReady(ArkModel.View.RecoveryNeeded, null))
     }
 
     @Test fun onlyReadyStartsBackup() {

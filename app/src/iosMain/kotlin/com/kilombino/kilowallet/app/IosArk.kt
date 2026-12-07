@@ -65,6 +65,9 @@ class IosArk(private val bridge: IosBridge, private val prefs: Prefs, private va
         override fun pref(key: String): String? = prefs.get(key)
         override fun setPref(key: String, value: String?) = prefs.put(key, value)
         override fun loadWords(): String? = if (memoryWords) words else bridge.arkWordsLoad(owner)
+        override fun insertWords(text: String): String? = if (!memoryWords) bridge.arkWordsInsert(owner, text)
+            else if (words != null) "Existing Ark wallet data must be recovered before activation."
+            else { words = text; null }
         override fun saveWords(text: String): String? = if (memoryWords) { words = text; null } else bridge.arkWordsSave(owner, text)
         override fun deleteWords() { if (memoryWords) words = null else bridge.arkWordsDelete(owner) }
     }

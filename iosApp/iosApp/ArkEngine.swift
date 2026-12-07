@@ -47,6 +47,14 @@ enum ArkWords {
         return String(data: d, encoding: .utf8)
     }
 
+    static func insert(_ owner: String, _ text: String) -> String? {
+        var q = query(owner)
+        q[kSecValueData as String] = Data(text.utf8)
+        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        let status = SecItemAdd(q as CFDictionary, nil)
+        return status == errSecSuccess ? nil : "Keychain error \(status)"
+    }
+
     static func save(_ owner: String, _ text: String) -> String? {
         var q = query(owner)
         q[kSecValueData as String] = Data(text.utf8)

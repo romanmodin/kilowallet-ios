@@ -41,5 +41,7 @@ interface ArkHost {
     fun loadWords(): String?
     /** Returns an error message, or null when stored. */
     fun saveWords(text: String): String?
+    /** Create only; never replace an existing Keychain item. */
+    fun insertWords(text: String): String?
     fun deleteWords()
 }
