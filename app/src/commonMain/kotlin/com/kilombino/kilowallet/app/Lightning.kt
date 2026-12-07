@@ -1,5 +1,6 @@
 package com.kilombino.kilowallet.app
 
+import com.kilombino.kilowallet.core.backup.Kab
 import com.kilombino.kilowallet.core.crypto.Hashes.toHex
 import com.kilombino.kilowallet.core.ln.Kilombino
 import com.kilombino.kilowallet.core.ln.LnSeed
@@ -132,15 +133,15 @@ class LightningModel(private val platform: AppPlatform) {
      * handed to the node when its wallet is made (turning Lightning on), so each peer is asked to close.
      */
     fun stageRestore(o: JsonObject) {
+        val scb = Kab.channelBackupText(o) // Validate before changing either preference.
         (o["birthday"] as? kotlinx.serialization.json.JsonPrimitive)?.longOrNull?.takeIf { it > 0 }?.let { setPref("birthday", it.toString()) }
-        (o["scb"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }?.let { setPref("restore_scb", it) }
+        scb?.let { setPref("restore_scb", it) }
     }
 
     /** A channel backup from a restored backup file waits for the node's wallet. */
     fun hasStagedChannels(): Boolean = pref("restore_scb") != null
 
-    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
-    private fun stagedScb(): ByteArray? = pref("restore_scb")?.let { runCatching { kotlin.io.encoding.Base64.Default.decode(it) }.getOrNull() }
+    private fun stagedScb(): ByteArray? = pref("restore_scb")?.let(Kab::decodeChannelBackup)
 
     // ---------------------------------------------------------------- name, fees, peers
 
