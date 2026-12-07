@@ -125,6 +125,7 @@ interface IosBridge {
     fun arkDir(): String
     /** Ark's words: a Keychain item without Face ID (after first unlock, this device only). */
     fun arkWordsLoad(owner: String): String?
+    fun arkWordsInsert(owner: String, text: String): String?
     fun arkWordsSave(owner: String, text: String): String?
     fun arkWordsDelete(owner: String)
     /**

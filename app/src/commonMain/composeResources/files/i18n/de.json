@@ -3023,5 +3023,6 @@
   "added": "hinzugefügt",
   "testing…": "wird getestet…",
   "Could not save RPC settings.": "Die RPC-Einstellungen konnten nicht gespeichert werden.",
-  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben."
+  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben.",
+  "Existing Ark wallet data must be recovered before activation.": "Stelle vor der Aktivierung die vorhandenen Ark-Wallet-Daten wieder her."
 }

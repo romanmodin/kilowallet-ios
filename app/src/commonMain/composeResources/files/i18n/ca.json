@@ -3024,5 +3024,6 @@
   "added": "afegit",
   "testing…": "provant…",
   "Could not save RPC settings.": "No s’ha pogut desar la configuració RPC.",
-  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat."
+  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat.",
+  "Existing Ark wallet data must be recovered before activation.": "Recupera les dades de la cartera Ark existent abans d’activar Ark."
 }
