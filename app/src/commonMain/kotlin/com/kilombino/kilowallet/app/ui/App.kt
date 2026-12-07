@@ -44,7 +44,11 @@ fun App(platform: AppPlatform, model: WalletModel = remember { WalletModel(platf
             withFrameNanos { }
             platform.markReady("ui-" + platform.demoScreen)
             I18n.ensure(I18n.lang.value) // the screenshot waits for the table, not English first
+            if (platform.demoScreen == "restore") platform.markReady("trace-restore-request")
             if (platform.demoScreen != "history") model.setUpDemo(it)
+            if (platform.demoScreen == "restore") {
+                platform.markReady(if (model.state.value.screen == Screen.Restore) "trace-restore-entered" else "trace-restore-blocked")
+            }
         }
     }
     val state by model.state.collectAsState()
