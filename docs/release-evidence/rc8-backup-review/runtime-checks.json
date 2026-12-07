@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "arkBackupRestored": true,
+    "lightningUsesTor": true,
+    "onionPeerConnected": true,
+    "watchtowerRegistered": true,
+    "emptyChannelBackupRpc": true,
+    "coinjoinRelayThroughTor": true,
+    "torStarted": true,
+    "lightningProbeCompleted": true,
+    "electrumEvidencePresent": true
+  },
+  "passed": true,
+  "electrumResult": [
+    "Error(message=Check the TLS certificate fingerprint of fulcrum.kilombino.com:17717 before trusting it. No application data was sent.) (null: no answer in 3 min); height 0"
+  ],
+  "physicalPhoneTested": false,
+  "fundedChannelRestoreTested": false,
+  "note": "Empty-channel RPC and tower registration do not prove funded recovery or accepted tower backups. Inspect Electrum result separately; a rejected unapproved certificate is not a successful scan."
+}
