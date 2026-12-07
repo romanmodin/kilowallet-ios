@@ -1,0 +1,36 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 16080901117,
+      "sha256": "399ad3b26fa109c9893803a4ad92bc44aca34435fb0f7da1eedf649425c24890"
+    },
+    "reports": {
+      "id": 16075102494,
+      "sha256": "3566168fd01a2a6d7205e3e8cb8dbf15e9cffd88bd9c18217a89c593ce835f28"
+    },
+    "screenshots": {
+      "id": 16074864702,
+      "sha256": "03110812032c02df3197161d307912bc43c1b8465dd32dc30e380bb61c62de7b"
+    }
+  },
+  "attempt": 1,
+  "base": "9fbae5eb252b779a373c08b5ddeaa419474d5665",
+  "checkout": "66e0dfdc688d69214840c66cea6dd4d9d9af7f08",
+  "head": "fe3b0cce7409f023c45a0f257605f6e7a3986980",
+  "job": 146670276489,
+  "jobLogSha256": "1657096e1ad966e6356a871a67c69328c59724c78318a6b6ea6e8148e1b26d8f",
+  "passingNamedCases": {
+    "ArkDemoActivationTest": 3,
+    "ArkExportTest": 11,
+    "ArkFileWriterTest": 1,
+    "AsyncRoundsE2ETest": 1,
+    "CoinControlTest": 3,
+    "EngineIsolationTest": 2,
+    "WalletModelTest": 45
+  },
+  "pr": 60,
+  "run": 47831199832,
+  "signingApproved": false,
+  "tree": "41d1700ecd646f67205ef305fa2376b54a0c4c94",
+  "unsignedDeviceBuild": "success"
+}
