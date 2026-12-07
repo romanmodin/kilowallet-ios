@@ -100,6 +100,21 @@ class WalletModelTest {
         override val appVersion = "test"
     }
 
+    @Test fun damagedChannelBackupKeepsPreviouslyStagedRecovery() = checkModel { _, platform ->
+        val node = LightningModel(platform)
+        node.stageRestore(buildJsonObject { put("birthday", 1700000000L); put("scb", "c3ludGhldGlj") })
+        val prefsBefore = platform.values.toMap()
+        val damaged = buildJsonObject { put("birthday", 1800000000L); put("scb", "%invalid%") }
+        val file = com.kilombino.kilowallet.core.backup.Kab.encode(
+            com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, app = buildJsonObject { put("lightning", damaged) }), "synthetic-password")
+        assertFailsWith<IllegalArgumentException> {
+            com.kilombino.kilowallet.core.backup.Kab.decode(file, "synthetic-password")
+        }
+        assertFailsWith<IllegalArgumentException> { node.stageRestore(damaged) }
+        assertEquals(prefsBefore, platform.values)
+        assertEquals(0, platform.saveCalls)
+    }
+
     @Test fun restoreLightningWhenBackupOmitsDisplaySettings() = checkModel { _, platform ->
         val ln = buildJsonObject { put("birthday", 1700000000L); put("scb", "c3ludGhldGlj") }
         restoreAppSections(buildJsonObject { put("lightning", ln) }, { fail("No display settings in backup") }, LightningModel(platform)::stageRestore)
