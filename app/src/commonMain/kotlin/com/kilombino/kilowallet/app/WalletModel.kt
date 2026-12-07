@@ -222,12 +222,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     /** Clear secret screens and invalidate outstanding unlock callbacks when backgrounded. */
     fun onBackground() {
+        val traceRestore = platform.demoScreen == "restore" && state.value.screen == Screen.Restore
         joinBlaket.cancel()
         cancelAction()
         scanJob?.cancel()
         walletEpoch++
         _state.update { it.copy(screen = if (it.kind == null) Screen.Welcome else Screen.Home,
             send = SendPhase.Editing, checkingBackup = false, selectedCoins = null, spendable = null, scan = ScanPhase.Idle, refreshing = false, message = null) }
+        if (traceRestore) platform.markReady("trace-restore-background")
     }
 
 
