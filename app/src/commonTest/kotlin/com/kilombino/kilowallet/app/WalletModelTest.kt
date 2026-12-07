@@ -102,6 +102,42 @@ class WalletModelTest {
         override val appVersion = "test"
     }
 
+    @Test fun openingArkDuringCreateDoesNotMisclassifyItsSavedWords() = runBlocking {
+        val base = ArkExportTest.Host(null).apply { files.clear() }
+        var saved: String? = null
+        var creates = 0
+        lateinit var model: ArkModel
+        val during = CompletableDeferred<ArkModel.View>()
+        val owner = object : com.kilombino.kilowallet.core.ark.ArkHost by base {
+            override fun loadWords() = saved
+            override fun insertWords(text: String): String? { check(saved == null); saved = text; return null }
+            override fun http(method: String, url: String, body: String?, headers: Map<String,String>, timeoutMs: Int): Pair<Int,String> {
+                check(method == "POST" && url.endsWith("/wallet/create"))
+                creates++
+                model.open() // UI enters after Keychain insertion but before the server answers.
+                during.complete(model.view.value)
+                return 504 to "{}"
+            }
+        }
+        val platform = object : AppPlatform by FakePlatform() {
+            override val ark = object : ArkPlatform {
+                override val host = owner
+                override val engine = object : com.kilombino.kilowallet.core.ark.ArkEngine {
+                    override fun start(datadir: String, port: Int, mnemonic: String?, passphrase: String) = "synthetic"
+                    override fun stop() {}
+                }
+            }
+        }
+        model = ArkModel(platform) { _, _ -> error("unexpected unlock") }
+        model.activate(words, "")
+        val atOpen = withTimeout(15000) { during.await() }
+        withTimeout(15000) { model.message.filterNotNull().first() }
+        assertEquals(ArkModel.View.Starting, atOpen)
+        assertEquals(ArkModel.View.RecoveryNeeded, model.view.value)
+        assertEquals(1, creates); assertNotNull(saved)
+        Unit
+    }
+
     @Test fun arkActivationKeepsExistingDatabaseWhenWordsUnavailable() = runBlocking {
         val saved = ArkExportTest.Host(null).apply { active = true }
         val p = object : AppPlatform by FakePlatform() {
