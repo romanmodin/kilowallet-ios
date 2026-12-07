@@ -75,12 +75,14 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
     /** The tab was opened: start the engine if Ark is on. */
     fun open() {
         if (demo) return
+        val before = _view.value
+        if (before == View.Starting) return
         if (ark == null) { _view.value = View.Intro; return }
         if (Ark.host !== ark.host || !enabled()) {
-            _view.value = if (Ark.canStartFresh(ark.host)) View.Intro else View.RecoveryNeeded
+            _view.compareAndSet(before, if (Ark.canStartFresh(ark.host)) View.Intro else View.RecoveryNeeded)
             return
         }
-        if (_view.value == View.Ready || _view.value == View.Starting) return
+        if (before == View.Ready || !_view.compareAndSet(before, View.Starting)) return
         scope.launch { start() }
     }
 
@@ -149,6 +151,12 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
     }
 
     private fun create(words: List<String>, passphrase: String, derived: Boolean, restoring: Boolean) {
+        // Claim the view before inserting words. A tab open during the POST must not
+        // interpret this activation's own recovery material as an interrupted attempt.
+        if (!_view.compareAndSet(View.Intro, View.Starting)) {
+            if (_view.value == View.RecoveryNeeded) _message.value = "Error: " + "Existing Ark wallet data must be recovered before activation."
+            return
+        }
         scope.launch {
             _busy.value = if (restoring) "Restoring your Ark wallet… (this can take a minute)" else "Creating your Ark wallet…"
             _message.value = null
@@ -161,7 +169,7 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
                 if (restoring) _message.value = "Ark wallet restored: the server handed back the coins it holds for these words."
                 reload()
             } catch (e: Exception) {
-                if (ark != null && !Ark.canStartFresh(ark.host)) _view.value = View.RecoveryNeeded
+                _view.value = if (ark != null && !Ark.canStartFresh(ark.host)) View.RecoveryNeeded else View.Intro
                 _message.value = "Error: " + (e.message ?: e.toString())
             }
             _busy.value = null
