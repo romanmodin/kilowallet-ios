@@ -3,8 +3,8 @@
 # Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
 set -euo pipefail
 umask 077
-source_sha=498efc2994b3c581447a1a9a8973629a5f005c8e
-source_tree=a05a7dd06c7c89adc2016aae4838a8fdc61b5757
+source_sha=56ce6cfda541811fa3edac5f08af6845120ff595
+source_tree=08e82c621c9bb8b0d78da533dd270ba04ce05f44
 helper=$(cd "$(dirname "$0")" && pwd)
 number=${1:?expected the publisher-reserved build number}
 [[ "$number" =~ ^[1-9][0-9]*$ ]]
