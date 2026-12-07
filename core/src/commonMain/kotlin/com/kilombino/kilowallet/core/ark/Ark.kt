@@ -108,7 +108,8 @@ object Ark {
     class Files(val config: String, val db: ByteArray, val dbWal: ByteArray?)
 
     /** No snapshot for an absent wallet or one backed by a different secret. */
-    suspend fun snapshotForWallet(words: List<String>, passphrase: String): Pair<Files, Boolean>? = lock.withLock {
+    suspend fun snapshotForWallet(words: List<String>, passphrase: String, owner: ArkHost = host): Pair<Files, Boolean>? = lock.withLock {
+        check(owner === host) { "Could not verify the Ark wallet for backup." }
         val secret = snapshotSecret() ?: return@withLock null
         val savedWords = secret.substringBefore('\n').trim().split(" ").filter { it.isNotEmpty() }
         val savedPass = secret.substringAfter('\n', "")
@@ -118,9 +119,16 @@ object Ark {
         readSnapshotLocked() to derived
     }
 
+    private fun hasLocalArkEvidence(owner: ArkHost): Boolean =
+        owner.exists(owner.dir) || listOf("config.toml", "db.sqlite", "db.sqlite-wal").any { owner.exists("${owner.dir}/$it") } ||
+            PREFS.any { owner.pref(it) != null }
+
+    fun canStartFresh(owner: ArkHost): Boolean =
+        host === owner && !running && !hasLocalArkEvidence(owner) && owner.loadWords() == null
+
     private fun snapshotSecret(): String? {
         val secret = loadText()
-        check(secret != null || (!enabled() && !host.exists("${host.dir}/db.sqlite") && !host.exists("${host.dir}/db.sqlite-wal"))) {
+        check(secret != null || !hasLocalArkEvidence(host)) {
             "Could not verify the Ark wallet for backup."
         }
         check(secret == null || secret.substringBefore('\n').isNotBlank()) { "Could not verify the Ark wallet for backup." }
@@ -217,8 +225,7 @@ object Ark {
      * go to the platform's store first and to the engine in memory only.
      */
     suspend fun createFreshWallet(owner: ArkHost, words: List<String>, passphrase: String, derived: Boolean) = lock.withLock {
-        check(host === owner && !running && !host.exists(host.dir) && !host.exists("${host.dir}/db.sqlite") &&
-            PREFS.none { host.pref(it) != null } && host.loadWords() == null) {
+        check(canStartFresh(owner)) {
             "Existing Ark wallet data must be recovered before activation."
         }
         require('\n' !in passphrase) { "the passphrase cannot contain a line break" }

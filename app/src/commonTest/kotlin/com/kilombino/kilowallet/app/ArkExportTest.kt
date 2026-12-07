@@ -64,6 +64,21 @@ class ArkExportTest {
             } finally { Ark.stop() }
         }
     }
+    @Test fun reopenAndBackupRefusePartialArkEvenWithNoReadableWords() = runTest {
+        val base = Host(null).apply { files.clear() }
+        for (evidence in listOf("empty", "directory", "config.toml", "db.sqlite", "db.sqlite-wal", "preference", "words")) {
+            val owner = object : ArkHost by base {
+                override fun exists(path: String) = (evidence == "directory" && path == dir) || path == "$dir/$evidence"
+                override fun pref(key: String) = if (evidence == "preference" && key == "ark.words_derived") "1" else null
+                override fun loadWords() = words.joinToString(" ").takeIf { evidence == "words" }
+            }
+            Ark.host = owner
+            assertEquals(evidence == "empty", Ark.canStartFresh(owner), evidence)
+            assertFalse(Ark.canStartFresh(base))
+            if (evidence == "empty") assertNull(Ark.snapshotForWallet(words, ""))
+            else assertFailsWith<IllegalStateException>(evidence) { Ark.snapshotForWallet(words, "") }
+        }
+    }
     @Test fun unreadableDatabaseAborts() = runTest {
         host().unreadable = "db.sqlite"
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }

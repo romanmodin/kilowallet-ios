@@ -57,6 +57,7 @@ sealed interface Screen {
     data class RestoreFile(val bytes: ByteArray) : Screen
     /** Write a backup file (.kab) of this wallet: a password, then where to save it. */
     data object Backup : Screen
+    data object ArkRecoveryBackup : Screen
     data object Watch : Screen
     data object Wallets : Screen
     data object Home : Screen
@@ -1571,7 +1572,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
 
     /** Make the backup file (words, passphrase and settings, sealed with [password]) and ask where to save it. */
-    fun exportBackup(password: String) {
+    fun exportBackup(password: String, requireArk: Boolean = false) {
         if (!engineAccess()) { say("Reopen Kilowallet with this wallet selected before backing it up."); return }
         val backupState = state.value
         val epoch = walletEpoch
@@ -1583,7 +1584,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 // Ark's wallet goes in when it runs on the wallet's words or on words derived from them
                 // (Android's fullSnapshot); an Ark of other words keeps its own backup.
                 val arkFiles = try {
-                    ark.backupFiles(words, pass)
+                    ark.backupFiles(words, pass, requireArk)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
