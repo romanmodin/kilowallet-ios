@@ -96,8 +96,36 @@ class WalletModelTest {
         override fun qrImage(text: String): ImageBitmap? = null
         override val canScanQr = false
         override fun scanQr(done: (String?) -> Unit) = done(null)
+        val markers = mutableListOf<String>()
+        override fun markReady(name: String) { markers += name }
         override var demoScreen: String? = null
         override val appVersion = "test"
+    }
+
+    @Test fun restoreFixtureWithNoBackground() = restoreLifecycle(false, false, Screen.Restore)
+    @Test fun backgroundBeforeRestoreRequest() = restoreLifecycle(true, false, Screen.Restore)
+    @Test fun backgroundAfterRestoreRequest() = restoreLifecycle(false, true, Screen.Welcome)
+    @Test fun backgroundOutsideRestoreCaptureDoesNotTrace() = restoreLifecycle(false, true, Screen.Welcome, false)
+    private fun restoreLifecycle(before: Boolean, after: Boolean, expected: Screen, capture: Boolean = true) = runTest {
+        val p = FakePlatform().apply { demoScreen = "restore" }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val model = WalletModel(p, dispatcher, dispatcher)
+        try {
+            val prefs = p.values.toMap()
+            assertEquals(Screen.Welcome, model.state.value.screen)
+            if (before) model.onBackground()
+            model.setUpDemo("restore")
+            assertEquals(Screen.Restore, model.state.value.screen)
+            if (!capture) p.demoScreen = null
+            if (after) model.onBackground()
+            advanceUntilIdle()
+            assertEquals(expected, model.state.value.screen)
+            assertEquals(if (after && capture) 1 else 0, p.markers.count { it == "trace-restore-background" })
+            assertEquals(prefs, p.values)
+            assertEquals(0, p.connections + p.loadCalls + p.saveCalls)
+            assertTrue(p.deletedIds.isEmpty())
+        } finally { model.close(); advanceUntilIdle(); Dispatchers.resetMain() }
     }
 
     @Test fun damagedChannelBackupKeepsPreviouslyStagedRecovery() = checkModel { _, platform ->

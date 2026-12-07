@@ -50,8 +50,21 @@ capture_lnd_log() {
   fi
 }
 
+capture_restore_trace() {
+  if [ "$screen" = restore ]; then
+    for stage in request entered blocked background; do
+      if [ -f "$DATA/Documents/kw-ready-trace-restore-$stage" ]; then
+        echo "$stage: seen"
+      else
+        echo "$stage: not observed"
+      fi
+    done > screenshots-logs/restore.trace
+  fi
+}
+
 capture_failure_diagnostics() {
   local phase="$1"
+  capture_restore_trace
   xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
   local pid
   pid=$(awk -F': ' 'NF == 2 { print $2 }' "screenshots-logs/$name.launch" | tail -1)
@@ -72,6 +85,9 @@ for screen in welcome history create restore watch home simple lightning ln-star
   DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
   mkdir -p "$DATA/Documents"
   rm -f "$DATA/Documents/kw-ready-$base" "$DATA/Documents/kw-demo-selected" "$DATA/Documents/kw-ready-ui-$screen"
+  if [ "$screen" = restore ]; then
+    rm -f "$DATA/Documents"/kw-ready-trace-restore-{request,entered,blocked,background}
+  fi
   printf %s "$screen" > "$DATA/Documents/kw-demo-case"
   # Let simctl finish launching before polling, without attaching a terminal whose
   # teardown can race the following launch. Keep each app's own stdout/stderr.
@@ -135,6 +151,7 @@ for screen in welcome history create restore watch home simple lightning ln-star
   sleep 3
   SHOT="$OUT/$(printf %02d $n)-$name.png"
   xcrun simctl io "$UDID" screenshot "$SHOT"
+  capture_restore_trace
   expected=""
   case "$screen" in
     welcome) expected="Restore from words" ;;
