@@ -1,0 +1,79 @@
+{
+  "errors": 0,
+  "failures": 0,
+  "logSha256": "18faabd4435157f024086511bc27ab32ad62fa0bf7779ed6f1d14751eb2836b2",
+  "skipped": 0,
+  "source": "fe3b0cce7409f023c45a0f257605f6e7a3986980",
+  "suites": {
+    "com.kilombino.kilowallet.app.AddressBookTest": {
+      "tests": 5,
+      "xmlSha256": "b790ecc3424e4a4ad667ae8506f9a07bcd5a277b119c5d3bce325a964b359a7f"
+    },
+    "com.kilombino.kilowallet.app.ArkDemoActivationTest": {
+      "tests": 3,
+      "xmlSha256": "77b4867b31409a24c3510e0a6ad698a7185438323584584d1b64eccfcee8be81"
+    },
+    "com.kilombino.kilowallet.app.ArkExportTest": {
+      "tests": 11,
+      "xmlSha256": "d920b6723733245489515738b3b0846248bd344f4bba4360cd12a9f2a7292878"
+    },
+    "com.kilombino.kilowallet.app.BalanceWatchTest": {
+      "tests": 3,
+      "xmlSha256": "e72f55c93a6a858a175a4d228538d1fdeaf29284d51b87d8a99640cfaac2b662"
+    },
+    "com.kilombino.kilowallet.app.CoinControlTest": {
+      "tests": 3,
+      "xmlSha256": "8b54fe4caf4b8a588f58a92e790ac48634900c1508105ec08240da57f4b3fab0"
+    },
+    "com.kilombino.kilowallet.app.EngineIsolationTest": {
+      "tests": 2,
+      "xmlSha256": "5b2b384934e774cb8c34268201a31f15da22d106903fa07bc8c153977c77426d"
+    },
+    "com.kilombino.kilowallet.app.EverydayToolsTest": {
+      "tests": 3,
+      "xmlSha256": "6e7c462c183baa3ed9e47866eb5cff07fc1a846f8377406ae6cd5e23046618af"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketCommitmentsTest": {
+      "tests": 4,
+      "xmlSha256": "0225df39125136ae9083960a74105493b27fe2bed6fe245936b4e36b9eb5a232"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketModelTest": {
+      "tests": 7,
+      "xmlSha256": "32062489551ad4ea5a98b2e1664dd4dafdabf6ac2b40b29d62dc1d48f45aa808"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketTextTest": {
+      "tests": 1,
+      "xmlSha256": "77b3edf2eed43a6159ce8ced0e24cb1851bcac130e7788af25c7b1e5c000f7bd"
+    },
+    "com.kilombino.kilowallet.app.PoolsModelTest": {
+      "tests": 8,
+      "xmlSha256": "e2d8fad2939e9fa84efd76d55e7d1ab89a481736666637edc0bb856fb33ae618"
+    },
+    "com.kilombino.kilowallet.app.RelayRouteTest": {
+      "tests": 7,
+      "xmlSha256": "ac00fff57e522b7ea200ab4c918a54fb9296c390ee818f4885985c1c66cf9121"
+    },
+    "com.kilombino.kilowallet.app.ScreenshotPoolFixtureTest": {
+      "tests": 1,
+      "xmlSha256": "b8542be9b66765748b234cfe3aa956f0c41fce58d47bab1aa45ed1456f11c491"
+    },
+    "com.kilombino.kilowallet.app.TowerRegistrationTest": {
+      "tests": 8,
+      "xmlSha256": "7469f8778d4e412c48f528ffbe04e698316a7168a0f41982a7af5cb5552ffd33"
+    },
+    "com.kilombino.kilowallet.app.WalletModelTest": {
+      "tests": 45,
+      "xmlSha256": "2b2cc4dce51b5bdab4080fcebc3bcf396617297cf25dc5664f64efdb964ac4bd"
+    },
+    "com.kilombino.kilowallet.app.WalletUtilitiesTest": {
+      "tests": 4,
+      "xmlSha256": "06720757d51682ebb5d383160fb625644f9d57020f2a65e308aa7dce55812176"
+    },
+    "com.kilombino.kilowallet.app.i18n.I18nTest": {
+      "tests": 9,
+      "xmlSha256": "ecce7bd06267bf154d475016f4871a9bba94717e86ad93214df2d4b145c64acd"
+    }
+  },
+  "tests": 124,
+  "tree": "41d1700ecd646f67205ef305fa2376b54a0c4c94"
+}

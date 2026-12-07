@@ -3,7 +3,7 @@
 # Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
 set -euo pipefail
 umask 077
-echo "Held: exact completed device, native and review receipts are pending." >&2
+echo "Held: independent review and protected build reservation are pending." >&2
 exit 1
 source_sha=fe3b0cce7409f023c45a0f257605f6e7a3986980
 source_tree=41d1700ecd646f67205ef305fa2376b54a0c4c94
