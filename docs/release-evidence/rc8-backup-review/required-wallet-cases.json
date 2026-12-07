@@ -1,0 +1,83 @@
+{
+  "base": "ce62df4544fc53cca8dd6418c863c9bdd6825dbe",
+  "native": {
+    "ArkExportTest": [
+      "matchingAndDerivedWalletsKeepTheirJournal",
+      "missingDatabaseWithKnownWordsAborts",
+      "unrelatedWalletIsNotIncluded",
+      "absentArkIsOptional",
+      "unreadableDatabaseAborts",
+      "enabledArkWithNoReadableStateAborts",
+      "presentButUnreadableWalAborts",
+      "unreadableConfigurationAborts",
+      "emptyRequiredDatabaseAborts",
+      "absentWalIsOptional",
+      "existingArkWithUnavailableSecretAborts"
+    ],
+    "ArkFileWriterTest": [
+      "reportsRejectedConfigAndDatabaseWrites"
+    ],
+    "CoinControlTest": [
+      "manualSelectionUsesExactlySelectedInputsAndNeverFallsBack",
+      "freezePersistsByWalletAndCorruptionFailsClosed",
+      "frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance"
+    ],
+    "EngineIsolationTest": [
+      "twoWalletsCannotReadOrEraseEachOthersChannelRestore",
+      "liveNativeEngineCannotBeReboundByASecondWalletOrBackgroundWorker"
+    ],
+    "WalletModelTest": [
+      "exportUsesOneWalletAndRequiresExplicitSuccessfulSnapshot",
+      "removingWatchOnlyNeverDeletesHotSecretsAndRemovingOneHotKeepsOthers",
+      "poolDemoDoesNotStartLiveWalletRefresh",
+      "rapidConfirmOnlyPromptsOnceAndBackgroundInvalidatesUnlock",
+      "backupCheckRequiresAuthenticationAndMatchesExactPassphrase",
+      "backgroundBeforeDerivationCompletesDoesNotAddOrOverwriteWallet",
+      "corruptFreezePolicyBlocksReviewWithoutOverwritingIt",
+      "rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity",
+      "privacyPreferencePersistsAcrossWalletSwitchAndRestart",
+      "successfulSyncSetsTimeFailuresKeepItAndServerSwitchClearsIt",
+      "recoveryPreservesPassphraseAndRejectsInvalidBackup",
+      "historyFixtureIsReadyForLayoutBeforeAnyFrameOrSchedulerAdvance",
+      "backgroundCancelsBackupVerificationAndLateUnlock",
+      "corruptCatalogCannotBeOverwrittenByNewWalletSetup",
+      "simplePreviewRendersOfflineWithoutReadingSecrets",
+      "frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock",
+      "legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking",
+      "duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry",
+      "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction",
+      "roundReservationChangingDuringUnlockBlocksSend",
+      "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies",
+      "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart",
+      "pendingPaymentBelongsToItsWalletAndBlocksOnlyThatWalletsRemoval",
+      "temporaryKeychainFailureDoesNotDiscardInterruptedSetup",
+      "restoresAllFiveStandardWordCountsWithoutChangingPassphrase",
+      "scannerFindsIssuedAddressesBeyondAnEmptyGapOnBothBranches",
+      "receiveVisitIsStableButNextVisitAndRestartGetFreshAddresses",
+      "incompleteRecoveryConfirmationCannotStoreSeed",
+      "publicKeyMetadataAliasesCannotDuplicateOneWallet",
+      "recipientsAndUnitsSurviveSwitchAndStaleRecipientEditIsRejected",
+      "failedNodeSaveKeepsPreviousRpcCredentialsAndRoute",
+      "failedDeletionKeepsWalletMetadata",
+      "navigatingAwayInvalidatesRecoveryWordCallback",
+      "cancellingAuthenticationDoesNotConsumeAChangeAddress",
+      "selectionFreezingMaxAndBackgroundUseTheSamePolicy",
+      "savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart",
+      "rpcSettingsCannotChangeDuringSigning",
+      "switchingInvalidatesDelayedUnlockAndResetsSendReview",
+      "noteEditFromPreviousWalletIsRejected",
+      "cancelledAuthenticationReturnsToReviewWithoutSending",
+      "restoreLightningWhenBackupOmitsDisplaySettings",
+      "unusedReceiveLimitStillLetsUserReceiveOnLatestAddress",
+      "removalInvalidatesDelayedRecoveryWordCallback",
+      "storageFailureDoesNotCommitWalletMetadata",
+      "damagedChannelBackupKeepsPreviouslyStagedRecovery"
+    ]
+  },
+  "pr": 58,
+  "run": 47776788532,
+  "scope": "test case inspection only",
+  "signingApproved": false,
+  "source": "7da26b7960146ed418e1887e27ba1ed3a146daa5",
+  "tree": "2e7d2ac74f9ae37f15827bf7f6b890ff901c01e3"
+}
