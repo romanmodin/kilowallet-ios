@@ -55,10 +55,10 @@ object Ark {
     /** Starts the engine once. Blocking work inside: call from a background dispatcher. */
     suspend fun ensureStarted() = lock.withLock { startLocked() }
 
-    private fun startLocked() {
+    private fun startLocked(fresh: Boolean = false) {
         if (token != null) return
-        val words = loadWords()?.joinToString(" ")
-        val passphrase = passphrase()
+        val words = if (fresh) null else loadWords()?.joinToString(" ")
+        val passphrase = if (fresh) "" else passphrase()
         var lastErr = "no port"
         repeat(5) {
             // A random high port; the token, not the port, is what keeps other apps out.
@@ -216,9 +216,13 @@ object Ark {
      * Words that already held Ark coins get them back from the server's recovery mailbox. The words
      * go to the platform's store first and to the engine in memory only.
      */
-    fun createWallet(words: List<String>, passphrase: String = "") {
+    suspend fun createFreshWallet(owner: ArkHost, words: List<String>, passphrase: String, derived: Boolean) = lock.withLock {
+        check(host === owner && !running && !host.exists(host.dir) && !host.exists("${host.dir}/db.sqlite") &&
+            PREFS.none { host.pref(it) != null } && host.loadWords() == null) {
+            "Existing Ark wallet data must be recovered before activation."
+        }
         require('\n' !in passphrase) { "the passphrase cannot contain a line break" }
-        host.saveWords(words.joinToString(" ") + if (passphrase.isEmpty()) "" else "\n$passphrase")
+        host.insertWords(words.joinToString(" ") + if (passphrase.isEmpty()) "" else "\n$passphrase")
             ?.let { throw IllegalStateException("Could not keep the Ark words: $it") }
         val req = JBody()
             .put("ark_server", SERVER)
@@ -226,10 +230,14 @@ object Ark {
             .put("network", "mainnet")
             .put("mnemonic", words.joinToString(" "))
             .apply { if (passphrase.isNotEmpty()) put("passphrase", passphrase) }
+        // A timeout cannot establish that the server made no wallet. Keep the recovery material.
         try {
+            startLocked(fresh = true)
             call("POST", "/wallet/create", req, timeoutMs = 300_000)
+            setWordsDerived(derived)
+            setEnabled(true)
         } catch (e: Exception) {
-            host.deleteWords()
+            runCatching { stopLocked() }
             throw e
         }
     }

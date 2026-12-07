@@ -150,20 +150,14 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
             _message.value = null
             try {
                 withContext(ioDispatcher) {
-                    // A previous attempt may have left a half-made wallet: start from an empty folder.
-                    Ark.wipe()
-                    Ark.ensureStarted()
-                    Ark.createWallet(words, passphrase)
+                    Ark.createFreshWallet(checkNotNull(ark).host, words, passphrase, derived)
                 }
-                Ark.setWordsDerived(derived)
-                Ark.setEnabled(true)
                 ark?.scheduleBackgroundRenewal()
                 _view.value = View.Ready
                 if (restoring) _message.value = "Ark wallet restored: the server handed back the coins it holds for these words."
                 reload()
             } catch (e: Exception) {
                 _message.value = "Error: " + (e.message ?: e.toString())
-                runCatching { Ark.stop() }
             }
             _busy.value = null
         }

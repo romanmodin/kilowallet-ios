@@ -11,6 +11,8 @@ import com.kilombino.kilowallet.core.crypto.Address
 import com.kilombino.kilowallet.core.wallet.Scanner
 import com.kilombino.kilowallet.core.wallet.ScanEvent
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
@@ -93,6 +95,27 @@ class WalletModelTest {
         override fun scanQr(done: (String?) -> Unit) = done(null)
         override var demoScreen: String? = null
         override val appVersion = "test"
+    }
+
+    @Test fun arkActivationKeepsExistingDatabaseWhenWordsUnavailable() = runBlocking {
+        val saved = ArkExportTest.Host(null).apply { active = true }
+        val p = object : AppPlatform by FakePlatform() {
+            override val ark = object : ArkPlatform {
+                override val host = saved
+                override val engine = object : com.kilombino.kilowallet.core.ark.ArkEngine {
+                    override fun start(datadir: String, port: Int, mnemonic: String?, passphrase: String): String = error("unexpected engine start")
+                    override fun stop() = error("unexpected engine stop")
+                }
+            }
+        }
+        val model = ArkModel(p) { _, _ -> error("unexpected unlock") }
+        model.open()
+        assertEquals(ArkModel.View.Intro, model.view.value)
+        model.activate(words, "")
+        val result = withTimeout(15000) { model.message.filterNotNull().first() }
+        assertEquals("Error: Existing Ark wallet data must be recovered before activation.", result)
+        assertContentEquals(byteArrayOf(12), saved.files["db.sqlite"])
+        Unit
     }
 
     @Test fun damagedChannelBackupKeepsPreviouslyStagedRecovery() = checkModel { _, platform ->
