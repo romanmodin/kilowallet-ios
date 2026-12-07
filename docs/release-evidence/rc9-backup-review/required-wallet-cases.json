@@ -1,0 +1,88 @@
+{
+  "base": "9fbae5eb252b779a373c08b5ddeaa419474d5665",
+  "native": {
+    "ArkDemoActivationTest": [
+      "creationErrorOnIntroEndsTheWait",
+      "engineFailureNeverStartsBackup",
+      "onlyReadyStartsBackup"
+    ],
+    "ArkExportTest": [
+      "matchingAndDerivedWalletsKeepTheirJournal",
+      "missingDatabaseWithKnownWordsAborts",
+      "unrelatedWalletIsNotIncluded",
+      "absentArkIsOptional",
+      "unreadableDatabaseAborts",
+      "enabledArkWithNoReadableStateAborts",
+      "presentButUnreadableWalAborts",
+      "unreadableConfigurationAborts",
+      "emptyRequiredDatabaseAborts",
+      "absentWalIsOptional",
+      "existingArkWithUnavailableSecretAborts"
+    ],
+    "ArkFileWriterTest": [
+      "reportsRejectedConfigAndDatabaseWrites"
+    ],
+    "CoinControlTest": [
+      "manualSelectionUsesExactlySelectedInputsAndNeverFallsBack",
+      "freezePersistsByWalletAndCorruptionFailsClosed",
+      "frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance"
+    ],
+    "EngineIsolationTest": [
+      "twoWalletsCannotReadOrEraseEachOthersChannelRestore",
+      "liveNativeEngineCannotBeReboundByASecondWalletOrBackgroundWorker"
+    ],
+    "WalletModelTest": [
+      "exportUsesOneWalletAndRequiresExplicitSuccessfulSnapshot",
+      "removingWatchOnlyNeverDeletesHotSecretsAndRemovingOneHotKeepsOthers",
+      "poolDemoDoesNotStartLiveWalletRefresh",
+      "rapidConfirmOnlyPromptsOnceAndBackgroundInvalidatesUnlock",
+      "backupCheckRequiresAuthenticationAndMatchesExactPassphrase",
+      "backgroundBeforeDerivationCompletesDoesNotAddOrOverwriteWallet",
+      "corruptFreezePolicyBlocksReviewWithoutOverwritingIt",
+      "rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity",
+      "privacyPreferencePersistsAcrossWalletSwitchAndRestart",
+      "successfulSyncSetsTimeFailuresKeepItAndServerSwitchClearsIt",
+      "recoveryPreservesPassphraseAndRejectsInvalidBackup",
+      "historyFixtureIsReadyForLayoutBeforeAnyFrameOrSchedulerAdvance",
+      "backgroundCancelsBackupVerificationAndLateUnlock",
+      "corruptCatalogCannotBeOverwrittenByNewWalletSetup",
+      "simplePreviewRendersOfflineWithoutReadingSecrets",
+      "frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock",
+      "legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking",
+      "duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry",
+      "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction",
+      "roundReservationChangingDuringUnlockBlocksSend",
+      "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies",
+      "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart",
+      "pendingPaymentBelongsToItsWalletAndBlocksOnlyThatWalletsRemoval",
+      "temporaryKeychainFailureDoesNotDiscardInterruptedSetup",
+      "restoresAllFiveStandardWordCountsWithoutChangingPassphrase",
+      "scannerFindsIssuedAddressesBeyondAnEmptyGapOnBothBranches",
+      "receiveVisitIsStableButNextVisitAndRestartGetFreshAddresses",
+      "incompleteRecoveryConfirmationCannotStoreSeed",
+      "publicKeyMetadataAliasesCannotDuplicateOneWallet",
+      "recipientsAndUnitsSurviveSwitchAndStaleRecipientEditIsRejected",
+      "failedNodeSaveKeepsPreviousRpcCredentialsAndRoute",
+      "failedDeletionKeepsWalletMetadata",
+      "navigatingAwayInvalidatesRecoveryWordCallback",
+      "cancellingAuthenticationDoesNotConsumeAChangeAddress",
+      "selectionFreezingMaxAndBackgroundUseTheSamePolicy",
+      "savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart",
+      "rpcSettingsCannotChangeDuringSigning",
+      "switchingInvalidatesDelayedUnlockAndResetsSendReview",
+      "noteEditFromPreviousWalletIsRejected",
+      "cancelledAuthenticationReturnsToReviewWithoutSending",
+      "restoreLightningWhenBackupOmitsDisplaySettings",
+      "unusedReceiveLimitStillLetsUserReceiveOnLatestAddress",
+      "removalInvalidatesDelayedRecoveryWordCallback",
+      "storageFailureDoesNotCommitWalletMetadata",
+      "damagedChannelBackupKeepsPreviouslyStagedRecovery"
+    ]
+  },
+  "pr": 60,
+  "run": 47831199832,
+  "scope": "test case inspection only",
+  "signingApproved": false,
+  "source": "fe3b0cce7409f023c45a0f257605f6e7a3986980",
+  "tree": "41d1700ecd646f67205ef305fa2376b54a0c4c94"
+}

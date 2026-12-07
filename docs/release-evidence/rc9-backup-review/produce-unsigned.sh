@@ -3,8 +3,10 @@
 # Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
 set -euo pipefail
 umask 077
-source_sha=498efc2994b3c581447a1a9a8973629a5f005c8e
-source_tree=a05a7dd06c7c89adc2016aae4838a8fdc61b5757
+echo "Held: exact completed device, native and review receipts are pending." >&2
+exit 1
+source_sha=fe3b0cce7409f023c45a0f257605f6e7a3986980
+source_tree=41d1700ecd646f67205ef305fa2376b54a0c4c94
 helper=$(cd "$(dirname "$0")" && pwd)
 number=${1:?expected the publisher-reserved build number}
 [[ "$number" =~ ^[1-9][0-9]*$ ]]
