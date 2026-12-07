@@ -2,6 +2,8 @@ package com.kilombino.kilowallet.core.backup
 
 import com.kilombino.kilowallet.core.platform.secureRandomBytes
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -80,6 +82,26 @@ object Kab {
         return MAGIC + byteArrayOf(1) + salt + iv + AesGcm.encrypt(deriveKey(password, salt), iv, payload)
     }
 
+    /** Check the transport encoding only; LND must authenticate the encrypted channel backup. */
+    fun decodeChannelBackup(text: String): ByteArray {
+        val bytes = try { B64.decode(text) } catch (_: IllegalArgumentException) {
+            throw IllegalArgumentException("The Lightning channel backup could not be read.")
+        }
+        require(bytes.isNotEmpty()) { "The Lightning channel backup is empty." }
+        return bytes
+    }
+
+    fun channelBackupText(section: JsonElement?): String? {
+        if (section == null || section == JsonNull) return null
+        require(section is JsonObject) { "The Lightning backup section could not be read." }
+        val scb = section["scb"]
+        if (scb == null || scb == JsonNull) return null
+        require(scb is JsonPrimitive && scb.isString) { "The Lightning channel backup is not text." }
+        if (scb.content.isEmpty()) return null // Older birthday-only records.
+        decodeChannelBackup(scb.content)
+        return scb.content
+    }
+
     fun decode(file: ByteArray, password: String?): Snapshot {
         require(isBackup(file)) { "Not a Kilombino backup file." }
         var pos = MAGIC.size + 1
@@ -95,12 +117,14 @@ object Kab {
         require(str("format") == "kilombino-ark-backup") { "Not a Kilombino backup file." }
         require((j["version"]?.jsonPrimitive?.intOrNull ?: 0) in 1..4) { "This backup was made by a newer version of the app." }
         require(str("network") == "mainnet") { "This backup is not for BTC mainnet." }
+        val app = j["app"] as? JsonObject
+        channelBackupText(app?.get("lightning")) // Before restoring any wallet state.
         return Snapshot(
             words = (str("mnemonic") ?: error("The backup has no recovery words.")).trim().split(Regex("\\s+")),
             passphrase = str("passphrase") ?: "",
             created = j["created"]?.jsonPrimitive?.longOrNull ?: 0,
             movements = j["movements"]?.jsonPrimitive?.intOrNull ?: 0,
-            app = j["app"] as? JsonObject,
+            app = app,
             contacts = j["contacts"]?.toString(),
             config = str("config")?.ifEmpty { null },
             db = str("db")?.ifEmpty { null }?.let { B64.decode(it) },
