@@ -35,11 +35,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
+
+/** Terminal result for the throwaway Ark screenshot. A create error can leave the intro visible. */
+internal fun arkDemoActivationReady(view: ArkModel.View, message: String?): Boolean? = when {
+    view is ArkModel.View.Failed -> false
+    view == ArkModel.View.Intro && message?.startsWith("Error: ") == true -> false
+    view == ArkModel.View.Ready -> true
+    else -> null
+}
 
 enum class WalletKind { HOT, WATCH }
 
@@ -222,12 +232,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     /** Clear secret screens and invalidate outstanding unlock callbacks when backgrounded. */
     fun onBackground() {
+        val traceRestore = platform.demoScreen == "restore" && state.value.screen == Screen.Restore
         joinBlaket.cancel()
         cancelAction()
         scanJob?.cancel()
         walletEpoch++
         _state.update { it.copy(screen = if (it.kind == null) Screen.Welcome else Screen.Home,
             send = SendPhase.Editing, checkingBackup = false, selectedCoins = null, spendable = null, scan = ScanPhase.Idle, refreshing = false, message = null) }
+        if (traceRestore) platform.markReady("trace-restore-background")
     }
 
 
@@ -1914,9 +1926,13 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                         // address. No funds move.
                         selectTab(Tab.ARK)
                         launch {
-                            val v = ark.view.first { it == ArkModel.View.Ready || it is ArkModel.View.Failed }
-                            if (v == ArkModel.View.Ready) arkBackupRoundTrip(words)
-                            delay(4_000); platform.markReady(screen)
+                            val ready = combine(ark.view, ark.message, ::arkDemoActivationReady).filterNotNull().first()
+                            if (ready) {
+                                arkBackupRoundTrip(words)
+                                delay(4_000); platform.markReady(screen)
+                            } else {
+                                platform.markReady("failure-ark-activation")
+                            }
                         }
                         ark.activate(words, "")
                     }

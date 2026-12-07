@@ -50,8 +50,21 @@ capture_lnd_log() {
   fi
 }
 
+capture_restore_trace() {
+  if [ "$screen" = restore ]; then
+    for stage in request entered blocked background; do
+      if [ -f "$DATA/Documents/kw-ready-trace-restore-$stage" ]; then
+        echo "$stage: seen"
+      else
+        echo "$stage: not observed"
+      fi
+    done > screenshots-logs/restore.trace
+  fi
+}
+
 capture_failure_diagnostics() {
   local phase="$1"
+  capture_restore_trace
   xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
   local pid
   pid=$(awk -F': ' 'NF == 2 { print $2 }' "screenshots-logs/$name.launch" | tail -1)
@@ -72,6 +85,10 @@ for screen in welcome history create restore watch home simple lightning ln-star
   DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
   mkdir -p "$DATA/Documents"
   rm -f "$DATA/Documents/kw-ready-$base" "$DATA/Documents/kw-demo-selected" "$DATA/Documents/kw-ready-ui-$screen"
+  if [ "$screen" = restore ]; then
+    rm -f "$DATA/Documents"/kw-ready-trace-restore-{request,entered,blocked,background}
+  fi
+  if [ "$base" = ark-live ]; then rm -f "$DATA/Documents/kw-ready-failure-ark-activation"; fi
   printf %s "$screen" > "$DATA/Documents/kw-demo-case"
   # Let simctl finish launching before polling, without attaching a terminal whose
   # teardown can race the following launch. Keep each app's own stdout/stderr.
@@ -121,6 +138,11 @@ for screen in welcome history create restore watch home simple lightning ln-star
   # The real Tor and the real JoinBlaket directory (onion, nick auth), the orderbook and the bonds on chain: no keys.
   [ "$base" = jb-live ] && limit=600
   for i in $(seq 1 $limit); do
+    if [ "$base" = ark-live ] && [ -f "$DATA/Documents/kw-ready-failure-ark-activation" ]; then
+      echo "$screen: Ark activation failed before backup verification"
+      capture_failure_diagnostics activation
+      exit 1
+    fi
     [ -f "$DATA/Documents/kw-ready-$base" ] && break
     sleep 1
   done
@@ -132,6 +154,7 @@ for screen in welcome history create restore watch home simple lightning ln-star
     capture_failure_diagnostics readiness
     exit 1
   fi
+  capture_restore_trace
   sleep 3
   SHOT="$OUT/$(printf %02d $n)-$name.png"
   xcrun simctl io "$UDID" screenshot "$SHOT"

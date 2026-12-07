@@ -167,6 +167,9 @@ class I18nTest {
         "StartOS", "Umbrel", // Product names shown unchanged in every language.
         "ONION_NOT_VERIFIED", // CI-only native diagnostic; never displayed in the app.
         "ui-", // Internal first-frame marker prefix; never displayed or translated.
+        // Restore simulator trace filenames; none is displayed to users.
+        "trace-restore-request", "trace-restore-entered", "trace-restore-blocked", "trace-restore-background",
+        "failure-ark-activation",
         // Public RSA modulus/exponent in the display fixture, not UI prose.
         com.kilombino.kilowallet.app.ScreenshotPoolFixture.BLIND_PUBLIC,
         // Official public screenshot wallet identifier; identical in every locale.
