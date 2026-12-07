@@ -3083,5 +3083,9 @@
   "✓ Connected to your Electrum server: {0}": "✓ Connectat al teu servidor Electrum: {0}",
   "✓ Connected to your node by RPC: {0}": "✓ Connectat al teu node per RPC: {0}",
   "Node settings were not changed.": "No s’ha canviat la configuració del node.",
-  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat."
+  "Could not back up Ark. No backup file was written.": "No s’ha pogut fer la còpia de seguretat d’Ark. No s’ha desat cap fitxer de còpia de seguretat.",
+  "Existing Ark wallet data must be recovered before activation.": "Recupera les dades de la cartera Ark existent abans d’activar Ark.",
+  "Ark recovery": "Recuperació d’Ark",
+  "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet no pot obrir Ark per a aquesta cartera. Conserva l’aplicació i les còpies de seguretat que ja tens. Si vas utilitzar paraules d’Ark diferents, conserva també aquestes paraules i la seva frase de contrasenya.",
+  "Could not verify the Ark wallet for backup.": "No s’ha pogut verificar la cartera Ark per fer la còpia de seguretat."
 }

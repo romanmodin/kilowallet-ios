@@ -39,8 +39,8 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
         object Intro : View()
         object Starting : View()
         data class Failed(val message: String) : View()
-        /** On, but no Ark wallet in the engine (words lost from the store, or a failed creation). */
-        object NoWallet : View()
+        /** Local Ark state cannot be opened. Keep it for recovery. */
+        object RecoveryNeeded : View()
         object Ready : View()
     }
 
@@ -75,8 +75,14 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
     /** The tab was opened: start the engine if Ark is on. */
     fun open() {
         if (demo) return
-        if (!enabled()) { _view.value = View.Intro; return }
-        if (_view.value == View.Ready || _view.value == View.Starting) return
+        val before = _view.value
+        if (before == View.Starting) return
+        if (ark == null) { _view.value = View.Intro; return }
+        if (Ark.host !== ark.host || !enabled()) {
+            _view.compareAndSet(before, if (Ark.canStartFresh(ark.host)) View.Intro else View.RecoveryNeeded)
+            return
+        }
+        if (before == View.Ready || !_view.compareAndSet(before, View.Starting)) return
         scope.launch { start() }
     }
 
@@ -84,7 +90,7 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
         _view.value = View.Starting
         _view.value = try {
             Ark.ensureStarted()
-            if (Ark.hasWallet()) { Ark.syncOnchain(); View.Ready } else View.NoWallet
+            if (Ark.hasWallet()) { Ark.syncOnchain(); View.Ready } else View.RecoveryNeeded
         } catch (e: Exception) { View.Failed(e.message ?: e.toString()) }
         if (_view.value == View.Ready) reload()
     }
@@ -145,25 +151,26 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
     }
 
     private fun create(words: List<String>, passphrase: String, derived: Boolean, restoring: Boolean) {
+        // Claim the view before inserting words. A tab open during the POST must not
+        // interpret this activation's own recovery material as an interrupted attempt.
+        if (!_view.compareAndSet(View.Intro, View.Starting)) {
+            if (_view.value == View.RecoveryNeeded) _message.value = "Error: " + "Existing Ark wallet data must be recovered before activation."
+            return
+        }
         scope.launch {
             _busy.value = if (restoring) "Restoring your Ark wallet… (this can take a minute)" else "Creating your Ark wallet…"
             _message.value = null
             try {
                 withContext(ioDispatcher) {
-                    // A previous attempt may have left a half-made wallet: start from an empty folder.
-                    Ark.wipe()
-                    Ark.ensureStarted()
-                    Ark.createWallet(words, passphrase)
+                    Ark.createFreshWallet(checkNotNull(ark).host, words, passphrase, derived)
                 }
-                Ark.setWordsDerived(derived)
-                Ark.setEnabled(true)
                 ark?.scheduleBackgroundRenewal()
                 _view.value = View.Ready
                 if (restoring) _message.value = "Ark wallet restored: the server handed back the coins it holds for these words."
                 reload()
             } catch (e: Exception) {
+                _view.value = if (ark != null && !Ark.canStartFresh(ark.host)) View.RecoveryNeeded else View.Intro
                 _message.value = "Error: " + (e.message ?: e.toString())
-                runCatching { Ark.stop() }
             }
             _busy.value = null
         }
@@ -175,9 +182,10 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
      * ([words]/[passphrase]); null when there is no Ark here or it runs on other words (Android's
      * fullSnapshot keeps the file to the wallet's words then).
      */
-    suspend fun backupFiles(words: List<String>, passphrase: String): Pair<Ark.Files, Boolean>? = withContext(ioDispatcher) {
-        if (!available) return@withContext null
-        Ark.snapshotForWallet(words, passphrase)
+    suspend fun backupFiles(words: List<String>, passphrase: String, requireArk: Boolean = false): Pair<Ark.Files, Boolean>? = withContext(ioDispatcher) {
+        val snapshot = ark?.let { Ark.snapshotForWallet(words, passphrase, it.host) }
+        check(!requireArk || snapshot != null) { "Could not verify the Ark wallet for backup." }
+        snapshot
     }
 
     /** Puts back the Ark wallet of a backup file and starts it (Android's Ark.restore). */

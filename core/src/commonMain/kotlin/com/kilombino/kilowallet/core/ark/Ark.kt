@@ -55,10 +55,10 @@ object Ark {
     /** Starts the engine once. Blocking work inside: call from a background dispatcher. */
     suspend fun ensureStarted() = lock.withLock { startLocked() }
 
-    private fun startLocked() {
+    private fun startLocked(fresh: Boolean = false) {
         if (token != null) return
-        val words = loadWords()?.joinToString(" ")
-        val passphrase = passphrase()
+        val words = if (fresh) null else loadWords()?.joinToString(" ")
+        val passphrase = if (fresh) "" else passphrase()
         var lastErr = "no port"
         repeat(5) {
             // A random high port; the token, not the port, is what keeps other apps out.
@@ -108,7 +108,8 @@ object Ark {
     class Files(val config: String, val db: ByteArray, val dbWal: ByteArray?)
 
     /** No snapshot for an absent wallet or one backed by a different secret. */
-    suspend fun snapshotForWallet(words: List<String>, passphrase: String): Pair<Files, Boolean>? = lock.withLock {
+    suspend fun snapshotForWallet(words: List<String>, passphrase: String, owner: ArkHost = host): Pair<Files, Boolean>? = lock.withLock {
+        check(owner === host) { "Could not verify the Ark wallet for backup." }
         val secret = snapshotSecret() ?: return@withLock null
         val savedWords = secret.substringBefore('\n').trim().split(" ").filter { it.isNotEmpty() }
         val savedPass = secret.substringAfter('\n', "")
@@ -118,9 +119,16 @@ object Ark {
         readSnapshotLocked() to derived
     }
 
+    private fun hasLocalArkEvidence(owner: ArkHost): Boolean =
+        owner.exists(owner.dir) || listOf("config.toml", "db.sqlite", "db.sqlite-wal").any { owner.exists("${owner.dir}/$it") } ||
+            PREFS.any { owner.pref(it) != null }
+
+    fun canStartFresh(owner: ArkHost): Boolean =
+        host === owner && !running && !hasLocalArkEvidence(owner) && owner.loadWords() == null
+
     private fun snapshotSecret(): String? {
         val secret = loadText()
-        check(secret != null || (!enabled() && !host.exists("${host.dir}/db.sqlite") && !host.exists("${host.dir}/db.sqlite-wal"))) {
+        check(secret != null || !hasLocalArkEvidence(host)) {
             "Could not verify the Ark wallet for backup."
         }
         check(secret == null || secret.substringBefore('\n').isNotBlank()) { "Could not verify the Ark wallet for backup." }
@@ -216,9 +224,12 @@ object Ark {
      * Words that already held Ark coins get them back from the server's recovery mailbox. The words
      * go to the platform's store first and to the engine in memory only.
      */
-    fun createWallet(words: List<String>, passphrase: String = "") {
+    suspend fun createFreshWallet(owner: ArkHost, words: List<String>, passphrase: String, derived: Boolean) = lock.withLock {
+        check(canStartFresh(owner)) {
+            "Existing Ark wallet data must be recovered before activation."
+        }
         require('\n' !in passphrase) { "the passphrase cannot contain a line break" }
-        host.saveWords(words.joinToString(" ") + if (passphrase.isEmpty()) "" else "\n$passphrase")
+        host.insertWords(words.joinToString(" ") + if (passphrase.isEmpty()) "" else "\n$passphrase")
             ?.let { throw IllegalStateException("Could not keep the Ark words: $it") }
         val req = JBody()
             .put("ark_server", SERVER)
@@ -226,10 +237,14 @@ object Ark {
             .put("network", "mainnet")
             .put("mnemonic", words.joinToString(" "))
             .apply { if (passphrase.isNotEmpty()) put("passphrase", passphrase) }
+        // A timeout cannot establish that the server made no wallet. Keep the recovery material.
         try {
+            startLocked(fresh = true)
             call("POST", "/wallet/create", req, timeoutMs = 300_000)
+            setWordsDerived(derived)
+            setEnabled(true)
         } catch (e: Exception) {
-            host.deleteWords()
+            runCatching { stopLocked() }
             throw e
         }
     }

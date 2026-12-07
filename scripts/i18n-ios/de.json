@@ -562,5 +562,9 @@
   "testing…": "wird getestet…",
   "Could not save RPC settings.": "Die RPC-Einstellungen konnten nicht gespeichert werden.",
   "Node settings were not changed.": "Die Knoteneinstellungen wurden nicht geändert.",
-  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben."
+  "Could not back up Ark. No backup file was written.": "Ark konnte nicht gesichert werden. Es wurde keine Sicherungsdatei geschrieben.",
+  "Existing Ark wallet data must be recovered before activation.": "Stelle vor der Aktivierung die vorhandenen Ark-Wallet-Daten wieder her.",
+  "Ark recovery": "Ark wiederherstellen",
+  "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet kann Ark für diese Wallet nicht öffnen. Behalte die App und deine vorhandenen Sicherungen. Falls du separate Ark-Wörter verwendet hast, bewahre auch diese Wörter und die zugehörige Passphrase auf.",
+  "Could not verify the Ark wallet for backup.": "Die Ark-Wallet konnte für die Sicherung nicht überprüft werden."
 }

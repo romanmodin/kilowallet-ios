@@ -67,6 +67,7 @@ fun App(platform: AppPlatform, model: WalletModel = remember { WalletModel(platf
                     Screen.Dice -> DiceScreen(model)
                     is Screen.RestoreFile -> RestoreFileScreen(model, s.bytes)
                     Screen.Backup -> BackupScreen(model)
+                    Screen.ArkRecoveryBackup -> BackupScreen(model, requireArk = true)
                     Screen.TorLog -> TorLogScreen(model)
                     is Screen.Cpfp -> ReplaceScreen(model, state, platform, s.txid, cancel = false, cpfp = true)
                         is Screen.CreateShow -> CreateShowScreen(model, s.words)

@@ -6,7 +6,7 @@ import kotlin.test.*
 
 class ArkExportTest {
     private val words = List(11) { "abandon" } + "about"
-    private class Host(val secret: String?) : ArkHost {
+    internal class Host(val secret: String?) : ArkHost {
         override val dir = "/synthetic"
         val files = mutableMapOf("config.toml" to "config".encodeToByteArray(), "db.sqlite" to byteArrayOf(12))
         var unreadable: String? = null
@@ -24,9 +24,61 @@ class ArkExportTest {
         override fun tail(path: String,maxBytes: Int): String? = error("unexpected tail")
         override fun setPref(key: String,value: String?): Unit = error("unexpected pref change")
         override fun saveWords(text: String): String? = error("unexpected secret change")
+        override fun insertWords(text: String): String? = error("unexpected secret insertion")
         override fun deleteWords(): Unit = error("unexpected delete")
     }
     private fun host(secret: String? = words.joinToString(" ")) = Host(secret).also { Ark.host = it }
+    @Test fun freshActivationStoresOnceAndNeverErasesAnAmbiguousAttempt() = runTest {
+        for (status in listOf(200, 504)) {
+            val base = Host(null).apply { files.clear() }
+            var saved: String? = null
+            var requests = 0
+            var starts = 0
+            val prefs = mutableMapOf<String,String?>()
+            val owner = object : ArkHost by base {
+                override fun loadWords() = saved
+                override fun insertWords(text: String): String? { check(saved == null); saved = text; return null }
+                override fun pref(key: String) = prefs[key]
+                override fun setPref(key: String, value: String?) { prefs[key] = value }
+                override fun http(method: String, url: String, body: String?, headers: Map<String,String>, timeoutMs: Int): Pair<Int,String> {
+                    assertEquals("POST", method); assertTrue(url.endsWith("/api/v1/wallet/create"))
+                    requests++
+                    return status to "{}"
+                }
+            }
+            Ark.host = owner
+            Ark.engine = object : ArkEngine {
+                override fun start(datadir: String, port: Int, mnemonic: String?, passphrase: String): String {
+                    assertNull(mnemonic); starts++; return "synthetic"
+                }
+                override fun stop() {}
+            }
+            try {
+                if (status == 200) Ark.createFreshWallet(owner, words, "", true)
+                else assertFailsWith<Ark.ArkError> { Ark.createFreshWallet(owner, words, "", true) }
+                assertEquals(words.joinToString(" "), saved)
+                assertEquals(status == 200, Ark.enabled())
+                assertEquals(status == 200, Ark.running)
+                assertFailsWith<IllegalStateException> { Ark.createFreshWallet(owner, words, "", true) }
+                assertEquals(1, requests); assertEquals(1, starts)
+            } finally { Ark.stop() }
+        }
+    }
+    @Test fun reopenAndBackupRefusePartialArkEvenWithNoReadableWords() = runTest {
+        val base = Host(null).apply { files.clear() }
+        for (evidence in listOf("empty", "directory", "config.toml", "db.sqlite", "db.sqlite-wal", "preference", "words")) {
+            val owner = object : ArkHost by base {
+                override fun exists(path: String) = (evidence == "directory" && path == dir) || path == "$dir/$evidence"
+                override fun pref(key: String) = if (evidence == "preference" && key == "ark.words_derived") "1" else null
+                override fun loadWords() = words.joinToString(" ").takeIf { evidence == "words" }
+            }
+            Ark.host = owner
+            assertEquals(evidence == "empty", Ark.canStartFresh(owner), evidence)
+            assertFalse(Ark.canStartFresh(base))
+            if (evidence == "empty") assertNull(Ark.snapshotForWallet(words, ""))
+            else assertFailsWith<IllegalStateException>(evidence) { Ark.snapshotForWallet(words, "") }
+        }
+    }
     @Test fun unreadableDatabaseAborts() = runTest {
         host().unreadable = "db.sqlite"
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
