@@ -564,5 +564,9 @@
   "Node settings were not changed.": "Le impostazioni del nodo non sono state modificate.",
   " Where do I copy the address?": " Dove copio l'indirizzo?",
   "No need for Orbot or a VPN: Kilowallet has its own Tor for .onion addresses, and Tor inside Tor often fails.": "Non servono Orbot né una VPN: Kilowallet ha il suo Tor per gli indirizzi .onion, e Tor dentro Tor spesso fallisce.",
-  "Could not back up Ark. No backup file was written.": "Impossibile eseguire il backup di Ark. Non è stato scritto alcun file di backup."
+  "Could not back up Ark. No backup file was written.": "Impossibile eseguire il backup di Ark. Non è stato scritto alcun file di backup.",
+  "Existing Ark wallet data must be recovered before activation.": "Prima di attivare Ark, recupera i dati del portafoglio Ark esistente.",
+  "Ark recovery": "Recupero di Ark",
+  "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet non riesce ad aprire Ark per questo portafoglio. Conserva l’app e i backup esistenti. Se hai usato parole distinte per Ark, conserva anche quelle parole e la relativa passphrase.",
+  "Could not verify the Ark wallet for backup.": "Impossibile verificare il portafoglio Ark per il backup."
 }

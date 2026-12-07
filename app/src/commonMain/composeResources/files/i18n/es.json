@@ -3346,5 +3346,9 @@
   "calculating…": "calculando…",
   "change the node": "cambiar el nodo",
   "📋 COPY LOG": "📋 COPIAR REGISTRO",
-  "Could not back up Ark. No backup file was written.": "No se pudo hacer la copia de seguridad de Ark. No se guardó ningún archivo de copia de seguridad."
+  "Could not back up Ark. No backup file was written.": "No se pudo hacer la copia de seguridad de Ark. No se guardó ningún archivo de copia de seguridad.",
+  "Existing Ark wallet data must be recovered before activation.": "Antes de activar Ark, debes recuperar los datos del monedero Ark existente.",
+  "Ark recovery": "Recuperación de Ark",
+  "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet no puede abrir Ark para este monedero. Conserva la aplicación y tus copias de seguridad. Si usaste palabras distintas para Ark, conserva también esas palabras y su frase de contraseña.",
+  "Could not verify the Ark wallet for backup.": "No se pudo verificar el monedero Ark para la copia de seguridad."
 }
