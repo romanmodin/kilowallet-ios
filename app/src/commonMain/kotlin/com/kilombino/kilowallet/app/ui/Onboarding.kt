@@ -305,7 +305,7 @@ fun RestoreFileScreen(model: WalletModel, bytes: ByteArray) {
 
 /** Write a backup file (.kab): words, passphrase and settings, sealed with a password (Android `FullBackupPanel`). */
 @Composable
-fun BackupScreen(model: WalletModel) {
+fun BackupScreen(model: WalletModel, requireArk: Boolean = false) {
     var p1 by remember { mutableStateOf("") }
     var p2 by remember { mutableStateOf("") }
     ScreenColumn {
@@ -319,6 +319,6 @@ fun BackupScreen(model: WalletModel) {
         Field(p2, { p2 = it }, "the same password again", password = true)
         if (p2.isNotEmpty() && p1 != p2) Text("The two passwords differ.", style = MaterialTheme.typography.bodySmall, color = Bad)
         PrimaryButton("Save the backup file", Modifier.fillMaxWidth(),
-            enabled = p1.length >= com.kilombino.kilowallet.core.backup.Kab.MIN_PASSWORD && p1 == p2) { model.exportBackup(p1) }
+            enabled = p1.length >= com.kilombino.kilowallet.core.backup.Kab.MIN_PASSWORD && p1 == p2) { model.exportBackup(p1, requireArk) }
     }
 }

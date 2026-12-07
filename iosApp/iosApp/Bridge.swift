@@ -335,6 +335,7 @@ final class Bridge: NSObject, IosBridge {
     }
 
     func arkWordsLoad(owner: String) -> String? { ArkWords.load(owner) }
+    func arkWordsInsert(owner: String, text: String) -> String? { ArkWords.insert(owner, text) }
     func arkWordsSave(owner: String, text: String) -> String? { ArkWords.save(owner, text) }
     func arkWordsDelete(owner: String) { ArkWords.delete(owner) }
 

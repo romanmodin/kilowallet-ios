@@ -83,11 +83,16 @@ fun ArkTab(model: WalletModel, state: UiState, platform: AppPlatform) {
     }
 
     when (val v = view) {
-        ArkModel.View.Intro, ArkModel.View.NoWallet -> {
-            if (v == ArkModel.View.NoWallet) Panel(accent = Warn) {
-                SectionLabel("Ark wallet missing", Warn)
-                Explain("Ark is on but its engine has no wallet. Turn it on again from your words below: the server hands back the coins it holds for them.")
+        ArkModel.View.RecoveryNeeded -> Panel(accent = Warn) {
+            SectionLabel("Ark recovery", Warn)
+            Explain("Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.")
+            SecondaryButton("SAVE A BACKUP FILE", Modifier.fillMaxWidth(),
+                enabled = state.kind == com.kilombino.kilowallet.app.WalletKind.HOT) {
+                model.go(com.kilombino.kilowallet.app.Screen.ArkRecoveryBackup)
             }
+            SecondaryButton("TRY AGAIN", Modifier.fillMaxWidth(), color = ArkRed) { ark.open() }
+        }
+        ArkModel.View.Intro -> {
             ArkWarnings()
             ArkActivate(model, ark)
         }
