@@ -3115,5 +3115,9 @@
   "Existing Ark wallet data must be recovered before activation.": "Recupera les dades de la cartera Ark existent abans d’activar Ark.",
   "Ark recovery": "Recuperació d’Ark",
   "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet no pot obrir Ark per a aquesta cartera. Conserva l’aplicació i les còpies de seguretat que ja tens. Si vas utilitzar paraules d’Ark diferents, conserva també aquestes paraules i la seva frase de contrasenya.",
-  "Could not verify the Ark wallet for backup.": "No s’ha pogut verificar la cartera Ark per fer la còpia de seguretat."
+  "Could not verify the Ark wallet for backup.": "No s’ha pogut verificar la cartera Ark per fer la còpia de seguretat.",
+  "Could not read wallet backup data. No backup file was written.": "No s’han pogut llegir les dades de la cartera. No s’ha desat cap còpia de seguretat.",
+  "Unreadable Lightning channel backup.": "No es pot llegir la còpia de seguretat dels canals Lightning.",
+  "Empty Lightning channel backup.": "La còpia de seguretat dels canals Lightning és buida.",
+  "The staged and on-disk Lightning backups differ.": "La còpia de seguretat de Lightning pendent de restauració no coincideix amb la del disc."
 }
