@@ -164,6 +164,8 @@ class I18nTest {
 
     /** Not shown, or the same in every language: demo and preference keys, units, numbers, names. */
     private val neutral = listOf(
+        // ROBLO bridge capability names and persisted key prefix; never rendered as labels.
+        "walletPay", "walletAddress", "kw.roblo.roblo.ln.",
         "StartOS", "Umbrel", // Product names shown unchanged in every language.
         "ONION_NOT_VERIFIED", // CI-only native diagnostic; never displayed in the app.
         "ui-", // Internal first-frame marker prefix; never displayed or translated.
