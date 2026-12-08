@@ -191,6 +191,7 @@ class I18nTest {
         "\\r\\t",
         "ab",
         "addresses.v1.12",
+        "used_top.12.12", // Sampled account/branch preference key, never shown on screen.
         "engine.12.12", "wallet-[a-f0-9]{64}", // Storage namespace and wallet-ID validator.
         "backup.checked.",
         "backup-check", // Internal screenshot fixture ID.
