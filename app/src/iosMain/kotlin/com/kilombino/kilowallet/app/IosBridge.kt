@@ -1,6 +1,7 @@
 package com.kilombino.kilowallet.app
 
 import platform.Foundation.NSData
+import platform.UIKit.UIView
 
 /**
  * What the Swift side of the app provides (iosApp/iosApp/Bridge.swift). Kept small and in plain
@@ -137,6 +138,65 @@ interface IosBridge {
     fun arkRemind(atEpochSeconds: Long, title: String, body: String)
     /** Ask iOS for a background run to renew Ark coins (BGProcessingTask). */
     fun arkScheduleBackground()
+
+    // ---- ROBLO (iosApp/iosApp/RobloWeb.swift): the Roblosats client in a WKWebView
+
+    /** iOS 17 or later (Tor for Network.framework) and the client bundled ("roblo" in the app's resources). */
+    fun robloAvailable(): Boolean
+    /** The page: the bundled client at kwroblo://app/, [script] (the bridge) before its own scripts. Main thread. */
+    /** [lab]: the regtest lab's client instead (Debug builds only; Release always opens the pinned one). */
+    fun robloOpen(script: String, userAgent: String, csp: String, lab: Boolean, listener: IosRobloListener): IosRobloPage?
+    /**
+     * One HTTP exchange (blocking; never on the main thread): opens [host]:[port] (TLS when [tls]),
+     * through Tor's SOCKS port [socksPort] on the circuit [isolation] (0: directly), writes
+     * [request] and returns everything until the server closes.
+     */
+    fun robloExchange(host: String, port: Int, tls: Boolean, socksPort: Int, isolation: String?, request: NSData, timeoutMs: Int): IosRawResult
+    fun clipboardSet(text: String)
+    /** The share sheet with [text]. */
+    fun shareText(text: String)
+    /** The screen stays on (an order page waiting for the other side). */
+    fun keepScreenOn(on: Boolean)
+    /** Opens [url] outside the app (Safari, or the wallet a lightning: link names). */
+    fun openExternal(url: String)
+    /**
+     * A Roblosats payment held in a channel: a local notification at [atEpochSeconds] asking to
+     * open the app, and a background run (BGProcessingTask) that starts the node to follow it.
+     * 0: both removed.
+     */
+    fun robloRemind(atEpochSeconds: Long, title: String, body: String)
+    /** Roblosats' notices with the app closed (BGAppRefreshTask, when iOS decides); asks to notify when on. */
+    fun robloNoticesSchedule(on: Boolean)
+    /** A notice now; tapping it opens ROBLO on [navigation] ({path, robot}). [urgent]: the order needs the user. */
+    fun robloNotify(title: String, body: String, navigation: String, urgent: Boolean)
+    /** The notice tapped to open the app, once (null or empty: none). */
+    fun robloTakeTapped(): String?
+}
+
+/** What the ROBLO page tells the shared code; called on any thread. */
+interface IosRobloListener {
+    /** A message of the bridge ({m, a}). */
+    fun onMessage(body: String)
+    fun onLog(line: String)
+    /** A link out of the client (never opened by the page itself). */
+    fun onExternal(url: String)
+    fun onLoaded()
+    /** iOS ended the page's process: a new page is needed. */
+    fun onEnded()
+}
+
+interface IosRobloPage {
+    fun view(): UIView
+    fun evaluate(js: String)
+    /** Runs [body] as an async function in the page (callAsyncJavaScript) and calls back with its result as text, or "ERR:" and why. */
+    fun evaluateAsync(body: String, done: (String) -> Unit)
+    fun reload()
+    fun close()
+}
+
+interface IosRawResult {
+    fun data(): NSData?
+    fun error(): String?
 }
 
 /** An animated QR being read part by part. */

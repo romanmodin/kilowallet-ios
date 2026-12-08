@@ -44,6 +44,8 @@
 	<array>
 		<string>com.kilombino.kilowallet.ark-renew</string>
 		<string>com.kilombino.kilowallet.watch</string>
+		<string>com.kilombino.kilowallet.roblo-notices</string>
+		<string>com.kilombino.kilowallet.roblo-hold</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
@@ -53,7 +55,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used only to scan QR codes of Bitcoin addresses and public keys.</string>
+	<string>Scan QR codes for payments, public wallet keys, read-only wallet imports, signed transactions, and node connection details.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID unlocks your recovery words to sign a payment or to show them.</string>
 	<key>UIApplicationSceneManifest</key>

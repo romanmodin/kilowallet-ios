@@ -158,6 +158,8 @@ data class UiState(
     val simple: Boolean = false,
     /** Balances and amounts masked (Android's street mode eye). */
     val hidden: Boolean = false,
+    /** The balance's big figure in BTC instead of sats (Android 1.7.0's sats ↔ BTC switch). */
+    val balanceBtc: Boolean = false,
     /** Street mode: masked every time the app opens. */
     val streetMode: Boolean = false,
     /** Locked with ⏻: nothing is shown until Face ID / Touch ID / the passcode opens it again. */
@@ -177,6 +179,10 @@ data class UiState(
     val taprootXpub: String? = null,
     /** Hot wallet: new receive and change addresses are Taproot (bc1p) instead of native SegWit. */
     val receiveTaproot: Boolean = false,
+    /** 🤖 ROBLO (the Roblosats client) is on screen; never kept across starts (Face ID opens it). */
+    val roblo: Boolean = false,
+    /** 🫙 JM (the JoinMarket wallet, read-only) is on screen. */
+    val jam: Boolean = false,
 ) {
     val walletName: String get() = wallets.firstOrNull { it.id == walletId }?.name ?: "Wallet"
     /** One XBT in [fiat], or null (off, or no price yet). */
@@ -213,12 +219,22 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     private var receiveSession: Pair<String, Int>? = null
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
-    fun close() { cancelAction(); joinBlaket.close(); pools.detach(); scope.cancel() }
+    fun close() { walletEpoch++; cancelAction(); joinBlaket.close(); pools.detach(); scope.cancel() }
 
     private var scanJob: Job? = null
     private var sendJob: Job? = null
     private var actionEpoch = 0L
-    private var walletEpoch = 0L
+    private val epochState = MutableStateFlow(0L)
+    private var walletEpoch: Long
+        get() = epochState.value
+        set(value) {
+            epochState.value = value
+            com.kilombino.kilowallet.core.roblo.RobloWallet.request.value?.let {
+                com.kilombino.kilowallet.core.roblo.RobloWallet.finish(it, false, "Wallet session changed.")
+            }
+            swapSession?.third?.close()
+            swapSession = null
+        }
     private var setupBusy = false
     private var catalog: WalletCatalog? = null
 
@@ -392,6 +408,49 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     val lightning get() = currentEngines().first
     val ark get() = currentEngines().second
 
+    // No tagged source of wallet-owned ROBLO holds. Never lend a default node to this bridge.
+    val robloLn: RobloLnModel? get() = null
+
+
+    /** 🫙 JM: the JoinMarket (Jam) wallet, read-only, through the wallet's Electrum server. */
+    val jam = JamModel(platform, scanner, { _state.value.let { it.endpoint to it.pinned } }, { _state.value.gapLimit })
+
+    private var swapSession: Triple<String, Long, KiloswapModel>? = null
+    private val swapStorageMutex = kotlinx.coroutines.sync.Mutex()
+    val kiloswap: KiloswapModel?
+        get() {
+            val id = engineId() ?: return null
+            if (!nativeEngineLease.claim(id)) return null
+            val epoch = walletEpoch
+            swapSession?.takeIf { it.first == id && it.second == epoch }?.let { return it.third }
+            val scoped = platform.forEngineWallet(id)
+            if (scoped === platform && platform.demoScreen == null) return null
+            fun owner() {
+                check(walletEpoch == epoch && engineId() == id && engineAccess()) { "Reopen Kiloswap in its owning wallet." }
+            }
+            fun current(): UiState { owner(); return state.value }
+            val model = KiloswapModel(scoped, lightning, object : com.kilombino.kilowallet.core.ln.Kiloswap.Wallet {
+                override suspend fun tip(): Int {
+                    val s = current()
+                    return scanner.electrum(s.endpoint, s.pinned) { owner(); it.blockHeight() }
+                }
+                override suspend fun confirmations(txid: String, script: ByteArray): Int {
+                    val s = current()
+                    return scanner.electrum(s.endpoint, s.pinned) { c ->
+                        owner()
+                        val tip = c.blockHeight()
+                        val h = c.history(com.kilombino.kilowallet.core.crypto.Address.electrumScriptHash(script)).firstOrNull { it.txid == txid }?.height ?: 0
+                        if (h <= 0) 0 else tip - h + 1
+                    }
+                }
+                override suspend fun broadcast(hex: String): String {
+                    val s = current()
+                    return scanner.broadcast(hex, s.endpoint, s.pinned)
+                }
+            }, { withContext(Dispatchers.Main) { owner(); reserveReceive(fresh = true) } }, ::owner, swapStorageMutex)
+            swapSession = Triple(id, epoch, model)
+            return model
+        }
 
     private companion object {
         const val K_HIDE = "privacy.hideAmounts"
@@ -409,6 +468,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         const val K_FIAT = "fiat"
         const val K_SIMPLE = "ui.simple"
         const val K_STREET = "ui.street"
+        const val K_BAL_BTC = "ui.balance_btc"
         const val K_REFRESH = "refresh.seconds"
         const val K_GAP = "scan.gap"
         const val K_TOR_ONLY = "tor.only"
@@ -419,6 +479,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         const val K_MARKET = "market.json"
         const val K_MARKET_AT = "market.fetched"
         /** Screenshot mode's price: no network, the same figures every run. */
+        /** Screenshots: Jam's export of "abandon … about" (JoinMarket-NG's zpubs) with one bond (Android's JoinMarketTest). */
+        const val DEMO_JAM = "kilowallet-jm:v1:{\"n\":\"mainnet\",\"x\":[" +
+            "\"zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs\"," +
+            "\"zpub6rFR7y4Q2AijF6Gk1bofHLs1d66hKFamhXWdWBup1Em25wfabZqkDqvaieV63fDQFaYmaatCG7jVNUpUiM2hAMo6SAVHcrUpSnHDpNzucB7\"," +
+            "\"zpub6rFR7y4Q2AijHxf5H8YD9SZ1S1hrLi3PmbR9iJeVVZSJmK8R86EPCwBhyTaycoeXEVqLigViktQUy2tt3yLnvcZ7BcXz9QxHrLjaTeJn3xL\"," +
+            "\"zpub6rFR7y4Q2AijKtJ66XKz29oDCtvXLTHgJ71fjNCS5kWGi97AcTfHkPPxL9GNPzR2TaqfcJx2WrcfQEHCjx7LcJz3jwwvQm4D1fcW7aiGxfT\"," +
+            "\"zpub6rFR7y4Q2AijM8GBWicX3FmPEK8juiGC1TueN7qQzGFLTKQbFrQsgBwrco3DgKidS4DwYUC12UULUux5XvPtgzmy1HoDpDhGABnnEyBQzsL\"]," +
+            "\"b\":[[82,1793491200]]}"
         const val DEMO_MARKET = """{"xbtUsd":360.0,"xbtEur":321.5,"fiatPerUsd":{"EUR":0.893,"GBP":0.748,"JPY":156.8}}"""
         fun pinKey(e: NodeEndpoint) = "pin.${e.host}:${e.port}"
     }
@@ -448,7 +516,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 simple = prefs.get(K_SIMPLE) == "1", hidden = prefs.get(K_STREET) == "1", streetMode = prefs.get(K_STREET) == "1",
                 refreshSeconds = prefs.get(K_REFRESH)?.toIntOrNull() ?: 300, gapLimit = prefs.get(K_GAP)?.toIntOrNull()?.coerceIn(5,200) ?: 20,
                 endpoint = endpoint, pinned = prefs.get(pinKey(endpoint)),
-                newWalletName = WalletCatalog.nextName(saved.value.wallets), hideAmounts = prefs.get(K_HIDE) == "true", amountUnit = savedUnit(),
+                newWalletName = WalletCatalog.nextName(saved.value.wallets), hideAmounts = prefs.get(K_HIDE) == "true", amountUnit = savedUnit(), balanceBtc = prefs.get(K_BAL_BTC) == "1",
                 fiat = prefs.get(K_FIAT) ?: "USD", market = prefs.get(K_MARKET)?.let { j -> runCatching { MarketFeed.parse(j, prefs.get(K_MARKET_AT)?.toLongOrNull() ?: 0L) }.getOrNull() })
             loadNotes()
             if (active != null) scan()
@@ -551,7 +619,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 simple = prefs.get(K_SIMPLE) == "1", hidden = prefs.get(K_STREET) == "1", streetMode = prefs.get(K_STREET) == "1",
                 refreshSeconds = prefs.get(K_REFRESH)?.toIntOrNull() ?: 300, gapLimit = prefs.get(K_GAP)?.toIntOrNull()?.coerceIn(5,200) ?: 20,
             endpoint = previous.endpoint, pinned = prefs.get(pinKey(previous.endpoint)),
-            newWalletName = WalletCatalog.nextName(saved.wallets), hideAmounts = prefs.get(K_HIDE) == "true", amountUnit = savedUnit(),
+            newWalletName = WalletCatalog.nextName(saved.wallets), hideAmounts = prefs.get(K_HIDE) == "true", amountUnit = savedUnit(), balanceBtc = prefs.get(K_BAL_BTC) == "1",
                 fiat = prefs.get(K_FIAT) ?: "USD", market = prefs.get(K_MARKET)?.let { j -> runCatching { MarketFeed.parse(j, prefs.get(K_MARKET_AT)?.toLongOrNull() ?: 0L) }.getOrNull() })
         loadNotes()
         if (scanSelected && active != null) scan()
@@ -801,6 +869,12 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     fun toggleHidden() = _state.update { it.copy(hidden = !it.hidden) }
 
+    /** The sats ↔ BTC switch next to the balance (kept); only the balance card follows it. */
+    fun setBalanceBtc(on: Boolean) {
+        prefs.put(K_BAL_BTC, if (on) "1" else null)
+        _state.update { it.copy(balanceBtc = on) }
+    }
+
     fun setStreetMode(on: Boolean) {
         prefs.put(K_STREET, if (on) "1" else null)
         _state.update { it.copy(streetMode = on, hidden = on || it.hidden) }
@@ -832,6 +906,35 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             if (secret == null) { say(error ?: "Not unlocked."); return@load }
             _state.update { it.copy(locked = false) }
         }
+    }
+
+    /** 🤖 ROBLO: Face ID first, as for the wallets (Android: the fingerprint). */
+    fun openRoblo() {
+        if (platform.roblo == null) return
+        if (platform.demoScreen != null) { _state.update { it.copy(roblo = true, jam = false) }; return }
+        val selected = state.value
+        if (selected.kind != WalletKind.HOT || selected.walletId == null) {
+            say("Select and unlock a spending wallet before opening Roblosats.")
+            return
+        }
+        authenticateWallet("Open Roblosats") { ok, error ->
+            if (!ok) { say(error ?: "Not unlocked."); return@authenticateWallet }
+            _state.update { it.copy(roblo = true, jam = false) }
+        }
+    }
+
+    /** 🫙 JM on screen (the import dialog first when no JoinMarket wallet is watched yet). */
+    fun openJam() { _state.update { it.copy(jam = true, roblo = false) }; jam.refresh() }
+
+    fun closeJam(kind: WalletKind? = null) {
+        _state.update { it.copy(jam = false) }
+        if (kind != null && kind != _state.value.kind) switchWallet(kind)
+    }
+
+    /** Back from ROBLO to a wallet ([kind]; the one under it when null). */
+    fun closeRoblo(kind: WalletKind? = null) {
+        _state.update { it.copy(roblo = false) }
+        if (kind != null && kind != _state.value.kind) switchWallet(kind)
     }
 
     /** Screenshot mode (a throwaway demo wallet, nothing sent anywhere). */
@@ -1007,7 +1110,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 return@launch
             }
             scanner.scan(zpub, chainEp(s), chainPin(s), gap = s.gapLimit, type = s.keyType, taprootXpub = s.activeTaproot, knownReceiveCount = progress.receive,
-                knownChangeCount = progress.change).collect { ev ->
+                knownChangeCount = progress.change, walkTo = { account -> addresses.read(account).let { mapOf(0 to it.receive, 1 to it.change) } }).collect { ev ->
                 if (scanEpoch != walletEpoch) return@collect
                 if (ev is ScanEvent.Found) {
                     runCatching { addresses.observe(if (ev.row.type == ScriptType.P2TR) s.activeTaproot ?: zpub else zpub, listOf(ev.row)) }.exceptionOrNull()?.let { error ->
@@ -1061,7 +1164,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 return@launch
             }
             scanner.scan(zpub, chainEp(s), chainPin(s), gap = s.gapLimit, type = s.keyType, taprootXpub = s.activeTaproot, knownReceiveCount = progress.receive,
-                knownChangeCount = progress.change).collect { ev ->
+                knownChangeCount = progress.change, walkTo = { account -> addresses.read(account).let { mapOf(0 to it.receive, 1 to it.change) } }).collect { ev ->
                 if (scanEpoch != walletEpoch) return@collect
                 if (ev is ScanEvent.Found) {
                     runCatching { addresses.observe(if (ev.row.type == ScriptType.P2TR) s.activeTaproot ?: zpub else zpub, listOf(ev.row)) }.exceptionOrNull()?.let { error ->
@@ -1270,14 +1373,23 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         else s.zpub?.let { z -> Bip32.parseExtendedPubKey(z).let { p -> s.keyType?.let { p.withType(it) } ?: p } }
 
     /** One address per Receive visit, stable across recomposition and reserved before display. */
-    fun receiveAddress(): Pair<String, String>? {
+    fun receiveAddress(): Pair<String, String>? = reserveReceive(fresh = false)
+
+    internal fun reserveRobloReceive(request: com.kilombino.kilowallet.core.roblo.RobloWallet.Request.Address,
+                                     walletId: String?): Pair<String, String>? {
+        if (walletId == null || walletId != state.value.walletId ||
+            com.kilombino.kilowallet.core.roblo.RobloWallet.request.value !== request) return null
+        return reserveReceive(fresh = true)
+    }
+
+    private fun reserveReceive(fresh: Boolean): Pair<String, String>? {
         val s = _state.value
         val zpub = (if (receivesTaproot(s)) s.taprootXpub else s.zpub) ?: return null
         return runCatching {
             addresses.observe(zpub, receiveRows(s))
-            val cached = receiveSession?.takeIf { it.first == zpub }
+            val cached = receiveSession?.takeIf { !fresh && it.first == zpub }
             val progress = addresses.read(zpub)
-            val reuseLatest = cached == null && progress.receive - progress.usedReceive >= AddressBook.GAP
+            val reuseLatest = !fresh && cached == null && progress.receive - progress.usedReceive >= AddressBook.GAP
             val index = cached?.second ?: if (reuseLatest) progress.receive - 1 else progress.receive
             val parsed = receiveAccount(s) ?: return null
             val pub = Bip32.derivePath(parsed, 0, index).pubkey()
@@ -1286,7 +1398,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             if (cached == null) {
                 if (reuseLatest) say("Showing your latest unused address. 20 unused addresses are already reserved; refresh after a payment to create another.")
                 else addresses.reserve(zpub, 0, index)
-                receiveSession = zpub to index
+                if (!fresh) receiveSession = zpub to index
             }
             address to "m/${Scanner.purposeFor(parsed.scriptType)}'/0'/0'/0/$index"
         }.onFailure { say(it.message ?: "Could not reserve a receive address.") }.getOrNull()
@@ -1606,6 +1718,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
      * key names, so a file restores the same way on either phone. Never a server: a file one did not
      * make must not point the wallet at someone else's (Android `AppBackup.isServerKey`).
      */
+    // Device-wide ROBLO records cannot be attributed to a particular publisher wallet.
+    private fun robloBackupBlocked(app: kotlinx.serialization.json.JsonObject? = null): Boolean =
+        RobloBackupBoundary.blocks(app, platform::hasUnscopedRobloData)
+
     private fun settingsJson(): kotlinx.serialization.json.JsonObject {
         val s = _state.value
         fun typed(t: String, v: kotlinx.serialization.json.JsonPrimitive) = kotlinx.serialization.json.buildJsonObject { put("t", kotlinx.serialization.json.JsonPrimitive(t)); put("v", v) }
@@ -1641,6 +1757,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     /** Make the backup file (words, passphrase and settings, sealed with [password]) and ask where to save it. */
     fun exportBackup(password: String, requireArk: Boolean = false) {
         if (!engineAccess()) { say("Reopen Kilowallet with this wallet selected before backing it up."); return }
+        if (robloBackupBlocked()) { say("Could not verify a complete wallet backup with this device’s ROBLO data. No file was written."); return }
         val backupState = state.value
         val epoch = walletEpoch
         if (password.length < com.kilombino.kilowallet.core.backup.Kab.MIN_PASSWORD) { say("Use a password of at least ${com.kilombino.kilowallet.core.backup.Kab.MIN_PASSWORD} characters."); return }
@@ -1659,7 +1776,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                     return@launch
                 }
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
-                val settings = settingsJson()
+                val settings = try {
+                    settingsJson()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (epoch == walletEpoch && sameWallet(backupState)) say("Could not read wallet backup data. No backup file was written.")
+                    return@launch
+                }
                 val file = withContext(Dispatchers.Default) {
                     com.kilombino.kilowallet.core.backup.Kab.encode(
                         com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, pass, nowMs(), backupState.txs.size, settings,
@@ -1668,6 +1792,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 }
                 val day = kotlin.time.Clock.System.now().toString().take(10).replace("-", "")
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
+                if (robloBackupBlocked()) { say("Could not verify a complete wallet backup with this device’s ROBLO data. No file was written."); return@launch }
                 platform.saveFile("kilowallet-$day.kab", file) { err ->
                     when (err) {
                         null -> { say("Backup file saved. Keep it and its password apart: together they open the wallet."); go(Screen.Settings) }
@@ -1698,6 +1823,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                     val id = WalletCatalog.idFor(restoredKey)
                     if ((snap.hasArk || snap.app?.get("lightning") != null) && !nativeEngineLease.permits(id)) {
                         say("Close and reopen the app without another active node before restoring this backup."); return@onSuccess
+                    }
+                    if (robloBackupBlocked(snap.app)) {
+                        say("Cannot verify which wallet owns the ROBLO data. Existing wallets were kept.")
+                        return@onSuccess
                     }
                     // Validate and persist the union for the restored account BEFORE changing any wallet/seed.
                     try {
@@ -1820,6 +1949,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
 
     /** Throwaway state for the screenshot run in CI: the well-known "abandon … about" test wallet. */
+    @OptIn(kotlin.time.ExperimentalTime::class)
     fun setUpDemo(screen: String) {
         val words = List(11) { "abandon" } + "about"
         when (screen) {
@@ -1858,6 +1988,85 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                         selectTab(Tab.LIGHTNING); platform.markReady(screen)
                     }
                     "ln-move" -> { selectTab(Tab.LIGHTNING); platform.markReady(screen) }
+                    "ln-kiloswap" -> {
+                        // Kiloswap's figures as it answers them, and a made-up swap under way (nothing is asked or paid).
+                        lightning.chainTip = 979_937
+                        val demoSwap = requireNotNull(kiloswap)
+                        demoSwap.demoPair = com.kilombino.kilowallet.core.ln.Kiloswap.Pair("demo", 25_000, 4_000_000, 0.5, 623, 152)
+                        demoSwap.setDemo(listOf(com.kilombino.kilowallet.core.ln.Kiloswap.Swap("demo-swap", 120_000, "11".repeat(32), "22".repeat(32),
+                            "lnbc…", "02" + "33".repeat(32), "bc1p…", 980_081, 118_777, "0014" + "44".repeat(20), "bc1q…", 1_791_978_000L,
+                            phase = com.kilombino.kilowallet.core.ln.Kiloswap.Phase.PAID, lockupTxid = "55".repeat(32),
+                            note = "waiting for the lockup to confirm")))
+                        lightning.setDemo(demoLightning("ln-running"))
+                        selectTab(Tab.LIGHTNING); platform.markReady(screen)
+                    }
+                    "jam-lab" -> {
+                        // A real JoinMarket wallet on the regtest JoinMarket lab (KW_LAB, Debug builds only): its export,
+                        // read through the lab's Electrum (an onion, through Tor); the CI log says what the look found.
+                        val l = platform.labConfig ?: return@launch
+                        setServer(l["onion"] ?: return@launch, l["electrum"]?.toIntOrNull() ?: 50002)
+                        com.kilombino.kilowallet.core.tor.Tor.startAndWait(240_000)
+                        println("KW jam-lab: import " + (jam.import(l["jm"] ?: "") ?: "ok"))
+                        openJam()
+                        val st = withTimeoutOrNull(600_000) { jam.state.first { it.look != null || (it.error != null && !it.refreshing) } }
+                        val look = st?.look
+                        if (look == null) println("KW jam-lab: no look: ${st?.error}") else {
+                            println("KW jam-lab: height ${look.height}, total ${look.total}, bonds ${look.bondsTotal}, rows ${look.rows.size}, coins ${look.coins.size} complete ${look.coinsComplete}")
+                            for (j in 0..4) println("KW jam-lab: jar $j ${look.jarTotal(j)}")
+                            look.bonds.forEach { println("KW jam-lab: bond ${it.bond.timenumber} ${it.value} ${it.status(kotlin.time.Clock.System.now().epochSeconds)} conf ${it.confirmationTime}") }
+                            println("KW jam-lab: earned ${look.earnings.total} in ${look.earnings.count}: " + look.earnings.joins.joinToString(" ") { "${it.txid.take(12)}:${it.earned}:${it.jar}" })
+                            println("KW jam-lab: movements ${look.movements.size}")
+                        }
+                        delay(3_000); platform.markReady(screen)
+                    }
+                    "jam", "jam-import" -> {
+                        // A made-up JoinMarket wallet ("abandon … about"'s jars, the bond of Android's test, two rounds as a maker): nothing is read.
+                        if (screen == "jam") {
+                            val e = com.kilombino.kilowallet.core.jam.JoinMarket.parse(DEMO_JAM)
+                            val s = com.kilombino.kilowallet.core.jam.JoinMarket.bondScripts(e).first()
+                            fun row(jar: Int, ch: Int, i: Int, c: Long) = com.kilombino.kilowallet.core.jam.JamWallet.Row(jar, ch, i, "bc1q" + "x".repeat(38), "m/84'/0'/$jar'/$ch/$i", "aa$jar$ch$i", c, 0, 1)
+                            val rows = listOf(row(0, 0, 0, 1_250_000), row(0, 1, 3, 48_310), row(1, 0, 2, 2_000_000), row(2, 0, 0, 500_000))
+                            val coins = rows.map { com.kilombino.kilowallet.core.jam.JamWallet.Coin("ab".repeat(32), it.index, it.confirmed, it.address, it.path, it.jar, it.chainIndex, 120, false) }
+                            val earn = com.kilombino.kilowallet.core.jam.JamWallet.Earnings(listOf(
+                                com.kilombino.kilowallet.core.jam.JamWallet.MakerJoin("cd".repeat(32), 412, 0, 2_000_000, 6, 40, false),
+                                com.kilombino.kilowallet.core.jam.JamWallet.MakerJoin("ef".repeat(32), 188, 1, 500_000, 4, 12, false)))
+                            val moves = listOf(com.kilombino.kilowallet.core.jam.JamWallet.Movement("cd".repeat(32), 985_000, 40, mapOf(0 to 412L - 2_000_000, 1 to 2_000_000L)),
+                                com.kilombino.kilowallet.core.jam.JamWallet.Movement("12".repeat(32), 984_000, 1040, mapOf(0 to 3_298_310L)))
+                            val bond = com.kilombino.kilowallet.core.jam.JoinMarket.BondState(s, value = 5_000_000, txid = "34".repeat(32) + ":0", height = 980_000,
+                                confirmationTime = 1_780_000_000L, everUsed = true)
+                            jam.setDemo(com.kilombino.kilowallet.core.jam.JamWallet.Look(985_039, rows, moves, listOf(bond), coins, true, earn), e)
+                        }
+                        openJam()
+                        delay(2_000); platform.markReady(screen)
+                    }
+                    "roblo-lab" -> {
+                        // A whole trade on the Roblosats regtest lab (KW_LAB, Debug builds only): the node on
+                        // regtest from the throwaway words, ROBLO open, then the lab's control drives each step.
+                        launch {
+                            runCatching {
+                                val seed = withContext(Dispatchers.Default) { Bip39.toSeed(words, "") }
+                                withContext(Dispatchers.Default) { lightning.enable(seed) }
+                            }.onFailure { println("KW roblo-lab: node: ${it.message}") }
+                            openRoblo()
+                            delay(5_000)
+                            runCatching { RobloLab(this@WalletModel, platform).run() }.onFailure { println("KW roblo-lab: ${it.message}") }
+                        }
+                    }
+                    "roblo", "roblo-live" -> openRoblo() // the platform marks it ready once the client has loaded
+                    "roblo-escrow", "roblo-escrow-hand", "roblo-pay", "roblo-address" -> {
+                        // The page's wallet requests as the client makes them (made up: nothing is paid or handed out).
+                        val u = "0f8fad5b-d9cb-469f-a165-70867728950e"
+                        openRoblo()
+                        if (screen == "roblo-address") scan()
+                        delay(1_500)
+                        com.kilombino.kilowallet.core.roblo.RobloWallet.offer(when (screen) {
+                            "roblo-pay" -> com.kilombino.kilowallet.core.roblo.RobloWallet.Request.Pay(u, "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", 250_000, "kilobot/24", 3.0)
+                            "roblo-address" -> com.kilombino.kilowallet.core.roblo.RobloWallet.Request.Address(u, "payout", "kilobot/24")
+                            else -> com.kilombino.kilowallet.core.roblo.RobloWallet.Request.PayInvoice(u, "lnbc1200u1pdemoescrowinvoicexxxxxxxxxxxxxxxx", "kilobot/24")
+                        })
+                        delay(if (screen == "roblo-address") 30_000 else 3_000)
+                        platform.markReady(screen)
+                    }
                     "settings-notify" -> { prefs.put(BalanceWatch.KEY_ON, "1"); go(Screen.Settings); platform.markReady(screen) }
                     "ln-starting", "ln-running", "ln-failed" -> {
                         lightning.chainTip = 979_937

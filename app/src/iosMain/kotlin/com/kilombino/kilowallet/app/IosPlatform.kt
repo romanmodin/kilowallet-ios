@@ -22,7 +22,18 @@ import platform.Foundation.NSData
 import platform.Foundation.NSUserDefaults
 import platform.posix.memcpy
 
-class IosPlatform(private val bridge: IosBridge, override val demoScreen: String?) : AppPlatform {
+class IosPlatform(private val bridge: IosBridge, override val demoScreen: String?, labJson: String? = null) : AppPlatform {
+
+    /**
+     * The Roblosats regtest lab of a screenshot run (KW_LAB, Debug builds only): {"onion": the lab's
+     * onion (coordinator on 80, bitcoind P2P on 29444, the coordinator's node on 9735, the lab's
+     * control on 8080), "kilobot": the coordinator host it stands in for, "coord": its node's pubkey}.
+     */
+    val lab: Map<String, String>? = labJson?.takeIf { demoScreen?.startsWith("roblo-lab") == true || demoScreen?.startsWith("jam-lab") == true }?.let { j ->
+        runCatching { kotlinx.serialization.json.Json.parseToJsonElement(j).let { it as kotlinx.serialization.json.JsonObject }
+            .mapValues { (_, v) -> (v as kotlinx.serialization.json.JsonPrimitive).content } }.getOrNull()
+    }
+
 
     override val seeds: SeedStore = if (demoScreen != null) MemorySeedStore() else object : SeedStore {
         override fun hasSeed(walletId: String) = when (bridge.keychainStatus(walletId)) {
@@ -45,8 +56,9 @@ class IosPlatform(private val bridge: IosBridge, override val demoScreen: String
     }
 
     init {
+        lab?.takeIf { it["coord"] != null }?.let { l -> com.kilombino.kilowallet.core.ln.Lnd.lab = com.kilombino.kilowallet.core.ln.Lnd.Lab("${l["onion"]}:29444", l["coord"] ?: "", "${l["onion"]}:9735") }
         // Tor when the app was built with Arti; screenshot demos only for the live ones.
-        if (bridge.torAvailable() && (demoScreen == null || demoScreen in TOR_DEMOS)) {
+        if (bridge.torAvailable() && (demoScreen == null || demoScreen in TOR_DEMOS || lab != null)) {
             val t = IosTor(bridge)
             Tor.host = t.host
             Tor.engine = t.engine
@@ -186,18 +198,40 @@ class IosPlatform(private val bridge: IosBridge, override val demoScreen: String
      */
     override fun forEngineWallet(id: String): AppPlatform {
         val scoped = EnginePrefs(prefs, id)
+        val tradeKeys = KiloswapWalletSecrets(id, { prefs.get("kiloswap.swaps") != null }, ::secretGet, ::secretPut)
         return object : AppPlatform by this@IosPlatform {
-            override val prefs = scoped
-            override val lightning = if (bridge.lndAvailable() && (demoScreen == null || demoScreen == "ln-live"))
+            override val prefs = object : Prefs {
+                override fun get(key: String): String? {
+                    if (key == "kiloswap.swaps") tradeKeys.checkLegacy()
+                    return scoped.get(key)
+                }
+                override fun put(key: String, value: String?) {
+                    if (key == "kiloswap.swaps") tradeKeys.checkLegacy()
+                    scoped.put(key, value)
+                }
+            }
+            override fun secretGet(name: String): String? = tradeKeys.get(name)
+            override fun secretPut(name: String, value: String?) = tradeKeys.put(name, value)
+            override val lightning = if (bridge.lndAvailable() && (demoScreen == null || demoScreen == "ln-live" || lab?.get("coord") != null))
                 IosLightning(bridge, id, memoryPassword = demoScreen != null) else null
             override val ark = if (bridge.arkAvailable() && (demoScreen == null || demoScreen == "ark-live"))
                 IosArk(bridge, scoped, id, memoryWords = demoScreen != null) else null
         }
     }
+
+    override val labConfig: Map<String, String>? get() = lab
+
+    override fun hasUnscopedRobloData(): Boolean =
+        if (demoScreen != null) (roblo as? IosRoblo)?.hasStoredRecords() ?: (roblo != null)
+        else NSUserDefaults.standardUserDefaults.dictionaryRepresentation().keys.any { (it as? String)?.startsWith("kw.roblo.") == true }
+
+    /** 🤖 ROBLO: iOS 17 or later with the client bundled (roblo-client/CLIENT). */
+    override val roblo: RobloPlatform? = if (bridge.robloAvailable()) IosRoblo(bridge, demoScreen, lab) else null
+
 }
 
 /** Screenshot demos that run the real Tor. */
-private val TOR_DEMOS = setOf("ln-live", "tor-live", "tor-log", "jb-live")
+private val TOR_DEMOS = setOf("ln-live", "tor-live", "tor-log", "jb-live", "roblo-live")
 
 @OptIn(ExperimentalForeignApi::class)
 private fun NSData.toByteArray(): ByteArray {
