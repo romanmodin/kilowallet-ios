@@ -2,7 +2,7 @@ package com.kilombino.kilowallet.app
 
 /**
  * v1.7.2 persists holds under device-wide kw.roblo.roblo.ln.<payment hash>, with no wallet ID.
- * Do not query an arbitrary node or treat its "not found" as a terminal payment outcome.
+ * Do not query an arbitrary node or treat a missing-payment response as a terminal payment outcome.
  * Requalify the embedded Lightning bridge when upstream ships ownership and restore evidence.
  */
 internal object RobloTaggedHoldPolicy {

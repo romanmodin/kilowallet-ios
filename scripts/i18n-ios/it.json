@@ -572,5 +572,6 @@
   "Could not read wallet backup data. No backup file was written.": "Impossibile leggere i dati di backup del portafoglio. Nessun file di backup è stato scritto.",
   "Unreadable Lightning channel backup.": "Il backup dei canali Lightning non è leggibile.",
   "Empty Lightning channel backup.": "Il backup dei canali Lightning è vuoto.",
-  "The staged and on-disk Lightning backups differ.": "Il backup Lightning in attesa di ripristino è diverso da quello su disco."
+  "The staged and on-disk Lightning backups differ.": "Il backup Lightning in attesa di ripristino è diverso da quello su disco.",
+  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrato in ROBLO non è disponibile: questa versione non può verificare a quale portafoglio appartenga un pagamento trattenuto."
 }
