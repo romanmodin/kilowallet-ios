@@ -3074,5 +3074,9 @@
   "Existing Ark wallet data must be recovered before activation.": "激活 Ark 前，请先恢复现有 Ark 钱包的数据。",
   "Ark recovery": "Ark 恢复",
   "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "Kilowallet 无法为此钱包打开 Ark。请保留此应用和现有备份。如果你为 Ark 使用了单独的助记词，也请保管好这些助记词及其附加密码。",
-  "Could not verify the Ark wallet for backup.": "无法验证要备份的 Ark 钱包。"
+  "Could not verify the Ark wallet for backup.": "无法验证要备份的 Ark 钱包。",
+  "Could not read wallet backup data. No backup file was written.": "无法读取钱包备份数据。未写入备份文件。",
+  "Unreadable Lightning channel backup.": "无法读取闪电网络通道备份。",
+  "Empty Lightning channel backup.": "闪电网络通道备份为空。",
+  "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。"
 }
