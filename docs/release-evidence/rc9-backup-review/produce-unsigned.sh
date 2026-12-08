@@ -3,8 +3,10 @@
 # Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
 set -euo pipefail
 umask 077
-source_sha=498efc2994b3c581447a1a9a8973629a5f005c8e
-source_tree=a05a7dd06c7c89adc2016aae4838a8fdc61b5757
+echo "Held: independent review and protected build reservation are pending." >&2
+exit 1
+source_sha=3df99722325c9f369e28a00b74b0eee3d92f5f9c
+source_tree=0bd30cd97f737aacd45c179e422a1133602de25d
 helper=$(cd "$(dirname "$0")" && pwd)
 number=${1:?expected the publisher-reserved build number}
 [[ "$number" =~ ^[1-9][0-9]*$ ]]
@@ -51,6 +53,7 @@ ditto -c -k --norsrc --noextattr --keepParent "$archive" "$receipt/Kilowallet.xc
 (cd "$receipt" && shasum -a 256 Kilowallet.xcarchive.zip > SHA256SUMS)
 python3 -I "$helper/check-archive-handoff.py" "$receipt/Kilowallet.xcarchive.zip" \
   "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" "$number" > "$receipt/archive-check.json"
+python3 -I "$helper/check-embedded-tor.py" "$receipt/Kilowallet.xcarchive.zip" "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" > "$receipt/embedded-tor.json"
 python3 -I "$helper/check-packaged-locales.py" "$receipt/Kilowallet.xcarchive.zip" > "$receipt/packaged-locales.txt"
 python3 -I "$helper/check-privacy-resource.py" archive "$receipt/Kilowallet.xcarchive.zip" > "$receipt/privacy-resource-check.json"
 python3 -I - "$receipt" "$number" "$source_sha" "$source_tree" <<'PY'
