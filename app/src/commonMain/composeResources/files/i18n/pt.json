@@ -3087,5 +3087,9 @@
   "Existing Ark wallet data must be recovered before activation.": "Recupere os dados da carteira Ark existente antes de ativar o Ark.",
   "Ark recovery": "Recuperação do Ark",
   "Kilowallet cannot open Ark for this wallet. Keep this app and your existing backups. If you used separate Ark words, keep those words and their passphrase too.": "O Kilowallet não consegue abrir o Ark para esta carteira. Mantenha a aplicação e as cópias de segurança existentes. Se usou palavras separadas para o Ark, guarde também essas palavras e a respetiva frase de acesso.",
-  "Could not verify the Ark wallet for backup.": "Não foi possível verificar a carteira Ark para a cópia de segurança."
+  "Could not verify the Ark wallet for backup.": "Não foi possível verificar a carteira Ark para a cópia de segurança.",
+  "Could not read wallet backup data. No backup file was written.": "Não foi possível ler os dados da cópia de segurança da carteira. Não foi gravado nenhum ficheiro de cópia de segurança.",
+  "Unreadable Lightning channel backup.": "Não é possível ler a cópia de segurança dos canais Lightning.",
+  "Empty Lightning channel backup.": "A cópia de segurança dos canais Lightning está vazia.",
+  "The staged and on-disk Lightning backups differ.": "A cópia de segurança Lightning que aguarda restauro é diferente da que está no disco."
 }

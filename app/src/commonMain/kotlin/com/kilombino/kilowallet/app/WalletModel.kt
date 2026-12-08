@@ -1647,7 +1647,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                     return@launch
                 }
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
-                val settings = settingsJson()
+                val settings = try {
+                    settingsJson()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (epoch == walletEpoch && sameWallet(backupState)) say("Could not read wallet backup data. No backup file was written.")
+                    return@launch
+                }
                 val file = withContext(Dispatchers.Default) {
                     com.kilombino.kilowallet.core.backup.Kab.encode(
                         com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, pass, nowMs(), backupState.txs.size, settings,
