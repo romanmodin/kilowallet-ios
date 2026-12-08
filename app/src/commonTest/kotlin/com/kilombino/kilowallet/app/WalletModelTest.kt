@@ -240,6 +240,31 @@ class WalletModelTest {
         finally { model.close(); advanceUntilIdle(); Dispatchers.resetMain() }
     }
 
+    @Test fun encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart() = checkModel { _, platform ->
+        val kab = com.kilombino.kilowallet.core.backup.Kab
+        val owner = WalletCatalog.idFor(Signer.accountZpub(words, "first"))
+        fun node(id: String) = LightningModel(object : AppPlatform by platform {
+            override val prefs = EnginePrefs(platform.prefs, id)
+        })
+        val other = WalletCatalog.idFor(Signer.accountZpub(words, "second"))
+        val scb = "AQIDBA=="
+        for (withBirthday in listOf(false, true)) {
+            val original = buildJsonObject {
+                put("scb", scb); if (withBirthday) put("birthday", 1788220800L)
+            }
+            node(owner).stageRestore(original)
+            val before = platform.values.toMap()
+            val reopened = node(owner)
+            val section = assertNotNull(reopened.exportBackup(), "Staged channel recovery missing from export")
+            val encrypted = kab.encode(com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, "first", app = buildJsonObject { put("lightning", section) }), "synthetic-password")
+            val restored = kab.decode(encrypted, "synthetic-password")
+            assertEquals(original, restored.app!!.getValue("lightning"))
+            assertEquals(words, restored.words); assertEquals("first", restored.passphrase)
+            assertTrue(reopened.hasStagedChannels()); assertNull(node(other).exportBackup())
+            assertEquals(before, platform.values)
+        }
+    }
+
     @Test fun version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies() = checkModel { model, p ->
         val one = Signer.accountZpub(words, "")
         val two = Signer.accountZpub(words, "second")
