@@ -3459,5 +3459,21 @@
   "Could not read wallet backup data. No backup file was written.": "No se pudieron leer los datos del monedero. No se guardó ninguna copia de seguridad.",
   "Unreadable Lightning channel backup.": "No se puede leer la copia de seguridad de los canales Lightning.",
   "Empty Lightning channel backup.": "La copia de seguridad de los canales Lightning está vacía.",
-  "The staged and on-disk Lightning backups differ.": "La copia de seguridad de Lightning pendiente de restauración no coincide con la del disco."
+  "The staged and on-disk Lightning backups differ.": "La copia de seguridad de Lightning pendiente de restauración no coincide con la del disco.",
+  "Cannot identify the owner of existing Kiloswap trades.": "No se puede identificar el monedero al que pertenecen las operaciones de Kiloswap existentes.",
+  "Cannot read all Kiloswap secrets. Unlock this device and try again.": "No se pueden leer todos los secretos de Kiloswap. Desbloquea este dispositivo y vuelve a intentarlo.",
+  "Cannot verify which wallet owns the ROBLO data. Existing wallets were kept.": "No se puede verificar a qué monedero pertenecen los datos de ROBLO. Se conservaron los monederos existentes.",
+  "Conflicting Kiloswap secret.": "El secreto de Kiloswap no coincide.",
+  "Could not read Kiloswap records.": "No se pudieron leer los registros de Kiloswap.",
+  "Could not reserve an address. Check the selected wallet and its address limit.": "No se pudo reservar una dirección. Comprueba el monedero seleccionado y su límite de direcciones.",
+  "Could not verify a complete wallet backup with this device’s ROBLO data. No file was written.": "No se pudo verificar una copia de seguridad completa del monedero con los datos de ROBLO de este dispositivo. No se guardó ningún archivo.",
+  "Could not verify saved Kiloswap records.": "No se pudieron verificar los registros guardados de Kiloswap.",
+  "Could not verify the saved Kiloswap secret.": "No se pudo verificar el secreto guardado de Kiloswap.",
+  "Invalid or duplicate Kiloswap record.": "Registro de Kiloswap no válido o duplicado.",
+  "Payment outcome is unknown. Reopen Kiloswap to check the pending swap.": "Se desconoce el resultado del pago. Vuelve a abrir Kiloswap para consultar el intercambio pendiente.",
+  "Reopen Kiloswap in its owning wallet.": "Vuelve a abrir Kiloswap desde el monedero al que pertenece.",
+  "Reserve a receiving address": "Reservar una dirección de recepción",
+  "Select and unlock a spending wallet before opening Roblosats.": "Selecciona y desbloquea un monedero que permita gastar antes de abrir Roblosats.",
+  "This Kiloswap record changed. Reopen it before continuing.": "Este registro de Kiloswap ha cambiado. Vuelve a abrirlo antes de continuar.",
+  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrado en ROBLO no está disponible: esta versión no puede verificar a qué monedero pertenece un pago retenido."
 }

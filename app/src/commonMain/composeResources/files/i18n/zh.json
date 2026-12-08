@@ -3183,5 +3183,6 @@
   "Could not read wallet backup data. No backup file was written.": "无法读取钱包备份数据。未写入备份文件。",
   "Unreadable Lightning channel backup.": "无法读取闪电网络通道备份。",
   "Empty Lightning channel backup.": "闪电网络通道备份为空。",
-  "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。"
+  "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。",
+  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "ROBLO 内置的闪电网络功能不可用：此版本无法验证被暂扣的付款属于哪个钱包。"
 }

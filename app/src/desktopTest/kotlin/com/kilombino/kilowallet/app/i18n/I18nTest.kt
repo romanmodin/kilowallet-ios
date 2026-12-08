@@ -164,6 +164,8 @@ class I18nTest {
 
     /** Not shown, or the same in every language: demo and preference keys, units, numbers, names. */
     private val neutral = listOf(
+        // Storage namespaces and the sampled wallet and secret names; never displayed.
+        "jam-", "kiloswap-wallet.12.12", "kiloswap.", "kw.roblo.roblo.ln.",
         "StartOS", "Umbrel", // Product names shown unchanged in every language.
         "ONION_NOT_VERIFIED", // CI-only native diagnostic; never displayed in the app.
         "ui-", // Internal first-frame marker prefix; never displayed or translated.
