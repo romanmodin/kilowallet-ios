@@ -1,5 +1,7 @@
 package com.kilombino.kilowallet.app
 
+import com.kilombino.kilowallet.core.crypto.Hashes
+import com.kilombino.kilowallet.core.crypto.Hashes.toHex
 import com.kilombino.kilowallet.core.wallet.AddressRow
 
 /** Public address high-water marks only. Never stores seeds or private keys. */
@@ -24,7 +26,14 @@ internal class AddressBook(private val prefs: Prefs) {
             && progress.usedReceive <= progress.receive && progress.usedChange <= progress.change) {
             "Saved address progress is invalid."
         }
-        return progress
+        // Tagged 1.7.2 stores the next index separately for each branch. It may
+        // represent a reservation rather than observed usage; keep the gap guard.
+        val account = Hashes.sha256(zpub.encodeToByteArray()).copyOf(8).toHex()
+        fun upstream(branch: Int): Int = prefs.get("used_top.$account.$branch")?.let {
+            it.toIntOrNull()?.takeIf { n -> n in 0..LIMIT } ?: error("Saved address progress is invalid.")
+        } ?: 0
+        return progress.copy(receive = maxOf(progress.receive, upstream(0)),
+            change = maxOf(progress.change, upstream(1)))
     }
     private fun save(zpub: String, p: Progress) = prefs.put(key(zpub),
         listOf(p.receive, p.change, p.usedReceive, p.usedChange).joinToString(":"))
