@@ -17,7 +17,7 @@ def text_value(data):
  return entries[KEY]
 def check(path,expected,kind,build,source):
  need(re.fullmatch(r'[1-9][0-9]*',build) and int(build)>30,'expected a reserved replacement build')
- receipt=json.loads(Path(__file__).with_name('candidate.json').read_bytes());need(receipt['publisherSourceCommit']=='b23ff35679eb9e360c4287a6bd3fc60af8891d64','unexpected candidate')
+ receipt=json.loads(Path(__file__).with_name('candidate.json').read_bytes());need(receipt['publisherSourceCommit']=='eec1cdf6da1c9b878fb111257a359a10a8bae11a','unexpected candidate')
  def src(n):
   p='iosApp/iosApp/'+n;b=(source/p).read_bytes();need(hashlib.sha256(b).hexdigest()==receipt['cameraPurposeFiles'][p],'source changed: '+n);return b
  prefix={'ipa':'Payload/Kilowallet.app/','archive':'Kilowallet.xcarchive/Products/Applications/Kilowallet.app/'}[kind]

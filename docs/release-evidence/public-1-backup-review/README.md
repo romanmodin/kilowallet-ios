@@ -1,6 +1,6 @@
-Qualification pins for the public 1.0 replacement in PR 47. The submitted build 30 stays selected until a replacement qualifies. No replacement build is assigned.
+Qualification pins for the public 1.0 replacement in PR 69. The submitted build 30 stays selected until a replacement qualifies. No replacement build is assigned.
 
-After the exact product run finishes, independently retrieve its run, job, full job log and git commit for the actual checkout. Use check-checkout.py RUN.json JOB.json MERGE.json JOB.log RUN_ID ATTEMPT JOB_ID. A successful simulator step alone cannot qualify the device archive. Verify the reports artifact belongs to the same attempt and matches its GitHub digest, then use check-native-cases.py REPORTS.zip SHA256 to require 19 executed simulator cases.
+After the exact product run finishes, independently retrieve its run, job, full job log and git commit for the actual checkout. Use check-checkout.py RUN.json JOB.json MERGE.json JOB.log RUN_ID ATTEMPT JOB_ID. A successful simulator step alone cannot qualify the device archive. Verify the reports artifact belongs to the same attempt and matches its GitHub digest, then use check-native-cases.py REPORTS.zip SHA256 to require 24 executed simulator cases.
 
 After a replacement build number is independently reserved, apply check-package.py PATH ipa|archive AUTHENTICATED_SHA256 RESERVED_BUILD to each artifact. It checks the app identity and all seven localized resources and the privacy manifest. These checks alone do not prove the source of an executable, authorize signing, establish privacy questionnaire answers or permit a change to App Review. Keep the protected source-to-archive and signing receipts.
 
@@ -8,4 +8,8 @@ Unsigned archive handoff: only after independent product and producer review and
 
 The handoff check also reads the executable and its dSYM from the ZIP without extracting or executing them. It requires thin arm64 Mach-O files for the iOS device platform and matching nonzero build UUIDs. A UUID identifies matching debug symbols; it cannot establish the source revision, archive digest, reservation or review approval.
 
-Check every camera purpose string in the authenticated archive and again in the signed IPA using check-packaged-camera.py ZIP_PATH AUTHENTICATED_SHA256 archive|ipa RESERVED_BUILD CLEAN_PR47_SOURCE. Require all eight locales. No replacement build is currently assigned.
+Check every camera purpose string in the authenticated archive and again in the signed IPA using check-packaged-camera.py ZIP_PATH AUTHENTICATED_SHA256 archive|ipa RESERVED_BUILD CLEAN_PR69_SOURCE. Require all eight locales. No replacement build is currently assigned.
+
+The native and desktop receipts in this directory bind the wallet preservation tests to the current product commit. No distribution archive or Apple build number has been assigned to this candidate.
+
+The unsigned archive must contain the pinned arm64 Tor framework binary at the executable's framework search path. The producer records that digest and verifies the app requires the framework. A changed binary (including a new Xcode stripping transformation) requires separate inspection; do not reuse this unsigned-byte comparison after signing.
