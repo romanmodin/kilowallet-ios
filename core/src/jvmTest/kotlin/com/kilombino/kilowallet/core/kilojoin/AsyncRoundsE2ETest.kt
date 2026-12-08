@@ -421,8 +421,19 @@ class AsyncRoundsE2ETest {
         assertEquals(PoolSession.DEPTH - 1, chain.conflictDepth(c.st.seat.coin.outpoint, ""))
         assertTrue(a.session.reserved && b.session.reserved, "a conflict ${PoolSession.DEPTH - 1} deep frees nothing")
         chain.mine()
-        waitFor("resolved") { a.st.phase == Phase.ABORTED && b.st.phase == Phase.ABORTED }
-        assertTrue(a.st.reason.contains("spent elsewhere"), a.st.reason)
+        // Read the same completed save a restarted wallet would read. The session
+        // writes phase and reason separately before publishing this volatile snapshot.
+        val signers = listOf(a, b)
+        fun saved(w: W) = PoolSession.State.parse(J.parse(checkNotNull(w.savedJson)))
+        waitFor("both signers persisted the resolved round") {
+            signers.all { saved(it).phase == Phase.ABORTED }
+        }
+        for (w in signers) {
+            val resolved = saved(w)
+            assertEquals(Phase.ABORTED, resolved.phase)
+            assertTrue(resolved.reason.contains("spent elsewhere"), resolved.reason)
+            assertFalse(w.session.reserved)
+        }
     }
 
     /**

@@ -74,7 +74,7 @@ internal fun matchesConflict(raw: String, listedId: String, coin: PoolTx.Coin, e
 }
 
 /** Where a seat's equal outputs go: this wallet's fresh addresses, a watch-only key's, or (a payment) the recipients'. */
-enum class PoolDest { HOT, WATCH, PAY }
+enum class PoolDest { HOT, WATCH, PAY, JAM }
 
 /** A payment typed in SEND, to be paid through a new pool: each recipient's address and amount. */
 data class PoolPayRequest(val recipients: List<Pair<String, Long>>, val feeRate: Double)
@@ -409,6 +409,24 @@ class PoolsModel(
         }.map(derive)
     }
 
+    /**
+     * [n] unused receive addresses of the JoinMarket wallet's first jar (Apricot), asked to the
+     * server (Android's Destination.JAM): only for a native SegWit pool, its outputs look the same.
+     */
+    private fun jamScripts(n: Int): List<ByteArray> {
+        val e = JamModel.load(prefs)?.takeIf { it.network == com.kilombino.kilowallet.core.jam.JoinMarket.MAINNET }
+            ?: error("There is no JoinMarket wallet watched on this phone.")
+        val acct = com.kilombino.kilowallet.core.jam.JoinMarket.parseKey(e.xpubs[0])
+        val derive = { i: Int -> Address.scriptPubKey(Bip32.derivePath(acct, 0, i).pubkey(), ScriptType.P2WPKH) }
+        val held = reservedScripts()
+        return electrum { c ->
+            PoolAddresses.pickUnusedIndexes(n, 0, held, derive) { sp -> c.history(Address.electrumScriptHash(sp)).isNotEmpty() }
+        }.map(derive)
+    }
+
+    /** A JoinMarket wallet is watched here (mainnet): its Apricot jar can take a native SegWit pool's outputs. */
+    fun jamAvailable(): Boolean = JamModel.load(prefs)?.network == com.kilombino.kilowallet.core.jam.JoinMarket.MAINNET
+
     /** Set (or clear, with null) the watch-only key equal outputs may go to. Returns an error message, or null. */
     fun setWatchKey(key: String?): String? {
         val zpub = loadedFor ?: wallet().zpub ?: return "No wallet."
@@ -493,11 +511,14 @@ class PoolsModel(
         run(I18n.tr("Proving you own the coins and asking to join…"), I18n.tr("Unlock to join the pool with your coins"), done) { words ->
             require(typeOfAll(coins) == t.script) { "these coins are not of the pool's address type" }
             require(dest != PoolDest.WATCH || t.script == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: the watch-only key is native SegWit." }
+            require(dest != PoolDest.JAM || t.script == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: JoinMarket's jars are native SegWit." }
             val seated = sessions.values.filter { !it.done }.flatMap { s -> s.state.seat.coins.map { it.outpoint } }.toSet()
             require(coins.none { "${it.txid}:${it.vout}" in seated }) { "that coin already has a seat" }
             checkPolicy(coins.map { "${it.txid}:${it.vout}" })
             verifyCoins(coins)
-            val mix = withContext(ioDispatcher) { if (dest == PoolDest.WATCH) watchScripts(t.outputs) else freshReceive(zpub, t.outputs, t.script) }
+            val mix = withContext(ioDispatcher) {
+                when (dest) { PoolDest.WATCH -> watchScripts(t.outputs); PoolDest.JAM -> jamScripts(t.outputs); else -> freshReceive(zpub, t.outputs, t.script) }
+            }
             val pcs = coins.map { poolCoin(zpub, it) }
             val keys = withContext(Dispatchers.Default) { keysFor(words, zpub, coins.map(::pathOf), pcs.map { it.pubkey }) }
             // A pool this phone already has a seat in gets another one: one more member, with its own join key
@@ -509,7 +530,7 @@ class PoolsModel(
                     seatId = seatId, joinAfter = wait)
             }
             keys.forEach { it.fill(0) }
-            add(st, dest, if (dest == PoolDest.WATCH) (_state.value.watchKey?.take(12) ?: "") else "")
+            add(st, dest, when (dest) { PoolDest.WATCH -> _state.value.watchKey?.take(12) ?: ""; PoolDest.JAM -> "JoinMarket · Apricot"; else -> "" })
         }
     }
 
@@ -526,6 +547,7 @@ class PoolsModel(
             checkPolicy(coins.map { "${it.txid}:${it.vout}" })
             val type = typeOfAll(coins)
             require(dest != PoolDest.WATCH || type == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: the watch-only key is native SegWit." }
+            require(dest != PoolDest.JAM || type == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: JoinMarket's jars are native SegWit." }
             verifyCoins(coins)
             val check = pay?.let { PoolPayment.check(it.recipients, taprootOk = wallet().taprootXpub != null) }
             require(check == null || check.any) { check?.reason ?: "" }
@@ -534,6 +556,7 @@ class PoolsModel(
             val mix = when {
                 check != null -> check.scripts
                 dest == PoolDest.WATCH -> withContext(ioDispatcher) { watchScripts(outputs) }
+                dest == PoolDest.JAM -> withContext(ioDispatcher) { jamScripts(outputs) }
                 else -> freshReceive(zpub, outputs, type)
             }
             val pcs = coins.map { poolCoin(zpub, it) }
@@ -548,6 +571,7 @@ class PoolsModel(
             add(st, if (check != null) PoolDest.PAY else dest, when {
                 check != null -> pay!!.recipients.joinToString(",") { it.first }
                 dest == PoolDest.WATCH -> _state.value.watchKey?.take(12) ?: ""
+                dest == PoolDest.JAM -> "JoinMarket · Apricot"
                 else -> ""
             })
             if (pay != null) _state.update { it.copy(pay = null) }

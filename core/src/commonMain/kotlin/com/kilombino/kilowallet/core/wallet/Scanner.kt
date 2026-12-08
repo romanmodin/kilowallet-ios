@@ -118,6 +118,13 @@ class Scanner(
         xpub: String, endpoint: NodeEndpoint, pinnedFingerprint: String?, gap: Int = gapLimit,
         knownReceiveCount: Int = 0, knownChangeCount: Int = 0,
         type: ScriptType? = null, taprootXpub: String? = null,
+        /**
+         * Per account key and branch (0 receive, 1 change): how far this wallet is known to have
+         * handed out addresses, one past the highest index (remembered from earlier looks and from
+         * our own sends; Android 1.7.1, #9). The walk asks about every address below it, and only
+         * [gap] empty ones past it end it: a change address of a send not seen yet is still found.
+         */
+        walkTo: (account: String) -> Map<Int, Int> = { emptyMap() },
     ): Flow<ScanEvent> = flow {
         if (gap !in 1..1000 || knownReceiveCount !in 0..10_000 || knownChangeCount !in 0..10_000) {
             emit(ScanEvent.Failed("Invalid address scan range")); return@flow
@@ -125,8 +132,8 @@ class Scanner(
         val txHeights = HashMap<String, Int>()
         val accounts = try {
             val main = Bip32.parseExtendedPubKey(xpub).let { if (type != null) it.withType(type) else it }
-            listOf(main to null as ScriptType?) +
-                (taprootXpub?.let { listOf(Bip32.parseExtendedPubKey(it).withType(ScriptType.P2TR) to ScriptType.P2TR) } ?: emptyList())
+            listOf(Triple(main, null as ScriptType?, walkTo(xpub))) +
+                (taprootXpub?.let { listOf(Triple(Bip32.parseExtendedPubKey(it).withType(ScriptType.P2TR), ScriptType.P2TR, walkTo(it))) } ?: emptyList())
         } catch (e: IllegalArgumentException) {
             emit(ScanEvent.Failed(e.message ?: "Invalid extended key")); return@flow
         }
@@ -147,10 +154,12 @@ class Scanner(
         try {
             val height = client.blockHeight()
             emit(ScanEvent.Connected(client.serverVersion ?: "unknown", height, client.serverFingerprint))
-            for ((parsed, rowType) in accounts) for (chainIndex in 0..1) {
+            for ((parsed, rowType, floors) in accounts) for (chainIndex in 0..1) {
                 val scriptType = parsed.scriptType
                 val purpose = purposeFor(scriptType)
                 val branch = Bip32.deriveChild(parsed, chainIndex)
+                val floor = floors[chainIndex] ?: 0
+                require(floor in 0..10_000) { "Invalid address scan range" }
                 var index = 0
                 var consecutiveEmpty = 0
                 val knownCount = if (chainIndex == 0) knownReceiveCount else knownChangeCount
@@ -159,7 +168,8 @@ class Scanner(
                     // stops (so the server hears of no address a one-by-one walk would not ask
                     // about), with their statuses asked in one batch (Android app, 1.1.x).
                     require(index < 10_000) { "Address scan limit reached; use a trusted server" }
-                    val count = maxOf(knownCount - index, gap - consecutiveEmpty).coerceAtMost(ElectrumClient.BATCH).coerceAtMost(10_000 - index)
+                    val need = maxOf(knownCount - index, if (index < floor) floor - index + gap else gap - consecutiveEmpty)
+                    val count = need.coerceAtMost(ElectrumClient.BATCH).coerceAtMost(10_000 - index)
                     val batch = (index until index + count).map { i ->
                         val child = Bip32.deriveChild(branch, i)
                         Triple(i, Address.encode(child.pubkey(), scriptType), Address.scriptHashFor(child.pubkey(), scriptType))
@@ -182,7 +192,9 @@ class Scanner(
                             consecutiveEmpty = 0
                             emit(ScanEvent.Found(row))
                         } else {
-                            consecutiveEmpty++
+                            // Below [floor] an empty address does not count towards the gap: the gap
+                            // is counted from the last address known to be handed out.
+                            if (i < floor) consecutiveEmpty = 0 else consecutiveEmpty++
                             emit(ScanEvent.GapProgress(chainIndex, consecutiveEmpty, gap))
                             if (index >= knownCount && consecutiveEmpty >= gap) { stop = true; break }
                         }
@@ -418,6 +430,13 @@ class Scanner(
             Triple(parentFee, CpfpPlanner.parentVsize(raw, prevs.map { it.second.scriptPubKey }), ours)
         } finally { c.close() }
     }
+
+    /** One conversation with the server, in the scanner's queue (Kiloswap asks about the lockup and the claim). */
+    suspend fun <T> electrum(endpoint: NodeEndpoint, pinnedFingerprint: String?, f: (ElectrumClient) -> T): T =
+        withContext(worker) {
+            val client = client(endpoint, pinnedFingerprint)
+            try { client.connect(); f(client) } finally { client.close() }
+        }
 
     suspend fun broadcast(rawTxHex: String, endpoint: NodeEndpoint, pinnedFingerprint: String?): String =
         withContext(worker) {

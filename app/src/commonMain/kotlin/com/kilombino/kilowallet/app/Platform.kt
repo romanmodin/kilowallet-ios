@@ -87,7 +87,46 @@ internal class EnginePrefs(private val base: Prefs, private val id: String) : Pr
     override fun get(key: String) = base.get("engine.$id.$key")
     override fun put(key: String, value: String?) = base.put("engine.$id.$key", value)
 }
+
+/**
+ * 🤖 ROBLO's platform side (iOS: a WKWebView with the bundled Roblosats client, its bridge and
+ * Network.framework through Arti): the page, kept while the app runs, and its sealed store.
+ */
+interface RobloPlatform {
+    /** The page (made the first time, kept while the user moves between HOT, WATCH and ROBLO). */
+    @androidx.compose.runtime.Composable
+    fun Page(modifier: androidx.compose.ui.Modifier)
+    fun onScreen() {}
+    fun offScreen() {}
+    /** A robot or an order is kept on this phone (the backup file then carries Roblosats' data). */
+    fun hasRobots(): Boolean = false
+    /** The wallet functions the page is offered now (walletPayInvoice and walletInvoice only with Lightning on this phone). */
+    var features: List<String>
+    /** Opens a link out of the client (Safari, or the wallet a lightning: link names). */
+    fun openExternal(url: String) {}
+    /** The client's data for the backup file (Android's .kab "roblo" section), or null when there is none. */
+    fun exportData(): kotlinx.serialization.json.JsonObject? = null
+    /** A backup file's "roblo" section put back (sealed again with this phone's key). */
+    fun importData(o: kotlinx.serialization.json.JsonObject) {}
+    /** Hold payments paid with the node, kept until they end. */
+    val holds: com.kilombino.kilowallet.core.roblo.RobloHolds
+    /** A local notification at [atEpochSeconds] about a held payment (null: remove it). */
+    fun remind(atEpochSeconds: Long?, title: String, body: String) {}
+    /** Roblosats' notices with the app in the background (iOS: a background refresh when iOS decides); asks to notify when turned on. */
+    fun scheduleNotices(on: Boolean) {}
+    /** A notice tapped: the order the page opens next ({path, robot}). */
+    fun navigate(navigation: String) {}
+    /** The notice the user tapped to open the app ({path, robot}), once; null when none. */
+    fun takeTapped(): String? = null
+    /** Screenshot runs on the regtest lab only: [body] as an async function in the page, its result as text. */
+    fun evalAsync(body: String, done: (String) -> Unit) = done("ERR:not here")
+    /** Screenshot runs on the regtest lab only: a POST to the lab's control, its answer (null: not reached). */
+    fun labHttp(path: String, body: String): String? = null
+}
+
 interface AppPlatform {
+    // A platform with ROBLO must explicitly inspect its store before claiming it is empty.
+    fun hasUnscopedRobloData(): Boolean = roblo != null
     fun forEngineWallet(id: String): AppPlatform = this
     val seeds: SeedStore
     val prefs: Prefs
@@ -138,6 +177,10 @@ interface AppPlatform {
     val lightning: LightningPlatform? get() = null
     /** Ark, or null where it is not available (desktop, screenshot demos). */
     val ark: ArkPlatform? get() = null
+    /** A screenshot run on a regtest lab (KW_LAB, Debug builds only): its settings; null in every normal run. */
+    val labConfig: Map<String, String>? get() = null
+    /** 🤖 ROBLO (the Roblosats client), or null where it is not available (desktop, iOS 16). */
+    val roblo: RobloPlatform? get() = null
     /**
      * Turn the background balance check on or off (iOS: BGAppRefreshTask, when iOS decides; asks
      * for permission to notify when turned on).

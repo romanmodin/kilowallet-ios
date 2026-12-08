@@ -164,6 +164,8 @@ class I18nTest {
 
     /** Not shown, or the same in every language: demo and preference keys, units, numbers, names. */
     private val neutral = listOf(
+        // Storage namespaces and the sampled wallet and secret names; never displayed.
+        "jam-", "kiloswap-wallet.12.12", "kiloswap.", "kw.roblo.roblo.ln.",
         "StartOS", "Umbrel", // Product names shown unchanged in every language.
         "ONION_NOT_VERIFIED", // CI-only native diagnostic; never displayed in the app.
         "ui-", // Internal first-frame marker prefix; never displayed or translated.
@@ -191,6 +193,7 @@ class I18nTest {
         "\\r\\t",
         "ab",
         "addresses.v1.12",
+        "used_top.12.12", // Sampled account/branch preference key, never shown on screen.
         "engine.12.12", "wallet-[a-f0-9]{64}", // Storage namespace and wallet-ID validator.
         "backup.checked.",
         "backup-check", // Internal screenshot fixture ID.
@@ -240,6 +243,25 @@ class I18nTest {
         "word word …\npassphrase",
         // Currency codes, a preference key and the RBF screenshot's name.
         "USD", "EUR", "fiat", "replace",
+        // The balance unit switch (Android 1.7.0): its preference key.
+        "ui.balance_btc",
+        // JAM (Android 1.7.1): its tab and kind, Jam's own names, preference keys, screenshot names and the demo export.
+        "JAM", "🫙 JM", "JoinMarket · Apricot", "🫙 JoinMarket · Apricot", "JoinMarket · 12", "kilowallet-jm:v1:…", "jam", "jam-import",
+        "jam.alerted.", "jam.conftime.", "jam.used.", "aa121212", "bc1q", "ef", "electrum", "jam-lab", "jm",
+        // How far addresses were handed out (Android 1.7.1, #9): its preference key.
+        "used_top.",
+        // Kiloswap (Android 1.7.0): the demo swap's made-up values, its screenshot name, the Keychain key and a JSON field, and the row's symbols.
+        "bc1p…", "bc1q…", "lnbc…", "demo-swap", "ln-kiloswap", "kiloswap.12", "id", "⇄ 12 345 sats · 12",
+        // ROBLO (Android 1.7.0): the tab's name, the bridge's method and purpose names, the screenshot names and their made-up request.
+        "🤖 ROBLO", "walletPay", "walletPayInvoice", "walletAddress", "walletInvoice", "payout", "refund",
+        "roblo", "roblo-live", "roblo-escrow", "roblo-escrow-hand", "roblo-pay", "roblo-address", "Roblosats escrow",
+        "Kilowallet · Roblosats", "Roblosats lock",
+        // ROBLO's regtest lab run (screenshot builds only): the lab control's protocol, never on screen.
+        "/poll", "ERR:", "ERR:12", "ERR:no Lightning", "ERR:no hold invoice on screen", "ERR:not here", "ERR:not locked in 150 s",
+        "ERR:timeout", "ERR:unknown op", "body", "bolt11", "bye", "channels", "connect", "error", "height", "held", "hello", "idle",
+        "js", "local", "log", "no ROBLO", "op", "order", "pay", "payInvoice", "peer", "pubkey", "purpose", "remote", "result",
+        "roblo-lab", "sheet", "shot", "shot-12", "type",
+        "0f8fad5b-d9cb-469f-a165-70867728950e", "kilobot/24", "lnbc1200u1pdemoescrowinvoicexxxxxxxxxxxxxxxx", "aa", "12 345 sats · 12 345",
         // "Legacy" is the same word in every table but Chinese.
         "Legacy · 1… (BIP44)",
         // The same word in Spanish (and others): "host", "total", "conf".
@@ -312,7 +334,7 @@ class I18nTest {
         Regex("""(12 345 · )?12(/12 345)? conf"""), Regex(""" · 12/12 345 conf"""), Regex("""\d{4}-\d\d-\d\dT[0-9:]+"""),
         Regex("""[?=+]? ?12( 345)?( sats| sat/vB| BTC( \(XBT\))?)?( · 12 345 sat/vB)?"""), // amounts and rates
         Regex("""m/.*"""), Regex("""pin\..*"""), Regex("""mempool\.kilombino\.com/tx/.*"""), Regex("""bc1q[a-z0-9]{30,}"""),
-        Regex(""".*kilombino\.com:17717"""), Regex("""kilojoin\..*"""),
+        Regex(""".*kilombino\.com:17717"""), Regex("""kilojoin\..*"""), Regex("""kilowallet-jm:v1:\{.*"""),
         // What the screenshot runs print to the CI log.
         Regex("""KW .*"""),
     )

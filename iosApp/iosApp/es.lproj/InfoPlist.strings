@@ -1,3 +1,3 @@
 /* Info.plist permission texts (es); English is in Info.plist itself. */
-"NSCameraUsageDescription" = "La cámara solo se usa para escanear códigos QR de direcciones Bitcoin y claves públicas.";
+"NSCameraUsageDescription" = "Escanea códigos QR de pagos, claves públicas de cartera, importaciones de carteras de solo lectura, transacciones firmadas y datos de conexión al nodo.";
 "NSFaceIDUsageDescription" = "Face ID desbloquea tus palabras de recuperación para firmar un pago o para mostrarlas.";

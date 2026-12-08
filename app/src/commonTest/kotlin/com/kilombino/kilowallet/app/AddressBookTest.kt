@@ -26,6 +26,22 @@ class AddressBookTest {
         assertEquals(0, restored.next("another-wallet", 0))
         assertFailsWith<IllegalArgumentException> { restored.reserve("public-wallet", 0, 0) }
     }
+    @Test fun taggedReservationsSurvivePublisherUpgradeWithoutInventingUsage() {
+        val p = MemoryPrefs()
+        p.values["addresses.v1.synthetic-account"] = "7:2:4:1"
+        p.values["used_top.50a5ee17cb005388.0"] = "3"
+        p.values["used_top.50a5ee17cb005388.1"] = "21"
+        val book = AddressBook(p)
+        assertEquals(AddressBook.Progress(7, 21, 4, 1), book.read("synthetic-account"))
+        assertEquals(0, book.next("another-account", 1))
+        assertFails { book.reserve("synthetic-account", 1, 21) }
+        book.observe("synthetic-account", listOf(used(1, 20)))
+        book.reserve("synthetic-account", 1, 21)
+        assertEquals(22, AddressBook(p).next("synthetic-account", 1))
+        p.values["used_top.50a5ee17cb005388.1"] = "oops"
+        assertFails { book.next("synthetic-account", 1) }
+        assertEquals("oops", p.values["used_top.50a5ee17cb005388.1"])
+    }
     @Test fun discoveryNeverMovesBackwardAfterServerSwitchOrReorg() {
         val book = AddressBook(MemoryPrefs())
         book.observe("wallet", listOf(used(0, 50), used(1, 23)))

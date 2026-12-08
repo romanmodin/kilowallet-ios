@@ -33,6 +33,12 @@ object BalanceWatch {
         p.put(KEY_LIST + kind, encode(rows.map { Entry(it.scriptHash, it.confirmed, it.unconfirmed) }))
     }
 
+    /** The same from ready entries (the active JoinMarket import's addresses under its owner key). */
+    fun rememberEntries(p: Prefs, kind: String, entries: List<Entry>) {
+        if (!enabled(p)) return
+        p.put(KEY_LIST + kind, encode(entries))
+    }
+
     fun forget(p: Prefs, kind: String) = p.put(KEY_LIST + kind, null)
 
     fun encode(list: List<Entry>): String = list.joinToString(";") { "${it.s},${it.c},${it.u}" }
@@ -61,6 +67,7 @@ object BalanceWatch {
      * The background check itself (blocking): every kept address list, against the wallet's server
      * with its pinned certificate. Returns the messages to show; the kept lists are updated.
      */
+    @OptIn(kotlin.time.ExperimentalTime::class)
     fun check(platform: AppPlatform): List<String> {
         val p = platform.prefs
         if (!enabled(p)) return emptyList()
@@ -71,16 +78,23 @@ object BalanceWatch {
         val client = ElectrumClient(endpoint, p.get("pin.${endpoint.host}:${endpoint.port}"), platform.transports)
         try {
             client.connect()
-            for (kind in WalletCatalog(p).value.wallets.map { it.id }) {
+            // Publisher wallets use stable catalog IDs; the watch-only Jam import has its own key.
+            val jamOwner = JamModel.load(p)?.let(::jamWatchOwner)
+            // The old shared JAM list has no owner. A fresh scan rebuilds it under the correct key.
+            for (kind in WalletCatalog(p).value.wallets.map { it.id } + listOfNotNull(jamOwner)) {
                 val old = decode(p.get(KEY_LIST + kind)).takeIf { it.isNotEmpty() } ?: continue
+                if (kind == jamOwner && JamModel.load(p)?.let(::jamWatchOwner) != jamOwner) continue
                 val coins = client.listUnspentMany(old.map { it.s })
                 val now = old.mapIndexed { i, e ->
                     val u = coins.getOrNull(i).orEmpty()
                     e.s to (u.filter { it.height > 0 }.sumOf { it.value } to u.filter { it.height <= 0 }.sumOf { it.value })
                 }.toMap()
-                out += changes(old, now)
+                if (kind == jamOwner && JamModel.load(p)?.let(::jamWatchOwner) != jamOwner) continue
+                out += changes(old, now).map { if (kind == jamOwner) "JoinMarket · $it" else it }
                 p.put(KEY_LIST + kind, encode(old.map { Entry(it.s, now[it.s]!!.first, now[it.s]!!.second) }))
             }
+            // The JoinMarket wallet's fidelity bonds: a warning 7 days before one unlocks, when it unlocks, when it stops counting.
+            out += runCatching { JamModel.bondAlerts(p, client, kotlin.time.Clock.System.now().epochSeconds) }.getOrDefault(emptyList())
         } finally { runCatching { client.close() } }
         return out
     }
