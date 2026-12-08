@@ -1,6 +1,7 @@
 """Check the clean publisher checkout against independent pins before fetching build inputs."""
 import hashlib,json,subprocess,sys
 from pathlib import Path
+from pathlib import Path
 def check(root,src,tree,pins):
     def read(name):return json.loads((pins/name).read_bytes())
     def git(*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
