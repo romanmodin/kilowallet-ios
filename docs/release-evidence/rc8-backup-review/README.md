@@ -17,3 +17,5 @@ The PR #70 reports must also pass all 63 named iOS cases and the named persisted
     python3 check-wallet-cases.py required-wallet-cases.json run.json reports-artifact.json reports.zip
 
 The staged-backup cases cover unreadable replacement data and encrypted re-export after restart. desktop-wallet-tests.json includes 127 passing app desktop cases from this product run. runtime-checks.json records the nine simulator outcomes; Electrum refused an unapproved certificate. No funded recovery or physical-device test is claimed. No Apple build has been assigned.
+
+Before signing, the producer checks that the unsigned publisher archive embeds the reviewed arm64 Tor device binary and that Kilowallet loads it through its Frameworks runpath. The upstream RC8 IPA matches this device slice; that comparison does not qualify the publisher archive or replace source and pin reviews. The producer writes the result to embedded-tor.json.
