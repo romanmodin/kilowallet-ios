@@ -3,8 +3,8 @@
 # Caller must first verify native/visual receipts, approval and an unused, reserved Apple build.
 set -euo pipefail
 umask 077
-source_sha=b23ff35679eb9e360c4287a6bd3fc60af8891d64
-source_tree=1d96664e96875ba423b77e0b3dd4f845c298f1c4
+source_sha=eec1cdf6da1c9b878fb111257a359a10a8bae11a
+source_tree=f4f036d10f6d0471ae134e094a18409f90c8d771
 helper=$(cd "$(dirname "$0")" && pwd)
 number=${1:?expected the publisher-reserved build number}
 [[ "$number" =~ ^[1-9][0-9]*$ ]]
@@ -52,6 +52,7 @@ ditto -c -k --norsrc --noextattr --keepParent "$archive" "$receipt/Kilowallet.xc
 (cd "$receipt" && shasum -a 256 Kilowallet.xcarchive.zip > SHA256SUMS)
 python3 -I "$helper/check-archive-handoff.py" "$receipt/Kilowallet.xcarchive.zip" \
   "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" "$number" > "$receipt/archive-check.json"
+python3 -I "$helper/check-embedded-tor.py" "$receipt/Kilowallet.xcarchive.zip" "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" > "$receipt/embedded-tor.json"
 python3 -I "$helper/check-package.py" "$receipt/Kilowallet.xcarchive.zip" archive "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" "$number" > "$receipt/packaged-resources.json"
 python3 -I "$helper/check-packaged-camera.py" "$receipt/Kilowallet.xcarchive.zip" "$(cut -d' ' -f1 "$receipt/SHA256SUMS")" archive "$number" "$root/source" > "$receipt/packaged-camera.json"
 python3 -I - "$receipt" "$number" "$source_sha" "$source_tree" <<'PY'

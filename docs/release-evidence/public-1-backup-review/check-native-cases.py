@@ -9,6 +9,11 @@ REQUIRED = {
     "ArkExportTest": ["unreadableDatabaseAborts", "unreadableConfigurationAborts", "presentButUnreadableWalAborts", "missingDatabaseWithKnownWordsAborts", "absentWalIsOptional", "unrelatedWalletIsNotIncluded", "absentArkIsOptional", "existingArkWithUnavailableSecretAborts", "enabledArkWithNoReadableStateAborts", "matchingAndDerivedWalletsKeepTheirJournal", "emptyRequiredDatabaseAborts"],
     "ArkFileWriterTest": ["reportsRejectedConfigAndDatabaseWrites"],
     "WalletModelTest": [
+        "openingArkDuringCreateDoesNotMisclassifyItsSavedWords",
+        "arkActivationKeepsExistingDatabaseWhenWordsUnavailable",
+        "recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles",
+        "damagedChannelBackupKeepsPreviouslyStagedRecovery",
+        "encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart",
         "restoreLightningWhenBackupOmitsDisplaySettings",
         "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies",
         "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart",
