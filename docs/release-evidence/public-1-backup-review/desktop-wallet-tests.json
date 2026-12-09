@@ -1,0 +1,232 @@
+{
+  "sourceTree": [
+    "250cbec164d4afa5f9ee191b67a664fa0f708a4a",
+    "3326fd45ea85781131d9c52a86ebe15f1acfd184"
+  ],
+  "suites": {
+    "com.kilombino.kilowallet.app.AddressBookTest": {
+      "cases": [
+        "reservationSurvivesRestartAndBranchesStayIndependent[desktop]",
+        "migratesPreviouslyDisplayedLegacyAddressWithoutReusingIt[desktop]",
+        "discoveryNeverMovesBackwardAfterServerSwitchOrReorg[desktop]",
+        "corruptProgressAndFailedWritesNeverSilentlyResetAnAddress[desktop]",
+        "unusedAddressLimitProtectsStandardGapRecovery[desktop]"
+      ],
+      "passed": 5,
+      "sha256": "db1279f10cfe4b39fe7f95d366ab2ce7fc523fbef5799c6d210e18a4d3dca006"
+    },
+    "com.kilombino.kilowallet.app.ArkExportTest": {
+      "cases": [
+        "freshActivationStoresOnceAndNeverErasesAnAmbiguousAttempt[desktop]",
+        "matchingAndDerivedWalletsKeepTheirJournal[desktop]",
+        "missingDatabaseWithKnownWordsAborts[desktop]",
+        "reopenAndBackupRefusePartialArkEvenWithNoReadableWords[desktop]",
+        "unrelatedWalletIsNotIncluded[desktop]",
+        "absentArkIsOptional[desktop]",
+        "unreadableDatabaseAborts[desktop]",
+        "enabledArkWithNoReadableStateAborts[desktop]",
+        "presentButUnreadableWalAborts[desktop]",
+        "unreadableConfigurationAborts[desktop]",
+        "emptyRequiredDatabaseAborts[desktop]",
+        "absentWalIsOptional[desktop]",
+        "existingArkWithUnavailableSecretAborts[desktop]"
+      ],
+      "passed": 13,
+      "sha256": "30f8266f520a0e7378fa9a1d416b37ac8e22ae65a50bfaea42808998edc17dc1"
+    },
+    "com.kilombino.kilowallet.app.BalanceWatchTest": {
+      "cases": [
+        "sentAndNothing[desktop]",
+        "aPaymentInTheMempoolThenConfirmed[desktop]",
+        "theKeptListReadsBack[desktop]"
+      ],
+      "passed": 3,
+      "sha256": "0dac9d3668f5497102c08f22f4a3e5db70ba4e7fcdf88a6baf30b006550e40ff"
+    },
+    "com.kilombino.kilowallet.app.CoinControlTest": {
+      "cases": [
+        "manualSelectionUsesExactlySelectedInputsAndNeverFallsBack[desktop]",
+        "freezePersistsByWalletAndCorruptionFailsClosed[desktop]",
+        "frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[desktop]"
+      ],
+      "passed": 3,
+      "sha256": "3ceefb7a99ff07ad324cf47ec131e7f0bf7c8d5686ef13b6a1fa9b528683ded8"
+    },
+    "com.kilombino.kilowallet.app.EngineIsolationTest": {
+      "cases": [
+        "twoWalletsCannotReadOrEraseEachOthersChannelRestore[desktop]",
+        "liveNativeEngineCannotBeReboundByASecondWalletOrBackgroundWorker[desktop]"
+      ],
+      "passed": 2,
+      "sha256": "b537c159516927424583247a00652bdcb883098bc6f5741793836ac6a0ee29ad"
+    },
+    "com.kilombino.kilowallet.app.EverydayToolsTest": {
+      "cases": [
+        "searchFiltersUseAllLoadedHistoryAndKeepUnknownAmountsDistinct[desktop]",
+        "unitsRoundTripExactlyAndRejectAmbiguousOrOverflowingAmounts[desktop]",
+        "recipientsPersistPerWalletValidateAndDoNotOverwriteCorruption[desktop]"
+      ],
+      "passed": 3,
+      "sha256": "d165bd66ca8673d5f530ffc028f24f775213a90e50f52bb7624c49ae638b0218"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketCommitmentsTest": {
+      "cases": [
+        "invalidIdentityAndFlushFailureCannotReportSuccess[desktop]",
+        "accountsStayIsolatedAcrossReopenAndBackupMerge[desktop]",
+        "legacyGlobalHistoryIsConservativelyImportedWithoutDeletingIt[desktop]",
+        "backupAdapterRejectsMalformedHistoryAndPropagatesFailedDurability[desktop]"
+      ],
+      "passed": 4,
+      "sha256": "053bbea1e2ddd9c3f4c5eade25682c31db8091e9b81b03b0cb335a8e61d884fa"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketModelTest": {
+      "cases": [
+        "cancelledPreparationIgnoresLateUnlockAndReleasesOnlyUnsignedLocks[desktop]",
+        "switchingAwayAndBackInvalidatesLateAuthentication[desktop]",
+        "serverChangeDuringUnlockCannotMoveThePayment[desktop]",
+        "failedPreparationDoesNotReuseReservedChangeAfterReopen[desktop]",
+        "pendingPaymentAndPoolReservationsBlockUnlock[desktop]",
+        "duplicateTapCannotQueueTwoUnlocksAndUsesCapturedSeedIdentity[desktop]",
+        "frozenCoinAfterUnlockStopsBeforeKeyDerivationOrReservation[desktop]"
+      ],
+      "passed": 7,
+      "sha256": "fc41d2d13566ed90dacfd1252363578e748240dd3f11c1a28d3a9d612a8b25bd"
+    },
+    "com.kilombino.kilowallet.app.JoinBlaketTextTest": {
+      "cases": [
+        "everyReasonIsSaidTheIosWay[desktop]"
+      ],
+      "passed": 1,
+      "sha256": "444f4662d8842db11b70fa692214592326f07195ae788190038aa1849cdde4a5"
+    },
+    "com.kilombino.kilowallet.app.PoolsModelTest": {
+      "cases": [
+        "delayedPoolUnlockRemainsBoundToTheSelectedWallet[desktop]",
+        "conflictDepthAndReorgBoundaries[desktop]",
+        "broadcastInputStaysLockedUntilResolution[desktop]",
+        "poolCreationRechecksPolicyAfterAuthentication[desktop]",
+        "openJoinCheckSignAndConfirm[desktop]",
+        "poolOutputsPreserveDurableAddressReservations[desktop]",
+        "payThroughAPool[desktop]",
+        "conflictRequiresExactTransactionAndOutpoint[desktop]"
+      ],
+      "passed": 8,
+      "sha256": "a0d4f1ac44fa5fd8bddf27234701620ebcb7b3d52a33fe60a63338985cefe75c"
+    },
+    "com.kilombino.kilowallet.app.RelayRouteTest": {
+      "cases": [
+        "customRelayIsNotRewrittenToTheProductionRelay[desktop]",
+        "theErrorOnlyWhenBothFail[desktop]",
+        "withoutTorNothingChanges[desktop]",
+        "withTorTheOnionFirst[desktop]",
+        "currentTorPortIsReadForEachConnection[desktop]",
+        "isolatedConnectionsKeepTheirOwnCircuitKeys[desktop]",
+        "anOnionThatFailsFallsBackToWssOverTorOnTheSameCircuit[desktop]"
+      ],
+      "passed": 7,
+      "sha256": "b53e9d51dac1627b22b37a9ed408ed88cfa985668ac984678a899db44666d4e9"
+    },
+    "com.kilombino.kilowallet.app.ScreenshotPoolFixtureTest": {
+      "cases": [
+        "validPublicFixtureWithoutCreatorSigningSecrets[desktop]"
+      ],
+      "passed": 1,
+      "sha256": "37d3af95c1b2a9eefcc8f129efcf896c0e480dfc685dbf41aa65d77ab37dbf44"
+    },
+    "com.kilombino.kilowallet.app.TowerRegistrationTest": {
+      "cases": [
+        "cancellationIsNotTreatedAsSuccessfulRegistration[desktop]",
+        "inactiveTowerDoesNotCountAsRegistrationEvenAfterAddAcknowledgement[desktop]",
+        "activeServerRegistersWithoutAnyChannelPeer[desktop]",
+        "wrongOnionAddressDoesNotCountAsTheDefaultTower[desktop]",
+        "disabledTorNeverAttemptsTheOnionTower[desktop]",
+        "failureCanRetryAndMustNotClaimRegistration[desktop]",
+        "existingActiveDefaultTowerIsVerifiedWithoutAddingAgain[desktop]",
+        "allStartupStatesWaitBeforeTakingTheTowerClientLock[desktop]"
+      ],
+      "passed": 8,
+      "sha256": "37fe663bdc883ee0d4a280e8e0ce89b22e7111c389faf0b8add1db1eae851585"
+    },
+    "com.kilombino.kilowallet.app.WalletModelTest": {
+      "cases": [
+        "exportUsesOneWalletAndRequiresExplicitSuccessfulSnapshot[desktop]",
+        "removingWatchOnlyNeverDeletesHotSecretsAndRemovingOneHotKeepsOthers[desktop]",
+        "poolDemoDoesNotStartLiveWalletRefresh[desktop]",
+        "rapidConfirmOnlyPromptsOnceAndBackgroundInvalidatesUnlock[desktop]",
+        "backupCheckRequiresAuthenticationAndMatchesExactPassphrase[desktop]",
+        "backgroundBeforeDerivationCompletesDoesNotAddOrOverwriteWallet[desktop]",
+        "corruptFreezePolicyBlocksReviewWithoutOverwritingIt[desktop]",
+        "rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity[desktop]",
+        "damagedChannelBackupKeepsPreviouslyStagedRecovery[desktop]",
+        "privacyPreferencePersistsAcrossWalletSwitchAndRestart[desktop]",
+        "successfulSyncSetsTimeFailuresKeepItAndServerSwitchClearsIt[desktop]",
+        "recoveryPreservesPassphraseAndRejectsInvalidBackup[desktop]",
+        "backgroundCancelsBackupVerificationAndLateUnlock[desktop]",
+        "corruptCatalogCannotBeOverwrittenByNewWalletSetup[desktop]",
+        "simplePreviewRendersOfflineWithoutReadingSecrets[desktop]",
+        "frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[desktop]",
+        "legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[desktop]",
+        "duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[desktop]",
+        "journalFlushFailurePreventsBroadcastAndRetry[desktop]",
+        "arkActivationKeepsExistingDatabaseWhenWordsUnavailable[desktop]",
+        "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction[desktop]",
+        "recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles[desktop]",
+        "roundReservationChangingDuringUnlockBlocksSend[desktop]",
+        "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[desktop]",
+        "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[desktop]",
+        "pendingPaymentBelongsToItsWalletAndBlocksOnlyThatWalletsRemoval[desktop]",
+        "temporaryKeychainFailureDoesNotDiscardInterruptedSetup[desktop]",
+        "restoresAllFiveStandardWordCountsWithoutChangingPassphrase[desktop]",
+        "journalDroppedWritePreventsBroadcastAndRetry[desktop]",
+        "scannerFindsIssuedAddressesBeyondAnEmptyGapOnBothBranches[desktop]",
+        "receiveVisitIsStableButNextVisitAndRestartGetFreshAddresses[desktop]",
+        "incompleteRecoveryConfirmationCannotStoreSeed[desktop]",
+        "publicKeyMetadataAliasesCannotDuplicateOneWallet[desktop]",
+        "openingArkDuringCreateDoesNotMisclassifyItsSavedWords[desktop]",
+        "recipientsAndUnitsSurviveSwitchAndStaleRecipientEditIsRejected[desktop]",
+        "failedDeletionKeepsWalletMetadata[desktop]",
+        "navigatingAwayInvalidatesRecoveryWordCallback[desktop]",
+        "cancellingAuthenticationDoesNotConsumeAChangeAddress[desktop]",
+        "journalDroppedChangePreventsBroadcast[desktop]",
+        "encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart[desktop]",
+        "selectionFreezingMaxAndBackgroundUseTheSamePolicy[desktop]",
+        "savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[desktop]",
+        "rpcSettingsCannotChangeDuringSigning[desktop]",
+        "switchingInvalidatesDelayedUnlockAndResetsSendReview[desktop]",
+        "noteEditFromPreviousWalletIsRejected[desktop]",
+        "cancelledAuthenticationReturnsToReviewWithoutSending[desktop]",
+        "restoreLightningWhenBackupOmitsDisplaySettings[desktop]",
+        "unusedReceiveLimitStillLetsUserReceiveOnLatestAddress[desktop]",
+        "removalInvalidatesDelayedRecoveryWordCallback[desktop]",
+        "storageFailureDoesNotCommitWalletMetadata[desktop]"
+      ],
+      "passed": 50,
+      "sha256": "9fcc9c7474f9db8ac790cb6a06b0dd0f5dd33804e5d6e3b812e61e73bb5ed1de"
+    },
+    "com.kilombino.kilowallet.app.WalletUtilitiesTest": {
+      "cases": [
+        "csvIncludesAllLoadedRowsAndLeavesUnknownAmountsBlank[desktop]",
+        "invalidNotesAndCorruptStorageDoNotOverwriteAnything[desktop]",
+        "csvQuotesTextNeutralizesFormulasAndKeepsSignedAmounts[desktop]",
+        "notesAreLocalPerWalletPersistentEditableAndRemovable[desktop]"
+      ],
+      "passed": 4,
+      "sha256": "2a8c08a12fe2a8040c5091efab77c6245400bc3a0f4199d97ce80049c61d3e51"
+    },
+    "com.kilombino.kilowallet.app.i18n.I18nTest": {
+      "cases": [
+        "noForbiddenWordInAnyIosStringTable[desktop]",
+        "receiveTitleUsesTheActualChainCoin[desktop]",
+        "iosStringsInEveryLanguage[desktop]",
+        "everyTableKeepsThePlaceholdersAndTheEdges[desktop]",
+        "noAndroidNicknamesInTheTables[desktop]",
+        "eachLanguageAndEnglishAsWritten[desktop]",
+        "templatesUpperCaseAndListItems[desktop]",
+        "iosTemplates[desktop]",
+        "phoneLanguageOrEnglish[desktop]"
+      ],
+      "passed": 9,
+      "sha256": "48eedbd24589062b8ed9d94a007cf707082ff34747baf4d52a3eaef056afcb69"
+    }
+  }
+}
