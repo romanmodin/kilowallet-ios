@@ -15,3 +15,9 @@ Before producing anything: obtain tagged recovery evidence for interrupted LND s
 Run `python3 -IB verify_device.py PR_NUMBER CAPTURE_DIR` only after CI finishes. For PR 80 the trusted GitHub API inputs in CAPTURE_DIR are 80-run.json, 80-jobs.json (the run's jobs endpoint), 80.log (the single job's raw log), and 80-commit.json (Git commit API response for the merge SHA printed by checkout). Supply 80-reports.json and 80-release-build-log.json (individual artifact metadata from the run) plus their matching .zip files. Change the prefix for other pinned PRs. Keep raw logs private. Use `python3 -IB test_device.py CAPTURE_DIR` for the #80 negative controls.
 
 This binds the checkout to both parents and the expected tree and checks the unsigned arm64 build log. It does not authenticate arbitrary local JSON, prove hardware execution, or replace runtime review.
+
+### Candidate receipt
+
+[native-81.json](native-81.json) records the unsigned build of the application at #81, **not** a build of the evidence branch. Compare its fields with the output of verify_device.py for 81. The checker also requires all three framework digests in the job log, the unit-test step and live runtime validation. Verify the separate screenshot ZIP against its artifact metadata and the two screenshot fields. The remaining scope and limitations are reviewer notes.
+
+The optional approved-certificate live scan was skipped. Electrum rejected an untrusted fingerprint. The simulator did demonstrate Ark backup restoration, an empty-channel backup RPC, Tor connectivity, an onion peer and tower registration. None of these demonstrates successful chain sync, a funded restore or on-phone execution.

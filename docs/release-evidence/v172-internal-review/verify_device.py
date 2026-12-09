@@ -27,6 +27,14 @@ def check(pr, root):
     step, = [s for s in job["steps"] if s["name"] == "Build Release for iphoneos without signing"]
     require(step["conclusion"] == "success" and step["status"] == "completed", "device step")
     log = (root / f"{pr}.log").read_bytes()
+    # Check what the job actually fetched as well as the offline intake archives.
+    engines = re.findall(rb"(?m)^\S+ (\w+\.xcframework) ([0-9a-f]{64}) \([^)\r\n]+\)\r?$", log)
+    expected = sorted((e["innerPath"][:-4].encode(), e["releaseFileSHA256"].encode())
+                      for e in PINS["engines"].values())
+    require(sorted(engines) == expected, "unexpected engine receipts")
+    for name in ("Unit tests (JVM and iOS simulator)", "Verify live native engine outcomes"):
+        required, = [s for s in job["steps"] if s["name"] == name]
+        require(required["conclusion"] == "success", name)
     checkout, = re.findall(rb"(?m)^\S+ \[command\][^\r\n]*?/git log -1 --format=%H\r?\n\S+ ([0-9a-f]{40})\r?$", log)
     c = read("commit")
     require(c["sha"] == checkout.decode() and c["tree"]["sha"] == pin["tree"]
