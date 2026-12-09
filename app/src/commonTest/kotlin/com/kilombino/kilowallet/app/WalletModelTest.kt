@@ -407,6 +407,106 @@ class WalletModelTest {
         assertEquals(zpub, model.state.value.zpub)
         assertNotNull(model.state.value.message)
     }
+    @Test fun pendingIsolationAfterUpgradeAndWalletSwitch() = journalUpgrade("switch")
+    @Test fun pendingChangedBeforeRetryAfterUpgrade() = journalUpgrade("before")
+    @Test fun pendingChangedWhileRetryQueuedAfterUpgrade() = journalUpgrade("queued")
+    @Test fun pendingCorruptAfterUpgradeKeepsDeletionGuard() = journalUpgrade("corrupt")
+    @Test fun pendingLostReceiptThenSuccessfulRetryAfterSwitch() = journalUpgrade("ack")
+    @Test fun pendingReplacementDuringAcknowledgementSurvives() = journalUpgrade("changedAck")
+    @Test fun pendingRetryAfterSwitchRejectsUnavailableStorage() = journalUpgrade("flush")
+    private fun journalUpgrade(mode: String) = checkModel { old, p ->
+        mockLostReceipt(p)
+        old.close(); advanceUntilIdle()
+        val one = Signer.accountZpub(words, "")
+        val two = Signer.accountZpub(words, "second")
+        val c = WalletCatalog(p.prefs)
+        val a = c.candidate("Everyday", WalletKind.HOT, one)
+        c.begin(a); c.finish()
+        val b = c.candidate("Savings", WalletKind.HOT, two)
+        c.begin(b); c.finish()
+        p.secrets[a.id] = encodeSecret(words, "")
+        p.secrets[b.id] = encodeSecret(words, "second")
+        val secrets = p.secrets.toMap()
+        val coin = "ab".repeat(32) + ":0"
+        FrozenCoins(p.prefs).set(two, coin, true)
+        repeat(4) { AddressBook(p.prefs).reserve(one, 1, it) }
+        repeat(8) { AddressBook(p.prefs).reserve(two, 1, it) }
+        val raw = "0200000001" + "00".repeat(32) + "ffffffff00ffffffff01e803000000000000015100000000"
+        val other = raw.replace("e80300","e90300")
+        assertNotEquals(TxParse.txid(TxParse.parse(raw)), TxParse.txid(TxParse.parse(other)))
+        p.values["pending."+one] = other
+        p.values["pending."+two] = if (mode=="corrupt") "malformed" else raw
+        val d = StandardTestDispatcher(testScheduler)
+        val w = WalletModel(p,d,d)
+        try {
+            advanceUntilIdle()
+            w.go(Screen.Send)
+            val shown = assertIs<SendPhase.Pending>(w.state.value.send)
+            assertEquals(b.id, w.state.value.walletId)
+            assertEquals(setOf(coin),w.state.value.frozenCoins)
+            w.deleteWallet(); advanceUntilIdle()
+            assertTrue(p.deletedIds.isEmpty())
+            if (mode in listOf("ack","changedAck","flush")) {
+                w.selectWallet(a.id); advanceUntilIdle()
+                w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(shown,w.state.value.send)
+                if (mode=="flush") p.rejectFlush=true
+                w.retryPendingSend(); advanceUntilIdle()
+                assertEquals(if(mode=="flush") 0 else 1,p.broadcastAttempts)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(raw,p.values["pending."+two])
+                p.rejectFlush=false
+                if(mode!="flush") {
+                    val original=p.reply!!
+                    p.reply={ q ->
+                        val reply=original(q)
+                        if(mode=="changedAck" && q["method"]!!.jsonPrimitive.content=="blockchain.transaction.broadcast") {
+                            p.values["pending."+two]=other
+                        }
+                        reply
+                    }
+                    w.retryPendingSend(); advanceUntilIdle()
+                    assertEquals(listOf(raw,raw),p.sent)
+                    assertEquals(if(mode=="changedAck") other else null,p.values["pending."+two])
+                    if (mode=="changedAck") {
+                        w.deleteWallet(); advanceUntilIdle()
+                        assertTrue(p.deletedIds.isEmpty())
+                        w.selectWallet(a.id); advanceUntilIdle()
+                        w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                        assertEquals(TxParse.txid(TxParse.parse(other)),assertIs<SendPhase.Pending>(w.state.value.send).txid)
+                        assertEquals(2,p.broadcastAttempts)
+                    }
+                }
+                assertEquals(setOf(coin), w.state.value.frozenCoins)
+            } else if (mode=="switch") {
+                w.selectWallet(a.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(a.id,w.state.value.walletId)
+                assertTrue(w.state.value.frozenCoins.isEmpty())
+                assertEquals(TxParse.txid(TxParse.parse(other)),assertIs<SendPhase.Pending>(w.state.value.send).txid)
+                w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(setOf(coin),w.state.value.frozenCoins)
+                w.retryPendingSend(); w.selectWallet(a.id); advanceUntilIdle()
+                assertEquals(b.id,w.state.value.walletId)
+                assertEquals(listOf(raw),p.sent)
+                assertEquals(raw,p.values["pending."+two])
+            } else {
+                if (mode=="before") p.values["pending."+two] = other
+                w.retryPendingSend()
+                if (mode=="queued") p.values["pending."+two] = other
+                advanceUntilIdle()
+                assertEquals(0,p.broadcastAttempts)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(if (mode=="corrupt") "malformed" else other,p.values["pending."+two])
+            }
+            assertEquals(other,p.values["pending."+one])
+            assertEquals(4,AddressBook(p.prefs).next(one,1))
+            assertEquals(8,AddressBook(p.prefs).next(two,1))
+            assertEquals(secrets,p.secrets)
+            assertEquals(0,p.loadCalls)
+        } finally { w.close(); advanceUntilIdle() }
+    }
+
     private fun mockLostReceipt(p: FakePlatform) {
         p.reply = { q -> when (q["method"]!!.jsonPrimitive.content) {
             "server.version" -> buildJsonArray { add("test"); add("1.4") }
