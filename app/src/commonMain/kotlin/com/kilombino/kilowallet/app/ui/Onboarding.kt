@@ -35,12 +35,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kilombino.kilowallet.app.AppPlatform
 import com.kilombino.kilowallet.app.WalletModel
+import com.kilombino.kilowallet.core.chain.Chain
 import com.kilombino.kilowallet.core.crypto.Bip32
 import com.kilombino.kilowallet.core.crypto.ScriptType
 import com.kilombino.kilowallet.app.res.Res
 import com.kilombino.kilowallet.app.res.logo
 import com.kilombino.kilowallet.core.crypto.Bip39
 import org.jetbrains.compose.resources.painterResource
+
+internal const val WALLET_CONNECTIONS = "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services."
 
 @Composable
 fun ScreenColumn(content: @Composable () -> Unit) = ScreenColumn(rememberScrollState(), content)
@@ -73,9 +76,8 @@ fun WelcomeScreen(model: WalletModel) {
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { Logo(150) }
         Text("Kilowallet", style = MaterialTheme.typography.displayLarge, color = Purple)
-        Text("BITCOIN BLAKE2b (BTC) WALLET", style = MaterialTheme.typography.titleLarge, color = TextSoft)
-        Explain("Self-custodial: your keys are made on this iPhone and never leave it. No account, no tracking. " +
-            "The app only talks to the Electrum server you choose.")
+        Text("BITCOIN BLAKE2b (${Chain.TICKER}) WALLET", style = MaterialTheme.typography.titleLarge, color = TextSoft)
+        Explain(WALLET_CONNECTIONS)
         Panel {
             SectionLabel("Hot wallet")
             Explain("Create a wallet you can send from. Its recovery words are generated on THIS device and kept " +

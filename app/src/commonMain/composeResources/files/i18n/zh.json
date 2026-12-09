@@ -3184,5 +3184,6 @@
   "Unreadable Lightning channel backup.": "无法读取闪电网络通道备份。",
   "Empty Lightning channel backup.": "闪电网络通道备份为空。",
   "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。",
-  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "ROBLO 内置的闪电网络功能不可用：此版本无法验证被暂扣的付款属于哪个钱包。"
+  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "ROBLO 内置的闪电网络功能不可用：此版本无法验证被暂扣的付款属于哪个钱包。",
+  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "此钱包由你掌控。它会连接到你选择的钱包服务器。Lightning、Ark、Kiloswap 和 ROBLO 等功能也会连接到其他服务。"
 }

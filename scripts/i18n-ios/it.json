@@ -628,5 +628,6 @@
   "Unreadable Lightning channel backup.": "Il backup dei canali Lightning non è leggibile.",
   "Empty Lightning channel backup.": "Il backup dei canali Lightning è vuoto.",
   "The staged and on-disk Lightning backups differ.": "Il backup Lightning in attesa di ripristino è diverso da quello su disco.",
-  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrato in ROBLO non è disponibile: questa versione non può verificare a quale portafoglio appartenga un pagamento trattenuto."
+  "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrato in ROBLO non è disponibile: questa versione non può verificare a quale portafoglio appartenga un pagamento trattenuto.",
+  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Sei tu a controllare questo portafoglio. Si collega al server che hai scelto per il portafoglio. Funzioni come Lightning, Ark, Kiloswap e ROBLO si collegano anche ad altri servizi."
 }
