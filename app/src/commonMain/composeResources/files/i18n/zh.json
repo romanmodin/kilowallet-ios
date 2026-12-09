@@ -3186,5 +3186,6 @@
   "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。",
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "ROBLO 内置的闪电网络功能不可用：此版本无法验证被暂扣的付款属于哪个钱包。",
   "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "此钱包由你掌控。它会连接到你选择的钱包服务器。Lightning、Ark、Kiloswap 和 ROBLO 等功能也会连接到其他服务。",
-  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "无法确认此钱包的 Kiloswap 是否均已结束。未写入备份文件。请保留此设备。"
+  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "无法确认此钱包的 Kiloswap 是否均已结束。未写入备份文件。请保留此设备。",
+  "This wallet was kept. Check for pending Kiloswaps and unlock this device before trying again.": "已保留此钱包。请检查是否有待处理的 Kiloswap，并解锁此设备后重试。"
 }

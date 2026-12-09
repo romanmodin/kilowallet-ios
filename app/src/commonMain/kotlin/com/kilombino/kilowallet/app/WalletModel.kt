@@ -1038,6 +1038,19 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         val s = state.value
         val id = s.walletId ?: WalletCatalog.LEGACY_ID
         if (s.zpub?.let { pending(it) } != null) { say("Resolve the pending payment before removing this wallet."); return }
+        if (s.kind != WalletKind.HOT) {
+            removeSelectedWallet(s, id)
+            return
+        }
+        // Use the same engine identity as Kiloswap, even with a legacy seed slot.
+        val owner = s.zpub?.let(WalletCatalog::idFor)
+        val records = owner?.let { KiloswapRecords.forWallet(platform.forEngineWallet(it), {}, swapStorageMutex) {} }
+        if (records?.tryRemoveIfSettled { removeSelectedWallet(s, id) } != true) {
+            say("This wallet was kept. Check for pending Kiloswaps and unlock this device before trying again.")
+        }
+    }
+
+    private fun removeSelectedWallet(s: UiState, id: String) {
         cancelAction(); scanJob?.cancel(); walletEpoch++
         // Watch-only removal must never touch a hot wallet's Keychain item.
         if (s.kind == WalletKind.HOT) platform.seeds.delete(id)?.let { say("Could not remove the wallet: $it"); return }

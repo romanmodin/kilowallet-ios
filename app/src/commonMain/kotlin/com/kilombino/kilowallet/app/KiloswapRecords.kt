@@ -24,12 +24,24 @@ internal class KiloswapRecords(
     // A .kab does not carry swap claim secrets. Serialize the final check and file handoff
     // with swap writes, including when a swap starts while the archive is being encrypted.
     suspend fun handOffBackupIfSettled(handoff: () -> Unit): Boolean = mutex.withLock {
-        val settled = try { snapshot().none { it.swap.open } }
+        if (!settled()) return@withLock false
+        handoff()
+        true
+    }
+
+    // Never queue a destructive request that could run after the selected wallet changes.
+    fun tryRemoveIfSettled(remove: () -> Unit): Boolean {
+        if (!mutex.tryLock()) return false
+        try {
+            if (!settled()) return false
+            remove()
+            return true
+        } finally { mutex.unlock() }
+    }
+
+    private fun settled(): Boolean = try { snapshot().none { it.swap.open } }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { false }
-        if (settled) handoff()
-        settled
-    }
 
     private data class Row(val raw: JsonObject, val swap: Swap)
     private val keyHex = Regex("[0-9a-fA-F]{64}")
