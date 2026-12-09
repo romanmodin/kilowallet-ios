@@ -18,9 +18,9 @@ jobs:
   native:
     name: iPhone release and simulator qualification
     runs-on: macos-15-intel
-    # Measured prior run: ~43m setup/tests +124m capture +device compilation.
-    # Keep every runtime assertion and per-screen deadline; budget device build too.
-    timeout-minutes: 260
+    # v1.7.2 used 192 min before the device build; that build was still
+    # running 69 min later. Leave time for compilation and artifact collection.
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
 
