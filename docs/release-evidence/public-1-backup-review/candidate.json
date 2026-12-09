@@ -11,46 +11,47 @@
     "iosApp/iosApp/pt.lproj/InfoPlist.strings": "9edda3a6a7ef663714c748162e98764b4302052345a8502278ae213e8820d4bd",
     "iosApp/iosApp/zh-Hans.lproj/InfoPlist.strings": "1d38ba3e4553fa8ff0b193755a430fde4d97b74ed522d5c874e861eef37d975e"
   },
+  "currentDesktopReceiptSha256": "5929677d3f70c07b7f237454ab0e1250285f0fcc4b5fac4d4accfdb896446bc1",
   "engineManifests": {
     "ark": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
     "lnd": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
     "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
   },
+  "historicalMigrationReceiptSha256": "037b7ae187d2302ca80936621be955e59d2c249a50e0c874689d33717a99364a",
   "locales": {
-    "ca.json": "7ef7346ef9c6c224dc9e8fdf6d5500a2f62862d61025bb26ba0ba48064a60157",
-    "de.json": "04f414b20a18e7f656c1ef05ba9e2ae63d2a987da7c5616a143519e9dff78611",
-    "es.json": "c9e8d3335c7ada26f62f9ea78ef00de2e9ed2564bb2a19d0cac0fe3e8df49624",
-    "fr.json": "7f5d82de9944a04aad972538427c98e6d60ccd1586f232723eb7d972ffdec481",
-    "it.json": "b65038f096e45accfc1cb77d98407e8206853d77c2bc02f6edfdec4b40a54e86",
-    "pt.json": "20c3281132a6e749994c6b387d0cf50c15773fe88f153261318f47a21ed1201b",
-    "zh.json": "1043f8839b172db60a3b55831d26bef6d48f3bb2eca36ca11398404be71a4034"
+    "ca.json": "f2299cfc2c18c3a21c6067209c52baf7dc7326e91745cc885a215ec4f4dd8d12",
+    "de.json": "20d5d60f9891a24b37f344d14b4de0309254dd99783242e9b5e98758d967e0bf",
+    "es.json": "d251c6e20ad83efaca0598f2a8dcad68632dc5ecc6e98b55a7c2c6cd02e48f74",
+    "fr.json": "674992cf5d2e01134053182e1b712672a681353ca496edf695d4b3381c613e51",
+    "it.json": "934ed0e407c9ea8a0ac608da8a8c2f068567e4cd9d1e3d43ee7b06648427b76f",
+    "pt.json": "4f5045e6ee834d53f9c33de1ff75cc40d7bedd169ab6e1fb17d033b9c4e95efc",
+    "zh.json": "15fea274695c8021d247ab1653bb3d881eb9cdf89c46b5212a1b0bbb7a1d06dc"
   },
-  "migrationReceiptSha256": "037b7ae187d2302ca80936621be955e59d2c249a50e0c874689d33717a99364a",
   "nativeArtifacts": {
     "release-build-log": {
-      "id": 15552279261,
-      "sha256": "c97ebfdd0f76f5687cc8fec438894695aa0588a6698114427de5778ab21bbd62"
+      "id": 16299642763,
+      "sha256": "fff6cd7ae5022d1ec11bf3f76085c6b7e9ff42a397ff629c2cf9e1be3f7fee1c"
     },
     "reports": {
-      "id": 15550170530,
-      "sha256": "939dbb588029dfb23ccfb96b250c9a6aa2af935c1f20c94a3789312ecad8d68c"
+      "id": 16297232588,
+      "sha256": "9ccd5dd040b54a34909dbad2d932b86783fdda813df9aeb33d4eb8c6da8fd84a"
     },
     "screenshots": {
-      "id": 15548791817,
-      "sha256": "00e0576dc8c7804994f59702959a67b68d8c2dbcec7d346e641f11a04ef25fe4"
+      "id": 16296372040,
+      "sha256": "cb9aab98ff04bedd2e8a2daa010b1af8ce9f32d1447edb45ed15f9f4968753cd"
     }
   },
   "nativeAttempt": 1,
-  "nativeCaseCount": 19,
-  "nativeCheckout": "efa5c967e6045ccb24a536aed423b92439c015f6",
-  "nativeJob": 142970442719,
-  "nativeReceiptSha256": "7546d6b1e8796284df01e9584c97d279bcc35b97ff9157d3af749534bf0911bc",
-  "nativeRun": 46738950625,
+  "nativeCaseCount": 28,
+  "nativeCheckout": "64f0a4635070fd68c2df3818e8b6059c1df38a0c",
+  "nativeJob": 148300494349,
+  "nativeReceiptSha256": "f9b90990e776d3936fb45e101fed77f1b18420370c60c52b0f24fae9d3d6e854",
+  "nativeRun": 48303152896,
   "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
-  "productPR": 47,
-  "publisherBase": "e1ecbb7ad2d88afa06489c3965f2f6d92e6cb66c",
-  "publisherSourceCommit": "b23ff35679eb9e360c4287a6bd3fc60af8891d64",
-  "publisherTree": "1d96664e96875ba423b77e0b3dd4f845c298f1c4",
+  "productPR": 83,
+  "publisherBase": "eec1cdf6da1c9b878fb111257a359a10a8bae11a",
+  "publisherSourceCommit": "250cbec164d4afa5f9ee191b67a664fa0f708a4a",
+  "publisherTree": "3326fd45ea85781131d9c52a86ebe15f1acfd184",
   "scope": "public replacement review only",
   "unchangedSubmittedBuild": "30",
   "version": "1.0.0"

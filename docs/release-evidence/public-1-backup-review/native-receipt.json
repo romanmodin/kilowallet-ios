@@ -1,0 +1,28 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 16299642763,
+      "sha256": "fff6cd7ae5022d1ec11bf3f76085c6b7e9ff42a397ff629c2cf9e1be3f7fee1c"
+    },
+    "reports": {
+      "id": 16297232588,
+      "sha256": "9ccd5dd040b54a34909dbad2d932b86783fdda813df9aeb33d4eb8c6da8fd84a"
+    },
+    "screenshots": {
+      "id": 16296372040,
+      "sha256": "cb9aab98ff04bedd2e8a2daa010b1af8ce9f32d1447edb45ed15f9f4968753cd"
+    }
+  },
+  "attempt": 1,
+  "base": "eec1cdf6da1c9b878fb111257a359a10a8bae11a",
+  "checkout": "64f0a4635070fd68c2df3818e8b6059c1df38a0c",
+  "head": "250cbec164d4afa5f9ee191b67a664fa0f708a4a",
+  "job": 148300494349,
+  "jobLogSha256": "f8e46b2a696cb0359a9af049ea2369d0e7a2ba9f064550eba3ede40262f4c8b4",
+  "pr": 83,
+  "requiredIosCasesPassed": 28,
+  "run": 48303152896,
+  "signingApproved": false,
+  "tree": "3326fd45ea85781131d9c52a86ebe15f1acfd184",
+  "unsignedDeviceBuild": "success"
+}
