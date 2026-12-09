@@ -51,14 +51,31 @@ capture_lnd_log() {
 }
 
 capture_failure_diagnostics() {
-  local phase="$1"
-  xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
-  local pid
-  pid=$(awk -F': ' 'NF == 2 { print $2 }' "screenshots-logs/$name.launch" | tail -1)
-  if [[ "$pid" =~ ^[0-9]+$ ]]; then
+  local phase="$1" pid="" info="" status="unknown" marker
+  local snapshot="screenshots-logs/$name.$phase.snapshot.txt"
+  pid=$(awk -F': ' -v bundle="$BUNDLE" 'NF==2 && $1==bundle { print $2 }' "screenshots-logs/$name.launch" | tail -1) || pid=""
+  # Check before slow simulator I/O. Never print arguments, environment or wallet data.
+  if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then
+    info=$(ps -p "$pid" -o comm= 2>/dev/null) || info=""
+    case "$info" in
+      */Kilowallet.app/Kilowallet|Kilowallet) status="running" ;;
+      "") status="not-observed" ;;
+      *) status="different-executable" ;;
+    esac
+  fi
+  {
+    date -u '+observed=%Y-%m-%dT%H:%M:%SZ'
+    echo "phase=$phase process=$status"
+    for marker in kw-demo-case kw-demo-selected "kw-ready-ui-$screen" "kw-ready-$base"; do
+      if [ -f "$DATA/Documents/$marker" ]; then echo "$marker=present"; else echo "$marker=absent"; fi
+    done
+  } >"$snapshot" || true
+  if [ "$status" = running ]; then
     sample "$pid" 5 -file "screenshots-logs/$name.$phase.sample.txt" || true
   fi
-  xcrun simctl spawn "$UDID" log show --last 3m --style compact     --predicate 'process == "Kilowallet"' >"screenshots-logs/$name.$phase.system.log" 2>&1 || true
+  xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
+  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "Kilowallet"' >"screenshots-logs/$name.$phase.system.log" 2>&1 || true
+  return 0
 }
 
 n=0
@@ -82,7 +99,10 @@ for screen in welcome history create restore watch home simple lightning ln-star
   # Hosted Intel simulators can be slow before SwiftUI is constructed. Keep this
   # separate from the unchanged deadline for preparing the requested screen.
   selected=""
-  for startup in $(seq 1 120); do
+  startup_limit=120
+  # The privacy fixture follows the live engine screens on a busy simulator.
+  if [ "$base" = private ]; then startup_limit=180; fi
+  for startup in $(seq 1 "$startup_limit"); do
     selected=$(cat "$DATA/Documents/kw-demo-selected" 2>/dev/null || true)
     [ "$selected" = "$screen" ] && break
     sleep 1
@@ -110,6 +130,8 @@ for screen in welcome history create restore watch home simple lightning ln-star
   echo "$screen: Compose UI started after ${ui_startup}s"
   # END UI startup wait
   limit=20; { [ "$base" = home ] || [ "$base" = simple ] || [ "$base" = immature ]; } && limit=150
+  # History waits for measured rows and a completed scroll after Compose starts.
+  if [ "$base" = history ]; then limit=150; fi
   case "$base" in pool*) limit=90 ;; esac
   # The real Lightning engine: LND starts, makes a throwaway wallet and syncs with the chain's peers.
   # Tor first (up to 3 min), then the node, the watchtower and Kilombino's node by its onion.
