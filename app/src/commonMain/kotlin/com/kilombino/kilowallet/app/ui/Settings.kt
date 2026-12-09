@@ -230,8 +230,7 @@ fun SettingsScreen(model: WalletModel, state: UiState, platform: AppPlatform) {
         Panel {
             SectionLabel("About")
             Text("Kilowallet for iOS ${platform.appVersion}", style = MaterialTheme.typography.bodyMedium, color = TextMain)
-            Explain("A self-custodial wallet for Bitcoin on the ${Chain.DISPLAY} proof-of-work chain (${Chain.TICKER}). " +
-                "No account, no analytics, no tracking. The app uses your selected Electrum server and optional price, Kilojoin, Ark, Lightning, bridge, watchtower and Tor services; opening a transaction on the explorer is done in your browser, only when you tap it.", color = TextSoft)
+            Explain(WALLET_CONNECTIONS, color = TextSoft)
             Text("Created by Kilombino", style = MaterialTheme.typography.bodyMedium, color = TextMain)
             Explain("Original project by Kilombino. This iOS distribution is maintained by romanmodin. Apache License 2.0.")
             Explain("Balances and confirmation counts rely on your selected server. Recent payment proofs check individual headers; the app does not independently validate the highest-work chain.")
