@@ -234,6 +234,12 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         check(prefs.get(pendingKey(zpub)) == raw) { "Could not verify the saved payment. Nothing was sent." }
     }
 
+    // The relay call suspends. Its response belongs only to the bytes it received.
+    private fun clearAcknowledgedPayment(zpub: String, acknowledged: String) {
+        val key = pendingKey(zpub)
+        if (prefs.get(key) == acknowledged) prefs.put(key, null)
+    }
+
     private fun pending(zpub: String): SendPhase.Pending? = prefs.get(pendingKey(zpub))?.let { raw ->
         runCatching { SendPhase.Pending(TxParse.txid(TxParse.parse(raw)), "Delivery is unconfirmed. Check or resend this same transaction before making a new payment.") }
             .getOrElse { SendPhase.Pending("unavailable", "The saved pending transaction is unreadable. Do not create another payment until its status is resolved.") }
@@ -1347,7 +1353,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 p.changeIndex?.let { reserveChange(s, it) }
                 savePending(zpub, tx.rawHex)
                 val id = scanner.broadcast(tx.rawHex, chainEp(s), chainPin(s))
-                prefs.put(pendingKey(zpub), null)
+                clearAcknowledgedPayment(zpub, tx.rawHex)
                 if (isCurrent(epoch, s)) { _state.update { it.copy(send = SendPhase.Sent(id)) }; refresh() }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
@@ -1422,7 +1428,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                     review.changeIndex?.let { reserveChange(s, it) }
                     savePending(zpub, signed.rawHex)
                     val txid = scanner.broadcast(signed.rawHex, chainEp(s), chainPin(s))
-                    prefs.put(pendingKey(zpub), null)
+                    clearAcknowledgedPayment(zpub, signed.rawHex)
                     if (isCurrent(epoch, s)) {
                         pools.leaveFor(draft.inputs.map { it.coinId() })
                         _state.update { it.copy(send = SendPhase.Sent(txid, replaced = draft.replaces != null, cancelled = draft.cancels)) }
@@ -1450,7 +1456,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 check(TxParse.txid(TxParse.parse(raw)) == s.send.txid) { "Pending payment changed." }
                 verifyPending(zpub, raw)
                 val id = scanner.resolveBroadcast(raw, chainEp(s), chainPin(s))
-                prefs.put(pendingKey(zpub), null)
+                clearAcknowledgedPayment(zpub, raw)
                 if (isCurrent(epoch, s)) _state.update { it.copy(send = SendPhase.Sent(id)) }
                 refresh()
             } catch (e: CancellationException) { throw e }
