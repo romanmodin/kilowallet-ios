@@ -216,6 +216,24 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     private fun isCurrent(epoch: Long, snapshot: UiState) =
         epoch == actionEpoch && state.value.walletId == snapshot.walletId && state.value.zpub == snapshot.zpub && state.value.endpoint == snapshot.endpoint
     private fun pendingKey(zpub: String) = "pending.$zpub"
+    private fun reserveChange(s: UiState, index: Int) {
+        val key = receivingKey(s)
+        addresses.reserve(key, 1, index)
+        check(addresses.next(key, 1) == index + 1) { "Could not save the change address. Nothing was sent." }
+    }
+
+    // Require the wallet's exact signed bytes before allowing any relay attempt.
+    private fun savePending(zpub: String, raw: String) {
+        check(prefs.get(pendingKey(zpub)) == null) { "Resolve the pending payment first." }
+        prefs.put(pendingKey(zpub), raw)
+        verifyPending(zpub, raw)
+    }
+
+    private fun verifyPending(zpub: String, raw: String) {
+        prefs.flush()
+        check(prefs.get(pendingKey(zpub)) == raw) { "Could not verify the saved payment. Nothing was sent." }
+    }
+
     private fun pending(zpub: String): SendPhase.Pending? = prefs.get(pendingKey(zpub))?.let { raw ->
         runCatching { SendPhase.Pending(TxParse.txid(TxParse.parse(raw)), "Delivery is unconfirmed. Check or resend this same transaction before making a new payment.") }
             .getOrElse { SendPhase.Pending("unavailable", "The saved pending transaction is unreadable. Do not create another payment until its status is resolved.") }
@@ -278,8 +296,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             val zpub = requireNotNull(s.zpub)
             check(pending(zpub) == null) { "Resolve the pending payment first." }
             TxParse.parse(raw) // Reject invalid bytes before recording a recoverable payment.
-            prefs.put(pendingKey(zpub), raw)
-            prefs.flush()
+            savePending(zpub, raw)
         })
 
     /** Screenshot mode: what the send form starts with (address, amount). */
@@ -1327,8 +1344,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 val tx = withContext(cryptoDispatcher) { com.kilombino.kilowallet.core.crypto.Psbt.finish(p.exported, returned, p.coins, p.draft.outputs) }
                 if (!isCurrent(epoch, s)) return@launch
                 require(allowedCoins(s, p.draft.inputs).size == p.draft.inputs.size) { "A reviewed coin is frozen. Edit the payment." }
-                p.changeIndex?.let { addresses.reserve(receivingKey(s), 1, it) }
-                prefs.put(pendingKey(zpub), tx.rawHex)
+                p.changeIndex?.let { reserveChange(s, it) }
+                savePending(zpub, tx.rawHex)
                 val id = scanner.broadcast(tx.rawHex, chainEp(s), chainPin(s))
                 prefs.put(pendingKey(zpub), null)
                 if (isCurrent(epoch, s)) { _state.update { it.copy(send = SendPhase.Sent(id)) }; refresh() }
@@ -1402,8 +1419,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                     if (!isCurrent(epoch, s)) return@launch
                     // Keep the exact signed transaction before the first send. A lost receipt
                     // must not invite a second, different payment.
-                    review.changeIndex?.let { addresses.reserve(receivingKey(s), 1, it) }
-                    prefs.put(pendingKey(zpub), signed.rawHex)
+                    review.changeIndex?.let { reserveChange(s, it) }
+                    savePending(zpub, signed.rawHex)
                     val txid = scanner.broadcast(signed.rawHex, chainEp(s), chainPin(s))
                     prefs.put(pendingKey(zpub), null)
                     if (isCurrent(epoch, s)) {
@@ -1430,12 +1447,14 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         _state.update { it.copy(send = SendPhase.Signing) }
         sendJob = scope.launch {
             try {
+                check(TxParse.txid(TxParse.parse(raw)) == s.send.txid) { "Pending payment changed." }
+                verifyPending(zpub, raw)
                 val id = scanner.resolveBroadcast(raw, chainEp(s), chainPin(s))
                 prefs.put(pendingKey(zpub), null)
                 if (isCurrent(epoch, s)) _state.update { it.copy(send = SendPhase.Sent(id)) }
                 refresh()
             } catch (e: CancellationException) { throw e }
-              catch (e: Exception) { if (isCurrent(epoch, s)) _state.update { it.copy(send = pending(zpub)!!) } }
+              catch (e: Exception) { if (isCurrent(epoch, s)) _state.update { it.copy(send = s.send) } }
         }
     }
 
