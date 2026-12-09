@@ -12,6 +12,25 @@ internal class KiloswapRecords(
     val publish: (List<Swap>) -> Unit,
     private val mutex: Mutex = Mutex(),
 ) {
+    companion object {
+        fun forWallet(scoped: AppPlatform, owner: () -> Unit, mutex: Mutex, publish: (List<Swap>) -> Unit) =
+            KiloswapRecords(
+                { owner(); scoped.prefs.get(KiloswapModel.K_LIST) },
+                { owner(); scoped.prefs.put(KiloswapModel.K_LIST, it) },
+                { owner(); scoped.secretGet("kiloswap.$it") },
+                { id, value -> owner(); scoped.secretPut("kiloswap.$id", value) }, publish, mutex)
+    }
+
+    // A .kab does not carry swap claim secrets. Serialize the final check and file handoff
+    // with swap writes, including when a swap starts while the archive is being encrypted.
+    suspend fun handOffBackupIfSettled(handoff: () -> Unit): Boolean = mutex.withLock {
+        val settled = try { snapshot().none { it.swap.open } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { false }
+        if (settled) handoff()
+        settled
+    }
+
     private data class Row(val raw: JsonObject, val swap: Swap)
     private val keyHex = Regex("[0-9a-fA-F]{64}")
     private fun snapshot(): List<Row> {

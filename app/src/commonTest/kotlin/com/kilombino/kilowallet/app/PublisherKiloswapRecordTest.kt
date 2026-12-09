@@ -14,6 +14,21 @@ class PublisherKiloswapRecordTest {
     private fun store() = KiloswapRecords({raw},{if (!ignoreListWrite) raw=it},
         {if (it == omit) null else keys[it]}, {id,key -> if (!ignoreSecretWrite) { if(key==null) keys.remove(id) else keys[id]=key }}, {})
     private fun swap(id:String)= Kiloswap.Swap(id,1,"11".repeat(32),"22".repeat(32),"invoice","server","lockup",10,1,"script","address",1)
+    @Test fun backupsRequireSettledReadableSwaps(): Unit = runBlocking {
+        var files = 0
+        suspend fun allowed() = store().handOffBackupIfSettled { files++ }
+        assertTrue(allowed())
+        for (phase in listOf(Kiloswap.Phase.CREATED, Kiloswap.Phase.PAID, Kiloswap.Phase.CLAIMED)) {
+            val row = swap(phase.name).copy(phase = phase)
+            store().save(null, row); assertFalse(allowed())
+            store().save(row, row.copy(phase = Kiloswap.Phase.DONE))
+        }
+        assertTrue(allowed())
+        omit = "PAID"; assertFalse(allowed()); omit = null
+        val valid = raw; raw = "not a swap list"; assertFalse(allowed())
+        assertEquals("not a swap list", raw); raw = valid
+        assertEquals(2, files)
+    }
     @Test fun lockedKeyOnRestartPreservesPendingRows(): Unit = runBlocking {
         val a=swap("a"); val b=swap("b"); store().save(null,a); store().save(null,b)
         val saved=raw; val secrets=keys.toMap(); omit="a"

@@ -629,5 +629,6 @@
   "Empty Lightning channel backup.": "La còpia de seguretat dels canals Lightning és buida.",
   "The staged and on-disk Lightning backups differ.": "La còpia de seguretat de Lightning pendent de restauració no coincideix amb la del disc.",
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "El Lightning integrat de ROBLO no està disponible: aquesta versió no pot verificar a quin moneder pertany un pagament retingut.",
-  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tu controles aquesta cartera. Es connecta al servidor que triïs per a la cartera. Funcions com Lightning, Ark, Kiloswap i ROBLO també es connecten a altres serveis."
+  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tu controles aquesta cartera. Es connecta al servidor que triïs per a la cartera. Funcions com Lightning, Ark, Kiloswap i ROBLO també es connecten a altres serveis.",
+  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "No s’ha pogut comprovar que els Kiloswaps d’aquesta cartera hagin finalitzat. No s’ha desat cap còpia de seguretat. Conserva aquest dispositiu."
 }
