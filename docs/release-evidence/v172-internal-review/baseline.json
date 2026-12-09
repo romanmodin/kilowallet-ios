@@ -1,0 +1,428 @@
+{
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.AddressBookTest.xml": [
+    "corruptProgressAndFailedWritesNeverSilentlyResetAnAddress[iosX64]",
+    "discoveryNeverMovesBackwardAfterServerSwitchOrReorg[iosX64]",
+    "migratesPreviouslyDisplayedLegacyAddressWithoutReusingIt[iosX64]",
+    "reservationSurvivesRestartAndBranchesStayIndependent[iosX64]",
+    "taggedReservationsSurvivePublisherUpgradeWithoutInventingUsage[iosX64]",
+    "unusedAddressLimitProtectsStandardGapRecovery[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.ArkDemoActivationTest.xml": [
+    "creationErrorOnIntroEndsTheWait[iosX64]",
+    "engineFailureNeverStartsBackup[iosX64]",
+    "onlyReadyStartsBackup[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.ArkExportTest.xml": [
+    "absentArkIsOptional[iosX64]",
+    "absentWalIsOptional[iosX64]",
+    "emptyRequiredDatabaseAborts[iosX64]",
+    "enabledArkWithNoReadableStateAborts[iosX64]",
+    "existingArkWithUnavailableSecretAborts[iosX64]",
+    "freshActivationStoresOnceAndNeverErasesAnAmbiguousAttempt[iosX64]",
+    "matchingAndDerivedWalletsKeepTheirJournal[iosX64]",
+    "missingDatabaseWithKnownWordsAborts[iosX64]",
+    "presentButUnreadableWalAborts[iosX64]",
+    "reopenAndBackupRefusePartialArkEvenWithNoReadableWords[iosX64]",
+    "unreadableConfigurationAborts[iosX64]",
+    "unreadableDatabaseAborts[iosX64]",
+    "unrelatedWalletIsNotIncluded[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.ArkFileWriterTest.xml": [
+    "reportsRejectedConfigAndDatabaseWrites[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.CoinControlTest.xml": [
+    "freezePersistsByWalletAndCorruptionFailsClosed[iosX64]",
+    "frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[iosX64]",
+    "manualSelectionUsesExactlySelectedInputsAndNeverFallsBack[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.EngineIsolationTest.xml": [
+    "liveNativeEngineCannotBeReboundByASecondWalletOrBackgroundWorker[iosX64]",
+    "twoWalletsCannotReadOrEraseEachOthersChannelRestore[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.EverydayToolsTest.xml": [
+    "recipientsPersistPerWalletValidateAndDoNotOverwriteCorruption[iosX64]",
+    "searchFiltersUseAllLoadedHistoryAndKeepUnknownAmountsDistinct[iosX64]",
+    "unitsRoundTripExactlyAndRejectAmbiguousOrOverflowingAmounts[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.JoinBlaketCommitmentsTest.xml": [
+    "accountsStayIsolatedAcrossReopenAndBackupMerge[iosX64]",
+    "backupAdapterRejectsMalformedHistoryAndPropagatesFailedDurability[iosX64]",
+    "invalidIdentityAndFlushFailureCannotReportSuccess[iosX64]",
+    "legacyGlobalHistoryIsConservativelyImportedWithoutDeletingIt[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.JoinBlaketModelTest.xml": [
+    "cancelledPreparationIgnoresLateUnlockAndReleasesOnlyUnsignedLocks[iosX64]",
+    "duplicateTapCannotQueueTwoUnlocksAndUsesCapturedSeedIdentity[iosX64]",
+    "failedPreparationDoesNotReuseReservedChangeAfterReopen[iosX64]",
+    "frozenCoinAfterUnlockStopsBeforeKeyDerivationOrReservation[iosX64]",
+    "pendingPaymentAndPoolReservationsBlockUnlock[iosX64]",
+    "serverChangeDuringUnlockCannotMoveThePayment[iosX64]",
+    "switchingAwayAndBackInvalidatesLateAuthentication[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.PublisherJamWatchOwnerTest.xml": [
+    "networkAndJarOrderDistinguishWalletsButBondRefreshDoesNot[iosX64]",
+    "replacingAnImportDoesNotReadThePriorWalletOrUnownedCache[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.PublisherKiloswapRecordTest.xml": [
+    "badJsonAndDuplicateIdsRefuseWrites[iosX64]",
+    "cannotPayTwiceOrRegressAfterRestart[iosX64]",
+    "cannotPublishWithoutVerifiedSecrets[iosX64]",
+    "lockedKeyOnRestartPreservesPendingRows[iosX64]",
+    "preserveFutureFieldsInOtherAndChangedRows[iosX64]",
+    "pruneRequiresDurableListBeforeDeletingKeys[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.PublisherKiloswapSecretTest.xml": [
+    "ambiguousListBlocksReadWriteAndDelete[iosX64]",
+    "existingUnrelatedKeysKeepTheirNames[iosX64]",
+    "restartAndDeleteWithIdenticalTradeIds[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.PublisherRobloBackupBoundaryTest.xml": [
+    "anyIncomingRobloSectionRefusedWithoutTouchingDevice[iosX64]",
+    "corruptHoldCannotMasqueradeAsEmpty[iosX64]",
+    "emptyDeviceAcceptsOrdinaryBackup[iosX64]",
+    "encryptedLegacySectionIsStillDetectedAfterOpeningFile[iosX64]",
+    "pendingHoldWithoutGarageBlocksAndStaysOnDisk[iosX64]",
+    "recordAppearingDuringEncodingStopsHandoff[iosX64]",
+    "unknownOrUnreadableDataBlocks[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.PublisherRobloOwnerTest.xml": [
+    "embeddedLightningIsNotAdvertisedAsQualified[iosX64]",
+    "lateWalletCallbackCannotAnswerANewerOrder[iosX64]",
+    "malformedHoldIsNotAnEmptyQueue[iosX64]",
+    "unavailableStorageNeverMeansSettled[iosX64]",
+    "unknownOwnerRemainsPendingAcrossReopen[iosX64]",
+    "unrelatedRecordsDoNotStartARecovery[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.ScreenshotPoolFixtureTest.xml": [
+    "validPublicFixtureWithoutCreatorSigningSecrets[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.TowerRegistrationTest.xml": [
+    "activeServerRegistersWithoutAnyChannelPeer[iosX64]",
+    "allStartupStatesWaitBeforeTakingTheTowerClientLock[iosX64]",
+    "cancellationIsNotTreatedAsSuccessfulRegistration[iosX64]",
+    "disabledTorNeverAttemptsTheOnionTower[iosX64]",
+    "existingActiveDefaultTowerIsVerifiedWithoutAddingAgain[iosX64]",
+    "failureCanRetryAndMustNotClaimRegistration[iosX64]",
+    "inactiveTowerDoesNotCountAsRegistrationEvenAfterAddAcknowledgement[iosX64]",
+    "wrongOnionAddressDoesNotCountAsTheDefaultTower[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.WalletModelTest.xml": [
+    "arkActivationKeepsExistingDatabaseWhenWordsUnavailable[iosX64]",
+    "backgroundBeforeDerivationCompletesDoesNotAddOrOverwriteWallet[iosX64]",
+    "backgroundCancelsBackupVerificationAndLateUnlock[iosX64]",
+    "backupCheckRequiresAuthenticationAndMatchesExactPassphrase[iosX64]",
+    "cancelledAuthenticationReturnsToReviewWithoutSending[iosX64]",
+    "cancellingAuthenticationDoesNotConsumeAChangeAddress[iosX64]",
+    "corruptCatalogCannotBeOverwrittenByNewWalletSetup[iosX64]",
+    "corruptFreezePolicyBlocksReviewWithoutOverwritingIt[iosX64]",
+    "damagedChannelBackupKeepsPreviouslyStagedRecovery[iosX64]",
+    "duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[iosX64]",
+    "encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart[iosX64]",
+    "exportUsesOneWalletAndRequiresExplicitSuccessfulSnapshot[iosX64]",
+    "failedDeletionKeepsWalletMetadata[iosX64]",
+    "failedNodeSaveKeepsPreviousRpcCredentialsAndRoute[iosX64]",
+    "frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[iosX64]",
+    "historyFixtureIsReadyForLayoutBeforeAnyFrameOrSchedulerAdvance[iosX64]",
+    "incompleteRecoveryConfirmationCannotStoreSeed[iosX64]",
+    "legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[iosX64]",
+    "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction[iosX64]",
+    "navigatingAwayInvalidatesRecoveryWordCallback[iosX64]",
+    "noteEditFromPreviousWalletIsRejected[iosX64]",
+    "openingArkDuringCreateDoesNotMisclassifyItsSavedWords[iosX64]",
+    "pendingPaymentBelongsToItsWalletAndBlocksOnlyThatWalletsRemoval[iosX64]",
+    "poolDemoDoesNotStartLiveWalletRefresh[iosX64]",
+    "privacyPreferencePersistsAcrossWalletSwitchAndRestart[iosX64]",
+    "publicKeyMetadataAliasesCannotDuplicateOneWallet[iosX64]",
+    "rapidConfirmOnlyPromptsOnceAndBackgroundInvalidatesUnlock[iosX64]",
+    "receiveVisitIsStableButNextVisitAndRestartGetFreshAddresses[iosX64]",
+    "recipientsAndUnitsSurviveSwitchAndStaleRecipientEditIsRejected[iosX64]",
+    "recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles[iosX64]",
+    "recoveryPreservesPassphraseAndRejectsInvalidBackup[iosX64]",
+    "removalInvalidatesDelayedRecoveryWordCallback[iosX64]",
+    "removingWatchOnlyNeverDeletesHotSecretsAndRemovingOneHotKeepsOthers[iosX64]",
+    "restoreLightningWhenBackupOmitsDisplaySettings[iosX64]",
+    "restoresAllFiveStandardWordCountsWithoutChangingPassphrase[iosX64]",
+    "roundReservationChangingDuringUnlockBlocksSend[iosX64]",
+    "rpcSettingsCannotChangeDuringSigning[iosX64]",
+    "rpcSettingsInvalidateReviewedCoinsWithoutChangingWalletIdentity[iosX64]",
+    "savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[iosX64]",
+    "scannerFindsIssuedAddressesBeyondAnEmptyGapOnBothBranches[iosX64]",
+    "selectionFreezingMaxAndBackgroundUseTheSamePolicy[iosX64]",
+    "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[iosX64]",
+    "simplePreviewRendersOfflineWithoutReadingSecrets[iosX64]",
+    "storageFailureDoesNotCommitWalletMetadata[iosX64]",
+    "successfulSyncSetsTimeFailuresKeepItAndServerSwitchClearsIt[iosX64]",
+    "switchingInvalidatesDelayedUnlockAndResetsSendReview[iosX64]",
+    "temporaryKeychainFailureDoesNotDiscardInterruptedSetup[iosX64]",
+    "unusedReceiveLimitStillLetsUserReceiveOnLatestAddress[iosX64]",
+    "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[iosX64]"
+  ],
+  "app/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.app.WalletUtilitiesTest.xml": [
+    "csvIncludesAllLoadedRowsAndLeavesUnknownAmountsBlank[iosX64]",
+    "csvQuotesTextNeutralizesFormulasAndKeepsSignedAmounts[iosX64]",
+    "invalidNotesAndCorruptStorageDoNotOverwriteAnything[iosX64]",
+    "notesAreLocalPerWalletPersistentEditableAndRemovable[iosX64]"
+  ],
+  "build/unit-test-results/core-jvm/TEST-com.kilombino.kilowallet.core.kilojoin.AsyncRoundsE2ETest.xml": [
+    "aLateSignatureStillCompletesAReservedRound[jvm]",
+    "aMemberOpenAgainPastTimeoutWaitsForTheNewVote[jvm]",
+    "aNewVoteOnlyWhenAWholeRoundStillFits[jvm]",
+    "aReservedRoundOutlivesAWeekOfRelayRetention[jvm]",
+    "aRoundReorgedOutIsSentAgainAndConfirmedOnlySixDeep[jvm]",
+    "approveAtDifferentTimesFirstSignerOfflineLastBroadcasts[jvm]",
+    "changedRosterEndsTheVote[jvm]",
+    "confirmationRequiresDurableVote[jvm]",
+    "corruptedPersistedSignatureCannotBeRebroadcast[jvm]",
+    "duplicateAndReorderedEvents[jvm]",
+    "expiredVoteBecomesANewVoteOverTheNewRoster[jvm]",
+    "lostAcknowledgments[jvm]",
+    "missingHistoryNeverAuthorizesSigning[jvm]",
+    "oldPaymentPoolReorgedAfterOneBlockIsSentAgainAndConfirmedOnlySixDeep[jvm]",
+    "oldPoolAnUnconfirmedConflictKeepsTheRoundAndSixDeepFreesIt[jvm]",
+    "oldPoolUnseenForTwelveHoursWithItsCoinsUnspentIsSentAgainNotFreed[jvm]",
+    "restartedCreator[jvm]",
+    "signedInputsStayReservedUntilResolved[jvm]",
+    "v5PoolsUnchanged[jvm]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.AndroidVectorsTest.xml": [
+    "defaultBuildIsUnified[iosX64]",
+    "ecdsaSignaturesAreIdentical[iosX64]",
+    "mnemonicsSeedsZpubsAndAddresses[iosX64]",
+    "recipientAddressesDecodeIdentically[iosX64]",
+    "signedTransactionsAreIdentical[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ArkTest.xml": [
+    "arkWordsAreTheAndroidOnes[iosX64]",
+    "engineAmountsAreWordedInSats[iosX64]",
+    "invoiceAmounts[iosX64]",
+    "timesAndText[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.BalanceUnitTest.xml": [
+    "satsAndBtc[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.BoundaryPropertyTest.xml": [
+    "ambiguousAndHostilePaymentRequestsAreRejected[iosX64]",
+    "checksumMutationsAndWrongNetworkAddressesAreRejected[iosX64]",
+    "futureWitnessDestinationsNeverReachAPlan[iosX64]",
+    "parserHandlesSeededGarbageWithoutIndexOrAllocationExceptions[iosX64]",
+    "paymentAmountsPreserveEverySatoshi[iosX64]",
+    "randomizedPlansConserveValueAndNeverEmitDustChange[iosX64]",
+    "recoverySupportsAllStandardWordCountsAndUnicodeNormalization[iosX64]",
+    "sendAllConservesValueAtInputCountBoundary[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.BridgeTest.xml": [
+    "aTimelockLongerThanTwoWeeksIsRefused[iosX64]",
+    "anInvoiceOfTheOtherChainIsRefused[iosX64]",
+    "anotherHashIsRefused[iosX64]",
+    "anotherNodeIsRefused[iosX64]",
+    "moreThanAcceptedIsRefused[iosX64]",
+    "theInvoiceItAgreedToIsPaid[iosX64]",
+    "theMostItAgreesToIsTheEstimatePlusTheTolerance[iosX64]",
+    "theProofIsTheInvoicesSecret[iosX64]",
+    "theProofOfWorkHasTheZeroBits[iosX64]",
+    "tooLittleTimeLeftIsRefused[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.CommitmentIntegrityTest.xml": [
+    "backupRetryMustFlushEvenWhenCacheAlreadyContainsTheUnion[iosX64]",
+    "corruptHistoryBlocksReadWriteAndBackupWithoutOverwriting[iosX64]",
+    "failedPersistencePropagatesToCaller[iosX64]",
+    "invalidBackupIsRejectedAtomicallyAndRestoreOnlyAdds[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.CoreTest.xml": [
+    "base58RoundTrip[iosX64]",
+    "bip39OfficialVectorWithPassphrase[iosX64]",
+    "bip84OfficialVector[iosX64]",
+    "coinSelectionAndFees[iosX64]",
+    "realBlake2bHeaders[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.DustTest.xml": [
+    "limits[iosX64]",
+    "recipientHeldToItsOwnType[iosX64]",
+    "taprootChangeUnder330GoesToTheFee[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ElectrumClientTest.xml": [
+    "agreesOn16AndReadsTheRelayFeeFromMempoolInfo[iosX64]",
+    "batchedReadsRetainResponseSizeAndMalformedReplyGuards[iosX64]",
+    "batchesStatusesAndUnspentFiftyAtATime[iosX64]",
+    "keeps14WithAnOlderServer[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.FiatTest.xml": [
+    "availableNeedsARate[iosX64]",
+    "bip21Request[iosX64]",
+    "exchangeRates[iosX64]",
+    "formats[iosX64]",
+    "satsFromFiat[iosX64]",
+    "typedAmounts[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.JamLedgerTest.xml": [
+    "aBondCoinIsMarked[iosX64]",
+    "aCoinJoinWithoutAnEqualOutputOfOursIsNotAnEarning[iosX64]",
+    "aMissingTransactionMakesTheListIncomplete[iosX64]",
+    "aPlainReceiveIsNotAnEarning[iosX64]",
+    "aSendOfOursWithTwoEqualOutputsIsNotAnEarning[iosX64]",
+    "anInputFromOurHistoryNotAtHandIsNotGuessed[iosX64]",
+    "coinsAreTheUnspentOutputsOfOurs[iosX64]",
+    "makerCoinJoinEarnsOursOutMinusOursIn[iosX64]",
+    "nothingEarnedMeansEmpty[iosX64]",
+    "ourTakerCoinJoinIsNotAnEarning[iosX64]",
+    "severalMakerCoinJoinsAddUp[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.JbDestinationTest.xml": [
+    "everyPlainAddressKind[iosX64]",
+    "notPlainAddresses[iosX64]",
+    "onlySingleKeyBc1qBlendsIn[iosX64]",
+    "outputSizes[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.JoinMarketTest.xml": [
+    "bondScriptsMatchJoinMarket[iosX64]",
+    "bondStatusAndAlerts[iosX64]",
+    "bondValueMatchesJoinMarket[iosX64]",
+    "jarAddressesMatchJoinMarket[iosX64]",
+    "locktimePushIsAMinimalScriptNumber[iosX64]",
+    "networkCoinTypeAndFingerprint[iosX64]",
+    "parsesJamsExportAndWritesItBack[iosX64]",
+    "refusesWhatIsNotAnExport[iosX64]",
+    "regtestBondFromJam[iosX64]",
+    "timenumbersAreMonthsSinceJanuary2020[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.KilojoinTest.xml": [
+    "aRoundLooksLikeARound[iosX64]",
+    "aSeatIsSignedForItsPool[iosX64]",
+    "blindRoundTripWithAFreshKey[iosX64]",
+    "newPoolsAndTheirMinimum[iosX64]",
+    "nip44ConversationKeyAndPadding[iosX64]",
+    "nip44OfficialVectors[iosX64]",
+    "nostrSerialisation[iosX64]",
+    "pickUnusedAddresses[iosX64]",
+    "rfc9474Vector[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.KilojoinVectorsTest.xml": [
+    "blindSignaturesAsTheAndroidApp[iosX64]",
+    "feeSharesAndChange[iosX64]",
+    "messagesProofsAndMacs[iosX64]",
+    "nostrEventsAndNip44AsTheAndroidApp[iosX64]",
+    "poolTermsAreListedAsTheAndroidAppListsThem[iosX64]",
+    "theV5SplitAndThePerPersonMinimum[iosX64]",
+    "wholeRoundsComeOutByteIdentical[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.KiloswapStepTest.xml": [
+    "aLockupThatIsNotTheSwapsIsNeverClaimed[iosX64]",
+    "aSwapIsSavedWithoutItsSecretsAndReadBack[iosX64]",
+    "anExpiredSwapFailsAndNothingIsClaimed[iosX64]",
+    "createdSwapIsCheckedBeforePaying[iosX64]",
+    "feesAsKiloswapCountsThem[iosX64]",
+    "tooCloseToTheTimeoutTheClaimIsNotTried[iosX64]",
+    "waitsForTheLockupThenForItsConfirmationThenClaims[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.LnTest.xml": [
+    "configIsAndroidsWithoutTor[iosX64]",
+    "lndSendsTheAndroidRequests[iosX64]",
+    "nodeKeysAreTheAndroidOnes[iosX64]",
+    "readerReadsLikeAndroid[iosX64]",
+    "requestBytesAreTheAndroidOnes[iosX64]",
+    "theSimulatorNodeHasTheWordsKey[iosX64]",
+    "txSizesAndCpfpLikeAndroid[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.MaturityTest.xml": [
+    "constantsMatchAndroid[iosX64]",
+    "everyVectorMatchesAndroid[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.NodeAddressTest.xml": [
+    "electrumSchemesAndServerStrings[iosX64]",
+    "explainsLikelyCauses[iosX64]",
+    "fulcrumPastedAsRpcIsReadAsElectrum[iosX64]",
+    "plainReasons[iosX64]",
+    "rpcAddresses[iosX64]",
+    "unusualPortIsUnknown[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.OnchainTest.xml": [
+    "aesGcmNistVectors[iosX64]",
+    "backupFileFromAndroidOpensHere[iosX64]",
+    "backupFileRoundTrip[iosX64]",
+    "bip86Vector[iosX64]",
+    "cpfpChildPaysForThePair[iosX64]",
+    "diceEntropyAndSanityCheck[iosX64]",
+    "gzipRoundTrip[iosX64]",
+    "psbtsLikeAndroidAndTheirSignaturesChecked[iosX64]",
+    "taprootAccountAndAddresses[iosX64]",
+    "taprootAndMixedSpendsAreByteIdentical[iosX64]",
+    "wholeWalletFileFromAndroidOpensHere[iosX64]",
+    "wrongWordsSignNothing[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.Parity166Test.xml": [
+    "aSendShowsTheRecipientsAmountAndTheFee[iosX64]",
+    "lspV2MessageAsTheServiceChecksIt[iosX64]",
+    "movementUsesTheSelectedUnitForAmountAndFee[iosX64]",
+    "needsOperatorEndsTheWait[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ReceiveRequestTest.xml": [
+    "invalidReceiveRequestNeverProducesAUri[iosX64]",
+    "receiveRequestsRoundTripWithoutRounding[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ReplaceTest.xml": [
+    "cancelAndSpeedUpAsTheAndroidApp[iosX64]",
+    "plainXpubKeptUnderTheChosenType[iosX64]",
+    "refusals[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.RobloBridgeTest.xml": [
+    "closedListAndFeatures[iosX64]",
+    "requestsGoOverTorWithTheRobotsCircuit[iosX64]",
+    "storageRoundTripAndGarage[iosX64]",
+    "walletRequestsWaitForTheSheet[iosX64]",
+    "webSocketMessagesAndClose[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.RobloCoreTest.xml": [
+    "httpAsBytes[iosX64]",
+    "routes[iosX64]",
+    "theStoreIsSealedAndAnotherKeyReadsNothing[iosX64]",
+    "xchachaSealsAsTheDraftsVector[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.RobloNoticesTest.xml": [
+    "aNoticeIsUnwrappedAndShownOnce[iosX64]",
+    "garageAndLiveOrder[iosX64]",
+    "heldPayments[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ScanWalkToTest.xml": [
+    "accountFloorDoesNotBypassCertificateApproval[iosX64]",
+    "outOfRangeAccountFloorIsRejected[iosX64]",
+    "previousWalletChangeCountStillFindsFarChangeWithoutAnAccountFloor[iosX64]",
+    "theGapAloneMissesAFarChange[iosX64]",
+    "walkingPastWhatWasHandedOutFindsIt[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.ScbTest.xml": [
+    "anotherSeedCannotOpenIt[iosX64]",
+    "poly1305AsRfc8439[iosX64]",
+    "theBackupOpensAndListsItsChannelsAsTheAndroidApp[iosX64]",
+    "xchachaOpensOrRefusesAsTheAndroidApp[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.SeatsTest.xml": [
+    "aTaprootSeatIsMadeAndItsCoinSignsByTheKeyPath[iosX64]",
+    "anotherSeatRoundTripsAndAnOldSavedRoundKeepsItsKey[iosX64]",
+    "firstSeatKeepsThePoolIdAndAnotherGetsItsOwn[iosX64]",
+    "ownSeatsCountAsOnePerson[iosX64]",
+    "theCreatorTakesAnotherSeatInItsPrivatePoolWithItsKey[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.SecurityRegressionTest.xml": [
+    "broadcastReceiptMustMatchLocalTransactionId[iosX64]",
+    "merkleProofRejectsNegativeAndUnusedPositionBits[iosX64]",
+    "neverDowngradesTlsForAnyHostname[iosX64]",
+    "noWalletQueryBeforeExplicitPinAcceptance[iosX64]",
+    "parserRejectsTruncationTrailingBytesAndHostileCounts[iosX64]",
+    "rejectsDuplicateNegativeAndOverflowingCoins[iosX64]",
+    "rejectsMalformedOrUnboundedRpcStreams[iosX64]",
+    "rejectsMalformedWrongChainAndInvalidPowHeaders[iosX64]",
+    "rejectsNonfiniteFeesAndAccountsForCompactSizeBoundary[iosX64]",
+    "strictPaymentRequestRejectsOtherChainsAndAmbiguity[iosX64]",
+    "typedFeesPreserveCompactSizeAndRejectImpossibleCounts[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.SwapScriptTest.xml": [
+    "anotherTimeoutHashOrKeyOrderIsAnotherAddress[iosX64]",
+    "claimsByTheScriptPath[iosX64]",
+    "findsTheLockupOnlyIfItPaysTheRebuiltOutputEnough[iosX64]",
+    "rebuildsTheGuardsOutputs[iosX64]",
+    "scriptNumbersAreMinimal[iosX64]"
+  ],
+  "core/build/test-results/iosX64Test/TEST-com.kilombino.kilowallet.core.UnifiedSighashTest.xml": [
+    "everyScriptType0And1Vector[iosX64]"
+  ]
+}
