@@ -14,6 +14,18 @@ class PublisherKiloswapRecordTest {
     private fun store() = KiloswapRecords({raw},{if (!ignoreListWrite) raw=it},
         {if (it == omit) null else keys[it]}, {id,key -> if (!ignoreSecretWrite) { if(key==null) keys.remove(id) else keys[id]=key }}, {})
     private fun swap(id:String)= Kiloswap.Swap(id,1,"11".repeat(32),"22".repeat(32),"invoice","server","lockup",10,1,"script","address",1)
+    @Test fun busySwapStoreCannotQueueWalletRemoval(): Unit = runBlocking {
+        val mutex = kotlinx.coroutines.sync.Mutex(locked = true)
+        val records = KiloswapRecords({raw},{raw=it},{keys[it]},{_,_->},{},mutex)
+        var removed = false
+        assertFalse(records.tryRemoveIfSettled { removed = true })
+        mutex.unlock()
+        assertFalse(removed)
+        assertFails { records.tryRemoveIfSettled { error("Synthetic removal failure") } }
+        assertFalse(mutex.isLocked)
+        assertTrue(records.tryRemoveIfSettled { removed = true })
+        assertTrue(removed)
+    }
     @Test fun backupsRequireSettledReadableSwaps(): Unit = runBlocking {
         var files = 0
         suspend fun allowed() = store().handOffBackupIfSettled { files++ }

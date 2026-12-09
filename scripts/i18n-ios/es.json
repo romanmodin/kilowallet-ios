@@ -883,5 +883,6 @@
   "This Kiloswap record changed. Reopen it before continuing.": "Este registro de Kiloswap ha cambiado. Vuelve a abrirlo antes de continuar.",
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrado en ROBLO no está disponible: esta versión no puede verificar a qué monedero pertenece un pago retenido.",
   "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tú controlas este monedero. Se conecta al servidor que elijas para tu monedero. Funciones como Lightning, Ark, Kiloswap y ROBLO también se conectan a otros servicios.",
-  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "No se pudo comprobar que los Kiloswaps de esta cartera hayan finalizado. No se ha guardado ninguna copia de seguridad. Conserva este dispositivo."
+  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "No se pudo comprobar que los Kiloswaps de esta cartera hayan finalizado. No se ha guardado ninguna copia de seguridad. Conserva este dispositivo.",
+  "This wallet was kept. Check for pending Kiloswaps and unlock this device before trying again.": "Se ha conservado esta cartera. Comprueba si hay Kiloswaps pendientes y desbloquea el dispositivo antes de volver a intentarlo."
 }

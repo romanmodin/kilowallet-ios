@@ -236,6 +236,39 @@ class WalletModelTest {
         assertEquals(0, platform.saveCalls)
     }
 
+    @Test fun pendingSwapPreventsSeedRemovalUntilSettled() = checkModel { _, p ->
+        val device = object : AppPlatform by p {
+            override fun forEngineWallet(id: String): AppPlatform = object : AppPlatform by p {
+                override val prefs = EnginePrefs(p.prefs,id)
+                override fun secretGet(name: String) = p.secretGet("scoped.$id.$name")
+                override fun secretPut(name: String, value: String?) = p.secretPut("scoped.$id.$name",value)
+            }
+        }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val model = WalletModel(device, dispatcher, dispatcher)
+        try {
+            model.restore(words,"owner"); advanceUntilIdle()
+            val id = assertNotNull(model.state.value.walletId)
+            val account = assertNotNull(model.state.value.zpub)
+            val scoped = device.forEngineWallet(WalletCatalog.idFor(account))
+            val records = KiloswapRecords.forWallet(scoped, {}, kotlinx.coroutines.sync.Mutex()) {}
+            val swap = com.kilombino.kilowallet.core.ln.Kiloswap.Swap("test",1,"11".repeat(32),"22".repeat(32),"invoice","server","lockup",10,1,"script","address",1)
+            val paid = swap.copy(phase=com.kilombino.kilowallet.core.ln.Kiloswap.Phase.PAID)
+            records.save(null,swap); records.save(swap,paid)
+            val before = p.values.toMap()
+            model.deleteWallet(); advanceUntilIdle()
+            assertTrue(p.deletedIds.isEmpty(),"Pending swap must block the seed deletion call")
+            assertTrue(p.seeds.hasSeed(id)); assertEquals(account, model.state.value.zpub)
+            assertEquals(before,p.values); assertEquals(listOf(paid),records.load())
+            records.save(paid,paid.copy(phase=com.kilombino.kilowallet.core.ln.Kiloswap.Phase.DONE))
+            val saved = scoped.prefs.get(KiloswapModel.K_LIST)
+            scoped.prefs.put(KiloswapModel.K_LIST,"bad data")
+            model.deleteWallet(); assertTrue(p.deletedIds.isEmpty())
+            scoped.prefs.put(KiloswapModel.K_LIST,saved)
+            model.deleteWallet(); assertEquals(listOf(id),p.deletedIds)
+        } finally { model.close() }
+    }
+
     private fun checkModel(block: suspend TestScope.(WalletModel, FakePlatform) -> Unit) = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
