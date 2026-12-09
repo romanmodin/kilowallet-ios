@@ -165,7 +165,7 @@ fun SettingsScreen(model: WalletModel, state: UiState, platform: AppPlatform) {
             }
 
             Row(Modifier.fillMaxWidth().clickable { nodeOpen = !nodeOpen }.padding(vertical = 6.dp)) {
-                Text("BTC node & explorer", style = MaterialTheme.typography.bodyMedium, color = TextMain, modifier = Modifier.weight(1f))
+                Text("${Chain.TICKER} node & explorer", style = MaterialTheme.typography.bodyMedium, color = TextMain, modifier = Modifier.weight(1f))
                 Text(if (nodeOpen) "▾" else "▸", color = Purple)
             }
             if (nodeOpen) {
