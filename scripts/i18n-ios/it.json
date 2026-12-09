@@ -629,5 +629,6 @@
   "Empty Lightning channel backup.": "Il backup dei canali Lightning è vuoto.",
   "The staged and on-disk Lightning backups differ.": "Il backup Lightning in attesa di ripristino è diverso da quello su disco.",
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrato in ROBLO non è disponibile: questa versione non può verificare a quale portafoglio appartenga un pagamento trattenuto.",
-  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Sei tu a controllare questo portafoglio. Si collega al server che hai scelto per il portafoglio. Funzioni come Lightning, Ark, Kiloswap e ROBLO si collegano anche ad altri servizi."
+  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Sei tu a controllare questo portafoglio. Si collega al server che hai scelto per il portafoglio. Funzioni come Lightning, Ark, Kiloswap e ROBLO si collegano anche ad altri servizi.",
+  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "Non è stato possibile verificare che i Kiloswap di questo portafoglio siano conclusi. Nessun file di backup è stato scritto. Conserva questo dispositivo."
 }

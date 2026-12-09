@@ -1792,14 +1792,23 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 }
                 val day = kotlin.time.Clock.System.now().toString().take(10).replace("-", "")
                 if (epoch != walletEpoch || !sameWallet(backupState)) return@launch
-                if (robloBackupBlocked()) { say("Could not verify a complete wallet backup with this device’s ROBLO data. No file was written."); return@launch }
-                platform.saveFile("kilowallet-$day.kab", file) { err ->
-                    when (err) {
-                        null -> { say("Backup file saved. Keep it and its password apart: together they open the wallet."); go(Screen.Settings) }
-                        "cancelled" -> Unit
-                        else -> say("Could not save the file: $err")
+                val id = engineId() ?: return@launch
+                val records = KiloswapRecords.forWallet(platform.forEngineWallet(id), {}, swapStorageMutex) {}
+                val safe = records.handOffBackupIfSettled {
+                    if (epoch != walletEpoch || !sameWallet(backupState)) return@handOffBackupIfSettled
+                    if (robloBackupBlocked()) {
+                        say("Could not verify a complete wallet backup with this device’s ROBLO data. No file was written.")
+                        return@handOffBackupIfSettled
+                    }
+                    platform.saveFile("kilowallet-$day.kab", file) { err ->
+                        when (err) {
+                            null -> { say("Backup file saved. Keep it and its password apart: together they open the wallet."); go(Screen.Settings) }
+                            "cancelled" -> Unit
+                            else -> say("Could not save the file: $err")
+                        }
                     }
                 }
+                if (!safe && epoch == walletEpoch && sameWallet(backupState)) say("Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.")
             }
         }
     }

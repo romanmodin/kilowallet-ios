@@ -36,7 +36,6 @@ class KiloswapModel(
     private val owner: () -> Unit,
     private val storageMutex: kotlinx.coroutines.sync.Mutex,
 ) {
-    private val prefs = platform.prefs
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private var loop: Job? = null
     private val _swaps = MutableStateFlow<List<Kiloswap.Swap>>(emptyList())
@@ -50,13 +49,7 @@ class KiloswapModel(
 
     // ------------------------------------------------------------------ storage
 
-    private fun secretName(id: String) = "kiloswap.$id"
-
-    private val records = KiloswapRecords(
-        { owner(); prefs.get(K_LIST) }, { owner(); prefs.put(K_LIST, it) },
-        { owner(); platform.secretGet(secretName(it)) }, { id, secret -> owner(); platform.secretPut(secretName(id), secret) },
-        { _swaps.value = it }, storageMutex,
-    )
+    private val records = KiloswapRecords.forWallet(platform, owner, storageMutex) { _swaps.value = it }
     fun close() = scope.cancel()
     private val _storageError = MutableStateFlow<String?>(null)
     val storageError = _storageError.asStateFlow()

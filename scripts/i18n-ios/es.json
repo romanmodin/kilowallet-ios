@@ -882,5 +882,6 @@
   "Select and unlock a spending wallet before opening Roblosats.": "Selecciona y desbloquea un monedero que permita gastar antes de abrir Roblosats.",
   "This Kiloswap record changed. Reopen it before continuing.": "Este registro de Kiloswap ha cambiado. Vuelve a abrirlo antes de continuar.",
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning integrado en ROBLO no está disponible: esta versión no puede verificar a qué monedero pertenece un pago retenido.",
-  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tú controlas este monedero. Se conecta al servidor que elijas para tu monedero. Funciones como Lightning, Ark, Kiloswap y ROBLO también se conectan a otros servicios."
+  "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tú controlas este monedero. Se conecta al servidor que elijas para tu monedero. Funciones como Lightning, Ark, Kiloswap y ROBLO también se conectan a otros servicios.",
+  "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "No se pudo comprobar que los Kiloswaps de esta cartera hayan finalizado. No se ha guardado ninguna copia de seguridad. Conserva este dispositivo."
 }
