@@ -248,10 +248,22 @@ class AsyncRoundsE2ETest {
         assertEquals(Phase.VOTING, a.st.phase)
 
         advance(25 * 60)
+        // The private ACK and public list use different connections. Exercise ACK-first
+        // here: keep both the list and snapshots replaying it off the members' connections.
+        relay.hold = { ev ->
+            val msg = read(a, ev)
+            msg?.optStr("type") == "outputs" || msg?.optStr("type") == "state"
+        }
         a.vote(true)
         // Unanimous: the round closes at once, not at the deadline.
         waitFor("closing") { a.st.phase != Phase.VOTING }
         assertTrue(now() < deadline)
+        waitFor("both private output receipts before releasing the list") {
+            listOf(b, c).all { it.st.postedOutput && it.st.handedIn == setOf(0) } &&
+                msgs(a, "outputs").isNotEmpty()
+        }
+        relay.hold = { false }
+        assertTrue(relay.release() > 0)
         allSigning(a, b, c)
         // Every output acknowledged by the creator before signing (each to its own fresh key).
         listOf(b, c).forEach { assertEquals(1, it.st.handedIn.size); assertTrue(it.st.postedOutput) }
@@ -279,6 +291,42 @@ class AsyncRoundsE2ETest {
         b.restart()
         waitFor("B sees it", 60) { b.st.phase == Phase.CONFIRMED }
         assertEquals(planned, b.st.txid)
+    }
+
+    @Test fun outputListBeforePrivateAcknowledgments() {
+        val (a, b, c) = threeInAPool()
+        b.requestClose()
+        waitFor("vote open") { listOf(a, b, c).all { it.st.phase == Phase.VOTING } }
+        c.vote(true)
+        waitFor("creator recorded C") { c.st.voteAcked == c.st.voteId }
+        val freshKeys = ConcurrentHashMap.newKeySet<String>()
+        relay.hold = { ev ->
+            if (handIn(a, ev)) freshKeys.add(ev.pubkey)
+            ev.pubkey == a.st.terms.creatorPub && ev.tag("p")?.let { it in freshKeys } == true
+        }
+        a.vote(true)
+        allSigning(a, b, c)
+        val planned = requireNotNull(a.session.plannedTxid())
+        val scripts = setOf(a.mix.toHex(), b.mix.toHex(), c.mix.toHex())
+        for (w in listOf(b, c)) {
+            assertEquals(scripts, w.st.outputs)
+            assertNull(w.session.checkPlan(requireNotNull(w.session.plan())))
+            assertEquals(planned, w.session.plannedTxid())
+            assertTrue(w.st.sigs.isEmpty())
+        }
+        assertTrue(chain.broadcasts.isEmpty())
+        relay.hold = { false }
+        assertTrue(relay.release() >= 2, "each fresh key received a delayed response")
+        b.sign()
+        b.stop()
+        a.sign()
+        assertTrue(chain.broadcasts.isEmpty())
+        c.sign()
+        waitFor("both online wallets see the planned transaction") {
+            a.st.txid == planned && c.st.txid == planned && chain.broadcasts.isNotEmpty()
+        }
+        assertEquals(1, chain.broadcasts.size)
+        assertEquals(planned, TxParse.txid(TxParse.parse(chain.broadcasts.single().second)))
     }
 
     /**
