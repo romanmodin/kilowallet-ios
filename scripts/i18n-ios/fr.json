@@ -631,5 +631,9 @@
   "Embedded ROBLO Lightning is unavailable: this version cannot verify the wallet that owns a payment hold.": "Lightning intégré à ROBLO est indisponible : cette version ne peut pas vérifier à quel portefeuille appartient un paiement en attente.",
   "You control this wallet. It connects to your selected wallet server. Features such as Lightning, Ark, Kiloswap and ROBLO also connect to other services.": "Tu contrôles ce portefeuille. Il se connecte au serveur que tu as choisi pour ton portefeuille. Des fonctions comme Lightning, Ark, Kiloswap et ROBLO se connectent aussi à d’autres services.",
   "Could not verify that this wallet’s Kiloswaps are settled. No backup file was written. Keep this device.": "Impossible de vérifier que les Kiloswaps de ce portefeuille sont terminés. Aucun fichier de sauvegarde n’a été écrit. Garde cet appareil.",
-  "This wallet was kept. Check for pending Kiloswaps and unlock this device before trying again.": "Ce portefeuille a été conservé. Vérifie les Kiloswaps en attente et déverrouille cet appareil avant de réessayer."
+  "This wallet was kept. Check for pending Kiloswaps and unlock this device before trying again.": "Ce portefeuille a été conservé. Vérifie les Kiloswaps en attente et déverrouille cet appareil avant de réessayer.",
+  "XBT balance": "Solde XBT",
+  "XBT: Bitcoin with BLAKE2b proof of work. 164-byte headers.": "XBT : Bitcoin avec preuve de travail BLAKE2b. En-têtes de 164 octets.",
+  "XBT node & explorer": "Nœud et explorateur XBT",
+  "Read XBT from my node (RPC)": "Lire les XBT depuis mon nœud (RPC)"
 }

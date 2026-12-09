@@ -1,5 +1,6 @@
 package com.kilombino.kilowallet.app.ui
 
+import com.kilombino.kilowallet.core.chain.Chain
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -119,7 +120,7 @@ fun MainTabs(tab: Tab, hot: Boolean, onSelect: (Tab) -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(PanelSoft).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val tabs = buildList {
-            add(Triple(Tab.BTC, "⛓" to "BTC", Orange))
+            add(Triple(Tab.BTC, "⛓" to Chain.TICKER, Orange))
             if (hot) {
                 add(Triple(Tab.LIGHTNING, "⚡" to "LIGHTNING", LnGold))
                 add(Triple(Tab.POOLS, "🌀" to "KILOJOIN", PoolBlue))

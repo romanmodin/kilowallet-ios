@@ -287,7 +287,7 @@ internal fun BalanceCard(model: WalletModel, state: UiState) {
     LaunchedEffect(state.nextRefreshAt) { while (true) { now = nowMillis(); delay(1_000) } }
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("BTC balance")
+            SectionLabel("${Chain.TICKER} balance")
             Spacer(Modifier.weight(1f))
             LinkText(if (state.hidden) "👁 show" else "🙈 hide", color = TextSoft) { model.toggleHidden() }
             if (state.scan is ScanPhase.Done) {
@@ -302,18 +302,18 @@ internal fun BalanceCard(model: WalletModel, state: UiState) {
         // sats (exact, no decimals) or BTC, as the switch under it says (Android 1.7.0).
         if (state.hidden) Text(MASK, style = MaterialTheme.typography.headlineMedium, color = Purple)
         else Row(verticalAlignment = Alignment.Bottom) {
-            val (fig, unit) = BalanceUnit.big(state.total, state.balanceBtc)
+            val (fig, unit) = BalanceUnit.big(state.total, state.balanceBtc, coin = Chain.TICKER)
             Text(fig, fontSize = if (state.balanceBtc) BigNumber * 0.72f else BigNumber, fontWeight = FontWeight.Bold, color = Purple,
                 style = MaterialTheme.typography.displayLarge)
             Text(" $unit", style = MaterialTheme.typography.titleLarge, color = Purple.copy(alpha = 0.7f),
                 modifier = Modifier.padding(bottom = 8.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (state.hidden) MASK else BalanceUnit.small(state.total, state.balanceBtc), style = MaterialTheme.typography.bodySmall,
+            Text(if (state.hidden) MASK else BalanceUnit.small(state.total, state.balanceBtc, coin = Chain.TICKER), style = MaterialTheme.typography.bodySmall,
                 color = TextFaint, modifier = Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Chip("sats", !state.balanceBtc) { model.setBalanceBtc(false) }
-                Chip("BTC", state.balanceBtc) { model.setBalanceBtc(true) }
+                Chip(Chain.TICKER, state.balanceBtc) { model.setBalanceBtc(true) }
             }
         }
         if (state.fiat != Fiat.OFF) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -328,7 +328,7 @@ internal fun BalanceCard(model: WalletModel, state: UiState) {
         Text("${state.rows.count { it.isUsed }} used addresses · height ${state.height}", style = MaterialTheme.typography.bodySmall, color = TextSoft)
         Text(state.scriptType.label, style = MaterialTheme.typography.bodySmall, color = TextFaint)
         Text(state.scriptType.explain, style = MaterialTheme.typography.bodySmall, color = TextFaint)
-        Explain("BTC: Bitcoin with BLAKE2b proof of work. 164-byte headers.")
+        Explain("${Chain.TICKER}: Bitcoin with BLAKE2b proof of work. 164-byte headers.")
     }
 }
 
