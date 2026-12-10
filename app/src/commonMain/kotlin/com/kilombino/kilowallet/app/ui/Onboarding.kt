@@ -74,8 +74,7 @@ fun WelcomeScreen(model: WalletModel) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { Logo(150) }
         Text("Kilowallet", style = MaterialTheme.typography.displayLarge, color = Purple)
         Text("BITCOIN BLAKE2b (BTC) WALLET", style = MaterialTheme.typography.titleLarge, color = TextSoft)
-        Explain("Self-custodial: your keys are made on this iPhone and never leave it. No account, no tracking. " +
-            "The app only talks to the Electrum server you choose.")
+        Explain("No account is required. This iPhone generates the recovery words for a new wallet. Keep them private, including any backups you export. Network features may contact services other than your selected Electrum server.")
         Panel {
             SectionLabel("Hot wallet")
             Explain("Create a wallet you can send from. Its recovery words are generated on THIS device and kept " +

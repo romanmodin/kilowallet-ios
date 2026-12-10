@@ -2431,7 +2431,7 @@
   "\nTrusted until now:\n{0}": "\nDe confiança fins ara:\n{0}",
   "TRUST NEW": "CONFIA EN EL NOU",
   "← back": "← enrere",
-  "Self-custodial: your keys are made on this iPhone and never leave it. No account, no tracking. The app only talks to the Electrum server you choose.": "Sense custòdia: les teves claus es creen en aquest iPhone i no en surten mai. Sense compte, sense rastreig. L'app només parla amb el servidor Electrum que triïs.",
+  "No account is required. This iPhone generates the recovery words for a new wallet. Keep them private, including any backups you export. Network features may contact services other than your selected Electrum server.": "No cal cap compte. Aquest iPhone genera les paraules de recuperació de la cartera nova. Mantén-les en privat, igual que les còpies de seguretat que exportis. Les funcions de xarxa poden contactar amb altres serveis a més del servidor Electrum seleccionat.",
   "Create a wallet you can send from. Its recovery words are generated on THIS device and kept in the iOS Keychain, unlocked only by Face ID, Touch ID or your passcode. Native SegWit (bc1q).": "Crea un moneder des del qual puguis enviar. Les seves paraules de recuperació es generen en AQUEST dispositiu i es desen al Clauer d'iOS, desbloquejades només amb Face ID, Touch ID o el teu codi. SegWit natiu (bc1q).",
   "New wallet · 12 words": "Moneder nou · 12 paraules",
   "New wallet · 24 words": "Moneder nou · 24 paraules",
