@@ -16,41 +16,21 @@
     "lnd": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
     "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
   },
+  "historicalMigrationReceiptSha256": "037b7ae187d2302ca80936621be955e59d2c249a50e0c874689d33717a99364a",
   "locales": {
-    "ca.json": "7ef7346ef9c6c224dc9e8fdf6d5500a2f62862d61025bb26ba0ba48064a60157",
-    "de.json": "04f414b20a18e7f656c1ef05ba9e2ae63d2a987da7c5616a143519e9dff78611",
-    "es.json": "c9e8d3335c7ada26f62f9ea78ef00de2e9ed2564bb2a19d0cac0fe3e8df49624",
-    "fr.json": "7f5d82de9944a04aad972538427c98e6d60ccd1586f232723eb7d972ffdec481",
-    "it.json": "b65038f096e45accfc1cb77d98407e8206853d77c2bc02f6edfdec4b40a54e86",
-    "pt.json": "20c3281132a6e749994c6b387d0cf50c15773fe88f153261318f47a21ed1201b",
-    "zh.json": "1043f8839b172db60a3b55831d26bef6d48f3bb2eca36ca11398404be71a4034"
+    "ca.json": "83d6feca52717aa4f6898bbd3609240f9cc13f49b49c08317430321817879dcc",
+    "de.json": "d773d3ddf98eacd2461f7ba33464e968b973fb60a096d859e41cb6009e20d8a4",
+    "es.json": "f98ef25097fa3f65ef3be312c5915a7dc211220bc0ac61e85f48aad196b79acd",
+    "fr.json": "1221f6bc692294fcee67c28bd03991ef73742bcf95f6f4ce994f826c9215e462",
+    "it.json": "411a47b280c285c23673f886d73b0b7416db111dc4fe39cd794480b63d54584c",
+    "pt.json": "f913bbde7019e18cb82bb71292d95e574ccf3845c94460d4793adf63c296559c",
+    "zh.json": "eb0d14012c9c308d8e3decbac3db8ba909c43a38213dc84077804bcf0d733a8f"
   },
-  "migrationReceiptSha256": "037b7ae187d2302ca80936621be955e59d2c249a50e0c874689d33717a99364a",
-  "nativeArtifacts": {
-    "release-build-log": {
-      "id": 15552279261,
-      "sha256": "c97ebfdd0f76f5687cc8fec438894695aa0588a6698114427de5778ab21bbd62"
-    },
-    "reports": {
-      "id": 15550170530,
-      "sha256": "939dbb588029dfb23ccfb96b250c9a6aa2af935c1f20c94a3789312ecad8d68c"
-    },
-    "screenshots": {
-      "id": 15548791817,
-      "sha256": "00e0576dc8c7804994f59702959a67b68d8c2dbcec7d346e641f11a04ef25fe4"
-    }
-  },
-  "nativeAttempt": 1,
-  "nativeCaseCount": 19,
-  "nativeCheckout": "efa5c967e6045ccb24a536aed423b92439c015f6",
-  "nativeJob": 142970442719,
-  "nativeReceiptSha256": "7546d6b1e8796284df01e9584c97d279bcc35b97ff9157d3af749534bf0911bc",
-  "nativeRun": 46738950625,
   "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
-  "productPR": 47,
-  "publisherBase": "e1ecbb7ad2d88afa06489c3965f2f6d92e6cb66c",
-  "publisherSourceCommit": "b23ff35679eb9e360c4287a6bd3fc60af8891d64",
-  "publisherTree": "1d96664e96875ba423b77e0b3dd4f845c298f1c4",
+  "productPR": 91,
+  "publisherBase": "b1eedff80a108ec608954aea400541492ef14947",
+  "publisherSourceCommit": "05dd1afa8b0b77b6e95704400b519cb743eed67e",
+  "publisherTree": "f0201bc9e98e34390d1beb0d2fa6e935c0cf967a",
   "scope": "public replacement review only",
   "unchangedSubmittedBuild": "30",
   "version": "1.0.0"
