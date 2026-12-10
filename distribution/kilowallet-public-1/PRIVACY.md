@@ -41,7 +41,7 @@ included in operating-system backups, but recovery words alone do not restore th
 includes the selected wallet name, loaded transaction history, amounts, labels/notes and the
 snapshot time. Hidden amounts are included after an explicit export confirmation. A protected
 temporary file is passed to the iOS share sheet; you choose the recipient or storage location.
-The app deletes its temporary copy after sharing/cancellation, or on next launch if interrupted.
+The app tries to delete its temporary CSV copy when the share sheet closes. On launch it also tries to remove any leftover CSV export folders.
 Copies saved or sent by you are outside the app's control. Exports do not contain recovery
 words, passphrases or public account keys. The last successful sync time is session-only.
 
@@ -72,6 +72,10 @@ Used PoDLE commitment history is stored in the selected wallet's local preferenc
 
 ## Wallet and node backups
 
-A password-protected .kab backup is distinct from a CSV export. It contains wallet recovery material and can include Ark data and a static Lightning channel backup. A separate Lightning move file can contain a live node's channel state. Anyone with the file and its password may be able to access funds. Backups saved or shared by the user are outside the app's control. Removing an on-chain wallet is not proof that all native node files, local copies or remote records were erased.
+A password-protected .kab backup contains wallet recovery material and can include Ark data and a static Lightning channel backup. A password-protected Lightning move file contains the node's keys and channel state. Keep these files and their passwords private. A separately exported static channel backup is encrypted with the node's keys. It records channels and peers for recovery; it does not contain the live state needed to keep those channels open.
+
+When you export one of these three files, the app writes a temporary copy with iOS file protection. You choose where to save a copy in the Files picker. The app tries to remove its temporary file when the picker reports a save or cancellation. If the app quits before that callback, the temporary file may remain on the phone. The launch cleanup for CSV exports does not cover these backup files. Copies you save to Files, a cloud provider or another destination remain there until you manage them separately.
+
+Removing an on-chain wallet is not proof that all native node files, local copies or remote records were erased.
 
 If you import a backup and later export another one before starting Lightning, the new encrypted file can include the static channel backup staged for that wallet. You choose where to save or share the file.
