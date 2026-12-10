@@ -2418,7 +2418,7 @@
   "\nTrusted until now:\n{0}": "\n此前信任的：\n{0}",
   "TRUST NEW": "信任新证书",
   "← back": "← 返回",
-  "Self-custodial: your keys are made on this iPhone and never leave it. No account, no tracking. The app only talks to the Electrum server you choose.": "自托管：你的密钥在这台 iPhone 上生成，永不离开它。无需账户，没有跟踪。应用只与你选择的 Electrum 服务器通信。",
+  "No account is required. This iPhone generates the recovery words for a new wallet. Keep them private, including any backups you export. Network features may contact services other than your selected Electrum server.": "无需账户。此 iPhone 会为新钱包生成恢复词。请妥善保管恢复词及导出的备份，不要与他人分享。网络功能除了连接你选择的 Electrum 服务器，还可能连接其他服务。",
   "Create a wallet you can send from. Its recovery words are generated on THIS device and kept in the iOS Keychain, unlocked only by Face ID, Touch ID or your passcode. Native SegWit (bc1q).": "创建一个可以发送的钱包。它的助记词在【这台】设备上生成，保存在 iOS 钥匙串中，只能用 Face ID、Touch ID 或你的密码解锁。原生 SegWit（bc1q）。",
   "New wallet · 12 words": "新钱包 · 12 个词",
   "New wallet · 24 words": "新钱包 · 24 个词",
