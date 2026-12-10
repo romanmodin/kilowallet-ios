@@ -160,6 +160,7 @@ for screen in welcome history create restore watch home simple lightning ln-star
   expected=""
   case "$screen" in
     welcome) expected="Restore from words" ;;
+    ark) expected="Before you use Ark" ;;
     pool-intro|pools|pool-round|pools@es|pool-round@zh|pool-v6|pool-v6@es) expected="Kilojoin" ;;
     pool-join) expected="Join" ;;
     pool-create|pool-create-v6) expected="Open a pool" ;;
