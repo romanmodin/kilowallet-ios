@@ -1,0 +1,534 @@
+{
+  "01-welcome.png": [
+    [
+      1290,
+      2796
+    ],
+    "53c32e6a451a5feeff4982669f9c6a675050e3ecd51b2bd4cf66a33ba396f885"
+  ],
+  "02-history.png": [
+    [
+      1290,
+      2796
+    ],
+    "69ed8a03203c814bc99453df338a8be97a3242a9cd6ac23f621593d1d9146b3e"
+  ],
+  "03-create.png": [
+    [
+      1290,
+      2796
+    ],
+    "d3f1027f251c42781824dc1bd1f426832074f6da3f93222a7bc32da8ae0578bc"
+  ],
+  "04-restore.png": [
+    [
+      1290,
+      2796
+    ],
+    "b7cddd88ab878299fb1469f1d19cc37fb9d77da92e516fe935ffb30a9023e831"
+  ],
+  "05-watch.png": [
+    [
+      1290,
+      2796
+    ],
+    "35ced400acb557e1be5c5eb334525a103126bbcac733af84d869f3e99ce3aac2"
+  ],
+  "06-home.png": [
+    [
+      1290,
+      2796
+    ],
+    "1b66b05d1c4c0acf9715f3ca2353e9875cf57789a65537052d0ae07c27461a03"
+  ],
+  "07-simple.png": [
+    [
+      1290,
+      2796
+    ],
+    "8754ffdc43657bcb64139415e7195786f75b75092fe1618fbbbcacc71cebba83"
+  ],
+  "08-lightning.png": [
+    [
+      1290,
+      2796
+    ],
+    "642cd494e62aedf15feff3922bcf4ba43699f46e73bd7347b4d4f7383c4b68d2"
+  ],
+  "09-ln-starting.png": [
+    [
+      1290,
+      2796
+    ],
+    "03577472040fb0bb7bbdb2dd42b4dc5dccec0bb8e198808669e0c10bf6b07317"
+  ],
+  "10-ln-running.png": [
+    [
+      1290,
+      2796
+    ],
+    "c847945024cc6ee2a9d844425479c4990faaef2c85cdae8f52efe35225463ddf"
+  ],
+  "11-ln-failed.png": [
+    [
+      1290,
+      2796
+    ],
+    "76c5628bb09c4a7a47d3e0ab0b0e8bb1836377a129b228eeb1577c87c9d38401"
+  ],
+  "12-ark.png": [
+    [
+      1290,
+      2796
+    ],
+    "10f5d8dd29539f3cfea59fd362a9354240a620968cdc24c1595e08e3a54af073"
+  ],
+  "13-locked.png": [
+    [
+      1290,
+      2796
+    ],
+    "ad70cbdfb8aa3bdd8aa1fb1f60155a6fee0d7218933d937f91529ead8847e621"
+  ],
+  "14-receive.png": [
+    [
+      1290,
+      2796
+    ],
+    "a70fdd32d2a9a76efc5003eaf619ebd8903f031cfe6005ef867e6c74bfd5378e"
+  ],
+  "15-send.png": [
+    [
+      1290,
+      2796
+    ],
+    "06157269fe875e51a24026aecf155ba30e75a50016034a8ecb717f52d9c58cbf"
+  ],
+  "16-review.png": [
+    [
+      1290,
+      2796
+    ],
+    "56cb0f56b9bd2568488a67ebb6d8e92c29c53b6103690371cfa311001ed7e5e3"
+  ],
+  "17-replace.png": [
+    [
+      1290,
+      2796
+    ],
+    "50a757d71a936c592a82312e47d7d7fc5b2f3f6d0736ba86f57d91ef49cb1afa"
+  ],
+  "18-settings.png": [
+    [
+      1290,
+      2796
+    ],
+    "5a830605e7c88976f2c4f3f11de09600033c02c362cf6a8e6e3a314126498595"
+  ],
+  "19-pool-intro.png": [
+    [
+      1290,
+      2796
+    ],
+    "c258a140940d96d3a4bafd2f56478937a9c28b98f4417e063d827efc7437d639"
+  ],
+  "20-pools.png": [
+    [
+      1290,
+      2796
+    ],
+    "61de90c9293b3ccc7f659f542c4c8d9f9e327ed7767e7d562feed6ab333d6de6"
+  ],
+  "21-pool-join.png": [
+    [
+      1290,
+      2796
+    ],
+    "68e554cfe1e6aa0c069ffa340e78196368aa19d68f926c5128708450a0092cc1"
+  ],
+  "22-pool-create.png": [
+    [
+      1290,
+      2796
+    ],
+    "f4d9fd0ff8789ec5571641d9b0943e274a3b3a6d81da8cf3bcfc08dd35a86bef"
+  ],
+  "23-pool-pay.png": [
+    [
+      1290,
+      2796
+    ],
+    "952c9eb8afe230791d9bbd4a0ff79377a267ae6cf40d7cdf2aab7c9bcfa7fbe4"
+  ],
+  "24-pool-round.png": [
+    [
+      1290,
+      2796
+    ],
+    "dda78a3ff7e9f4945f0447749e4822973edb354f8fba6284aea770eb568b6f28"
+  ],
+  "25-home-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "0529b8576f6a1d0b06c9e939e25dfa1eae3b372727a89510bde84888a597599a"
+  ],
+  "26-receive-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "9f21c19d1815fb4edbac19f02b7a389118df3856deed8ed18dd7372a54362063"
+  ],
+  "27-settings-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "c1dfc5980a895faff04271709d65d406e6de13da8bb84d4bf0387b698e6127da"
+  ],
+  "28-lightning-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "7fdafd469168eec85e3ed5123fbfad825b8c9d39226fecba705289a88b0f6de7"
+  ],
+  "29-ln-running-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "4e276df0e46854074ecf87c2b26ea22c66ec6b0f08d650559f797e2d6be17ded"
+  ],
+  "30-pools-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "ed8a5e049b100e7d67db4d5a588dfa2547bc7ba83a54efbea0c4e970c3f0319e"
+  ],
+  "31-pool-round-zh.png": [
+    [
+      1290,
+      2796
+    ],
+    "b30f526e58556eb6e9d323d36c79f9ccb4c21d43e16b35310bb791feaecfeffd"
+  ],
+  "32-home-zh.png": [
+    [
+      1290,
+      2796
+    ],
+    "8ba67af52315f536ef92cf9b53daae94f9043722bd721f9760cf9fa0d5ae4b2f"
+  ],
+  "33-dice.png": [
+    [
+      1290,
+      2796
+    ],
+    "f3ecb49acc9a32bcfee79be01403f61bc8e1a66f8b0da7aed9cc2e008ff83042"
+  ],
+  "34-backup.png": [
+    [
+      1290,
+      2796
+    ],
+    "ad1a5d324fff5089ceee90e678296674ee8bdb9eb3c1dafc69806e7e459df8aa"
+  ],
+  "35-cpfp.png": [
+    [
+      1290,
+      2796
+    ],
+    "1b9dc8f2771308a19d3f94206e9e5a6da83cf549473413e748a25b9208e69141"
+  ],
+  "36-receive-taproot.png": [
+    [
+      1290,
+      2796
+    ],
+    "f533c6dbd26ff5ec12df8db33c9775c2d00dcaf2522cab5d26e12a69b3a32c5b"
+  ],
+  "37-settings-taproot.png": [
+    [
+      1290,
+      2796
+    ],
+    "8382366f6db63c873be196e26874c8d91d03cc02816742f4b86cf7d817da2dcc"
+  ],
+  "38-pool-history.png": [
+    [
+      1290,
+      2796
+    ],
+    "457c6ce27b7c136b3bb6120ce6eaac2af28686e6d42c7fce03a7f45bacb109d0"
+  ],
+  "39-psbt.png": [
+    [
+      1290,
+      2796
+    ],
+    "b2644f78f027b84faa84006b8d05b437830a45578e408d1b93de413069275546"
+  ],
+  "40-immature.png": [
+    [
+      1290,
+      2796
+    ],
+    "540f229f72ef36a5dd8488ec1538fc40ad79b46b9330e1894c5dd136987f7210"
+  ],
+  "41-dice-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "e0c002cafbcf7c6d8286af48c9487d16c88e633436ea7d49a696dffbf7af5eef"
+  ],
+  "42-backup-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "b2dba3b9b118d1cce275dbb6155dcaa501aaa64313a9b3102c24c746092127ec"
+  ],
+  "43-pool-history-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "9272e4cb9376f9b8f498e3c5b3208187194166c966050b837b2d4fcc30d594ee"
+  ],
+  "44-psbt-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "613bcfa1cd0aa14eba5f0282e70a1fa3b849f179d8c46c85824465c263d5d5e2"
+  ],
+  "45-ark-ready.png": [
+    [
+      1290,
+      2796
+    ],
+    "ef1d426dace1558c905736e0196de69779857675a932c7a620394c41b2b206ba"
+  ],
+  "46-ark-ready-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "270505dc9910c0bd7224f97849593f0961f5ddaf0f72e2282d744bbb03be10cd"
+  ],
+  "47-ark-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "30b50a62b735d64554e2108f7057a44fba38d75ee01235660f1eb799487ece71"
+  ],
+  "48-ln-bridge.png": [
+    [
+      1290,
+      2796
+    ],
+    "48c4d6902772ee1e46266be995a231077ff24499d749c9749e9af41c13eaf2b2"
+  ],
+  "49-ln-move.png": [
+    [
+      1290,
+      2796
+    ],
+    "0ee7288a38abb73324f3b689ae001198deba2b6da847bdcf431af9e772ef3542"
+  ],
+  "50-settings-notify.png": [
+    [
+      1290,
+      2796
+    ],
+    "2d406262058c70b5c8219ee7f7f9c317f1b03f49082a643788b847ca420b4962"
+  ],
+  "51-ln-bridge-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "26e19874c7d03a0d7381131ff8af4accb82e8654123e5b55180fbf2cebc88b96"
+  ],
+  "52-ark-live.png": [
+    [
+      1290,
+      2796
+    ],
+    "4ed0a0d389111051fce3faebbb83ec42a5e938b6514f53fda2f88cc0d0fb6b9e"
+  ],
+  "53-tor-live.png": [
+    [
+      1290,
+      2796
+    ],
+    "f21efd52bb126882b749aa52d0969abe9899456cfc1079e9f053f14fdf6c7244"
+  ],
+  "54-tor-log.png": [
+    [
+      1290,
+      2796
+    ],
+    "9459c45e050439cce043d67289a2c84d85630b21dd2c1545fd77ff1efe955158"
+  ],
+  "55-ln-live.png": [
+    [
+      1290,
+      2796
+    ],
+    "51874c58461be4bf9ab7e1db13ed7f288db7f8e08851c94ecc3f022358adbbc6"
+  ],
+  "56-wallets.png": [
+    [
+      1290,
+      2796
+    ],
+    "40c5f4c3996c1ff1a72e8950a1fb4017813ba5a89d07a43689fefef564ae4ef3"
+  ],
+  "57-private.png": [
+    [
+      1290,
+      2796
+    ],
+    "57b4fafeae2418487339965ddda6e818558326280776c1c0a3fafc1a87d2acfd"
+  ],
+  "58-note.png": [
+    [
+      1290,
+      2796
+    ],
+    "d16df152c674337b56aab8ed1f5f67c166ea331a1c0caf33e0620170c556fc3c"
+  ],
+  "59-request.png": [
+    [
+      1290,
+      2796
+    ],
+    "82f6d64ae9c9aa46c3affe918298b9a775dac1f09355d3f953f7cf8a3b002552"
+  ],
+  "60-export.png": [
+    [
+      1290,
+      2796
+    ],
+    "6d3df5e304276bf186adc19e5d02d66fe970cf3113fdfbcfe7378c867abea511"
+  ],
+  "61-coins.png": [
+    [
+      1290,
+      2796
+    ],
+    "a6fcd964d5f7ffdf9676dde133ebe0911fcb8a9364520529db6ca658014fb918"
+  ],
+  "62-recipients.png": [
+    [
+      1290,
+      2796
+    ],
+    "e5d83995656818454c848bd0c9948b7e8dc067bd85de3218f69ccee8d891cf26"
+  ],
+  "63-filters.png": [
+    [
+      1290,
+      2796
+    ],
+    "574459d94c630ad7c22e6b07f201f11e2e4a6e998e5c55012ad5aa075fd18b89"
+  ],
+  "64-units.png": [
+    [
+      1290,
+      2796
+    ],
+    "024aeeab9eb471ea32b0b5402ea1823649c5ebb2b776f9aa32b43a379c69e659"
+  ],
+  "65-backup-check.png": [
+    [
+      1290,
+      2796
+    ],
+    "48ec5fb73e304ef0787a590d116fbb635a0e2afd1670344af78ec58994981c49"
+  ],
+  "66-pool-v6.png": [
+    [
+      1290,
+      2796
+    ],
+    "00e2a77132ce5993c154c55fe0262482f9add4859d4563d0e389bb68bbe22ce7"
+  ],
+  "67-pool-v6-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "4251997edea78ade5029a97d5dfb8214b59d9fd95dbd92caacc186697749c612"
+  ],
+  "68-pool-create-v6.png": [
+    [
+      1290,
+      2796
+    ],
+    "f4d9fd0ff8789ec5571641d9b0943e274a3b3a6d81da8cf3bcfc08dd35a86bef"
+  ],
+  "69-jb-send.png": [
+    [
+      1290,
+      2796
+    ],
+    "a4b7766245bd2495235808a17238873366b5299e2dbd2c4df30057caabd64bf0"
+  ],
+  "70-jb-plan.png": [
+    [
+      1290,
+      2796
+    ],
+    "cb88d6133cf4057474258c301ea8f4629195e759e940c50084e6cc53a2570b93"
+  ],
+  "71-jb-progress.png": [
+    [
+      1290,
+      2796
+    ],
+    "82a83bed59e09615e7f9656d6a23760d362be687fce4106349f1454b8500d6a3"
+  ],
+  "72-jb-sent.png": [
+    [
+      1290,
+      2796
+    ],
+    "04d072d5cc19256b261be641f27e535b80d19130962abcef2c1694de07f5ef2c"
+  ],
+  "73-jb-failed.png": [
+    [
+      1290,
+      2796
+    ],
+    "2fac97056b996fc65c276b4a5e0c269ddf1a2bec6fba121fd5e8770ad4921b38"
+  ],
+  "74-jb-send-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "cc0fbcda5af898e314de66ce89ac1f7a0cee9ada01c96030cd356c948990b862"
+  ],
+  "75-jb-plan-es.png": [
+    [
+      1290,
+      2796
+    ],
+    "502a714c94223f47a10b2aeb2b2f68322d3afa46fe33d92978f5d15c1e447dd6"
+  ],
+  "76-jb-sent-zh.png": [
+    [
+      1290,
+      2796
+    ],
+    "2e6e7559d6bac5c7642c4c517b5c3866d21000170d6cf252b7eaeefb56d6e9c0"
+  ]
+}

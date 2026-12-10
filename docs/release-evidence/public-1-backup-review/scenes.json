@@ -1,0 +1,398 @@
+{
+  "events": 340,
+  "polls": {
+    "ark": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ark-live": {
+      "Compose UI started": 2,
+      "ready": 37,
+      "startup selected exact case": 2
+    },
+    "ark-ready": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ark-ready@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ark@es": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "backup": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "backup-check": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "backup@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "coins": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 1
+    },
+    "cpfp": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "create": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "dice": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "dice@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "export": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "filters": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "history": {
+      "Compose UI started": 7,
+      "ready": 6,
+      "startup selected exact case": 3
+    },
+    "home": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "home@es": {
+      "Compose UI started": 2,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "home@zh": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "immature": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "jb-failed": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "jb-plan": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "jb-plan@es": {
+      "Compose UI started": 1,
+      "ready": 3,
+      "startup selected exact case": 3
+    },
+    "jb-progress": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "jb-send": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "jb-send@es": {
+      "Compose UI started": 1,
+      "ready": 3,
+      "startup selected exact case": 2
+    },
+    "jb-sent": {
+      "Compose UI started": 2,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "jb-sent@zh": {
+      "Compose UI started": 3,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "lightning": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "lightning@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ln-bridge": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ln-bridge@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ln-failed": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ln-live": {
+      "Compose UI started": 2,
+      "ready": 1132,
+      "startup selected exact case": 2
+    },
+    "ln-move": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "ln-running": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "ln-running@es": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "ln-starting": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "locked": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "note": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-create": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-create-v6": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-history": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-history@es": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "pool-intro": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-join": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-pay": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-round": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pool-round@zh": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "pool-v6": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 3
+    },
+    "pool-v6@es": {
+      "Compose UI started": 2,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "pools": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "pools@es": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "private": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "psbt": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "psbt@es": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "receive": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "receive-taproot": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "receive@es": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "recipients": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "replace": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "request": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "restore": {
+      "Compose UI started": 2,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "review": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "send": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "settings": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "settings-notify": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "settings-taproot": {
+      "Compose UI started": 1,
+      "ready": 2,
+      "startup selected exact case": 2
+    },
+    "settings@es": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "simple": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "tor-live": {
+      "Compose UI started": 2,
+      "ready": 28,
+      "startup selected exact case": 2
+    },
+    "tor-log": {
+      "Compose UI started": 2,
+      "ready": 11,
+      "startup selected exact case": 3
+    },
+    "units": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 2
+    },
+    "wallets": {
+      "Compose UI started": 2,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "watch": {
+      "Compose UI started": 1,
+      "ready": 1,
+      "startup selected exact case": 3
+    },
+    "welcome": {
+      "Compose UI started": 4,
+      "ready": 1,
+      "startup selected exact case": 16
+    }
+  },
+  "screens": 76,
+  "visibleChecks": 36,
+  "welcomeDisclosure": {
+    "archiveSha256": "d7703a27917913ccbc8357e5365b114ea7cbb76885b9c88ab2986c1d18905501",
+    "attempt": 1,
+    "englishRendered": true,
+    "frameSha256": "53c32e6a451a5feeff4982669f9c6a675050e3ecd51b2bd4cf66a33ba396f885",
+    "head": "05dd1afa8b0b77b6e95704400b519cb743eed67e",
+    "job": 149494625674,
+    "physicalInstallTest": false,
+    "run": 48642232546,
+    "screenshotArtifact": 16462642920
+  }
+}

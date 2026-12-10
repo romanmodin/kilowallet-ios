@@ -1,0 +1,29 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 16466103255,
+      "sha256": "8b5628d6a4c10a7aa5da5763e75ed7f655c7a6af6de695d473b1bac266c2b5d4"
+    },
+    "reports": {
+      "id": 16462917137,
+      "sha256": "e3459b4abdabd58f9e9b6f29a23d3dbac5363d68116f24aa6614e9e3c9208c5b"
+    },
+    "screenshots": {
+      "id": 16462642920,
+      "sha256": "d7703a27917913ccbc8357e5365b114ea7cbb76885b9c88ab2986c1d18905501"
+    }
+  },
+  "attempt": 1,
+  "base": "b1eedff80a108ec608954aea400541492ef14947",
+  "checkout": "160fefff6be21e32ea259b6aa195a2b45fe06a90",
+  "head": "05dd1afa8b0b77b6e95704400b519cb743eed67e",
+  "job": 149494625674,
+  "jobLogSha256": "04c6348f57fbbb28771c5e2f4da5ff869fe3b0fd603904aaa59ce2df95cec2f9",
+  "pr": 91,
+  "requiredIosCasesPassed": 35,
+  "run": 48642232546,
+  "sceneEvidenceSha256": "085ed69adbfe4665bb3047496e895643716c93bd92f406cfcbfe8e937a9b229e",
+  "signingApproved": false,
+  "tree": "f0201bc9e98e34390d1beb0d2fa6e935c0cf967a",
+  "unsignedDeviceBuild": "success"
+}
