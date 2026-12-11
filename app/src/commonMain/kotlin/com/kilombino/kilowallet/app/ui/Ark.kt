@@ -165,7 +165,6 @@ fun ArkTab(model: WalletModel, state: UiState, platform: AppPlatform) {
             if (fig.activity.isNotEmpty()) ArkHistory(fig.activity, fig.balance?.spendable, hide, state)
             ArkWordsPanel(model)
             ArkEmergencyPanel(ark)
-            ArkEngineLog(ark)
             ArkIphonePanel()
             ArkWarnings()
             LinkText("turn Ark off on this phone", color = TextFaint) { ark.turnOff() }
@@ -917,24 +916,6 @@ private fun ArkEmergencyPanel(ark: ArkModel) {
                 }
             }
             LinkText("refresh") { scope.launch { reload() } }
-        }
-    }
-}
-
-/** Copy the end of the Ark engine's log, for when a renewal or payment fails without saying why. */
-@Composable
-private fun ArkEngineLog(ark: ArkModel) {
-    val clipboard = LocalClipboardManager.current
-    val scope = rememberCoroutineScope()
-    Panel(accent = ArkRed) {
-        SectionLabel("Engine log", ArkRed)
-        Explain("If a renewal or payment fails, share this with whoever helps you: it says why. It shows coin ids and amounts, never your words.")
-        SecondaryButton("COPY ENGINE LOG", Modifier.fillMaxWidth(), color = ArkRed) {
-            scope.launch {
-                val log = withContext(ioDispatcher) { Ark.engineLogTail() }
-                if (log.isNullOrBlank()) ark.say("The Ark engine has not written a log yet.")
-                else { clipboard.setText(AnnotatedString(log)); ark.say("Copied the engine log.") }
-            }
         }
     }
 }
