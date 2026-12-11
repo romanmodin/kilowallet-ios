@@ -28,6 +28,8 @@ Using RPC does not route every app service through that node. Kilojoin and JoinB
 
 Camera access is requested for QR scanning. The reviewed app decodes QR content locally; no image-upload path was identified. Paste/copy actions use the system clipboard. Avoid copying recovery secrets to the clipboard. Explorer and website links open only after you tap them; those sites apply their own privacy practices.
 
+Ark reads a local engine log to diagnose rejected renewals. The log may contain coin identifiers and amounts. The Ark screen does not offer to copy that log to the clipboard.
+
 ## Analytics and deletion
 
 No first-party analytics, advertising or crash-reporting endpoint was identified in the reviewed app source. This statement does not cover operating-system diagnostics or independent server/website behavior. Removing a wallet deletes its Keychain secret, transaction labels/notes, saved recipients, frozen output policy, backup-check time and active wallet identity; retained server pins and per-wallet public progress/pending-transaction records support safe recovery and are not a promise of full local-data erasure. Back up your recovery words before removal.
