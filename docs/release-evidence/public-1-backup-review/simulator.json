@@ -1,0 +1,29 @@
+{
+  "appInventory": {
+    "desktop": 135,
+    "iosX64": 108
+  },
+  "artifacts": {
+    "reports": {
+      "id": 16567008256,
+      "sha256": "fdd954e34153eb948e84871f438af3b9018dfe803f68213b5663e030ce6c786a"
+    },
+    "screenshots": {
+      "id": 16567191388,
+      "sha256": "b84c556efd05e824c02660ac7cdef62b7fa31c4b78264c71c4835fd9149e6380"
+    }
+  },
+  "attempt": 1,
+  "focusedCases": 35,
+  "frames": 76,
+  "head": "7da414f52338140d0c1c60172f34bff037ccd214",
+  "migrationCases": 21,
+  "passing": {
+    "desktop": 135,
+    "iosX64": 220
+  },
+  "run": 48836954677,
+  "scope": "unsigned simulator and desktop results; native Release completion is separate",
+  "screenIndexSha256": "eb50256f904cdcfea6907363452917bc6fc858dda5ddaa7c5a199f953ff52562",
+  "tree": "359b9ab84197a5cb7c1c41d6f5cc7f0f9ba690f3"
+}
