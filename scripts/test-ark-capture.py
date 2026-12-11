@@ -21,12 +21,18 @@ DATA=$1
 base=$2
 screen=$2
 limit=2
+failures=0
 capture_failure_diagnostics() { echo "capture:$1"; }
 sleep() { :; }
 """ + CLEAN + """
 if [ "$3" = 1 ]; then touch "$DATA/Documents/kw-ready-failure-ark-activation"; fi
 if [ "$4" = 1 ]; then touch "$DATA/Documents/kw-ready-$base"; fi
-""" + LOOP
+for fixture in first second; do
+  if [ "$fixture" = second ]; then echo "next screen"; continue; fi
+""" + LOOP + """
+  echo "normal capture"
+done
+""" + SCRIPT.splitlines()[-1]
             return subprocess.run(["bash", "-c", script, "test", tmp, base, str(int(fail)), str(int(ready))],
                                   text=True, capture_output=True)
 
@@ -42,6 +48,8 @@ if [ "$4" = 1 ]; then touch "$DATA/Documents/kw-ready-$base"; fi
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("capture:activation", result.stdout)
             self.assertNotIn("ready after", result.stdout)
+            self.assertNotIn("normal capture", result.stdout)
+            self.assertIn("next screen", result.stdout)
 
     def test_other_screens_ignore_ark_marker(self):
         self.assertEqual(self.run_case(base="restore", fail=True, ready=True).returncode, 0)

@@ -145,7 +145,9 @@ for screen in welcome history create restore watch home simple lightning ln-star
     if [ "$base" = ark-live ] && [ -f "$DATA/Documents/kw-ready-failure-ark-activation" ]; then
       echo "$screen: Ark activation failed before backup verification"
       capture_failure_diagnostics activation
-      exit 1
+      # Keep this run failed, but collect evidence for independent screens.
+      failures=$((failures + 1))
+      continue 2
     fi
     [ -f "$DATA/Documents/kw-ready-$base" ] && break
     for f in "$DATA"/Documents/kw-ready-shot-*; do
