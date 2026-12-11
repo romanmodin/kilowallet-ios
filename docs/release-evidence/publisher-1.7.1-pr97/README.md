@@ -1,0 +1,3 @@
+This receipt identifies the unsigned iPhone Release build and simulator evidence for publisher PR #97. To verify it, compare the product tree with the recorded merge checkout, hash the seven source inputs at the product commit, and match each downloaded Actions ZIP against its recorded ID and SHA-256. The job log is hashed as downloaded, before decoding. No logs, screenshots or wallet data are included here.
+
+The simulator used synthetic wallets. The separate live scan requiring an approved Electrum certificate was skipped. This evidence does not establish a signed upgrade on a physical iPhone, an Apple build reservation, or TestFlight availability. Native Ark log isolation, Lightning scan recovery and interrupted swap recovery remain open.
