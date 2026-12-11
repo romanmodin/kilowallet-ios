@@ -13,5 +13,5 @@ The wallet uses the device Keychain and local authentication. Users can delibera
 ## Publisher checks before submitting
 - Use the exact qualified signed 1.0 build, actual device screenshots and the current App Store record. Supply only verified review/demo material. TestFlight approval is separate from public approval.
 - Review the bridge, relay, watchtower, price and Ark disclosures in PRIVACY.md. Never reuse the 0.4 privacy responses without checking the 1.0 data flows.
-- Non-exempt encryption is declared in the app. Check the actual compliance status for this build and applicable territories. Do not assert Apple has approved a declaration until it has.
+- For build 30, App Store Connect records `usesNonExemptEncryption: false`. See [the publisher’s U.S. questionnaire record](EXPORT_COMPLIANCE.md). Before submitting a replacement, verify its packaged Info.plist, cryptographic components, territories and App Store Connect build record; do not carry forward a legal determination from build 30.
 - Historical 0.4.1 notes are retained separately; they do not describe this release.
