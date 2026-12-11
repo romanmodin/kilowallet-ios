@@ -47,6 +47,10 @@ class WalletModelTest {
         var probeError = false
         var deleteError: String? = null
         var unlock: ((String?, String?) -> Unit)? = null
+        var broadcastAttempts = 0
+        var dropPending = false
+        var rejectFlush = false
+        var dropChange = false
         var catalogWrites = 0
         var failCatalogWriteAt: Int? = null
         var connections = 0
@@ -64,8 +68,11 @@ class WalletModelTest {
             override fun delete(walletId: String): String? { deletedIds += walletId; if (deleteError == null) { secrets.remove(walletId); saved = null }; return deleteError }
         }
         override val prefs = object : Prefs {
+            override fun flush() { check(!rejectFlush) { "Synthetic unavailable storage" } }
             override fun get(key: String) = values[key]
             override fun put(key: String, value: String?) {
+                if (dropChange && key.startsWith("addresses.v1.")) return
+                if (dropPending && key.startsWith("pending.") && value != null) return
                 if (key == WalletCatalog.KEY && ++catalogWrites == failCatalogWriteAt) error("Simulated metadata failure")
                 if (value == null) values.remove(key) else values[key] = value
             }
@@ -82,6 +89,7 @@ class WalletModelTest {
                         requests.addLast(request)
                         if (request["method"]!!.jsonPrimitive.content == "blockchain.transaction.broadcast") {
                             val raw = request["params"]!!.jsonArray[0].jsonPrimitive.content
+                            broadcastAttempts++
                             check(values.values.contains(raw)) { "Transaction must be saved before broadcast" }
                             sent += raw
                         }
@@ -471,7 +479,107 @@ class WalletModelTest {
         assertEquals(zpub, model.state.value.zpub)
         assertNotNull(model.state.value.message)
     }
-    @Test fun lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction() = checkModel { model, p ->
+    @Test fun pendingIsolationAfterUpgradeAndWalletSwitch() = journalUpgrade("switch")
+    @Test fun pendingChangedBeforeRetryAfterUpgrade() = journalUpgrade("before")
+    @Test fun pendingChangedWhileRetryQueuedAfterUpgrade() = journalUpgrade("queued")
+    @Test fun pendingCorruptAfterUpgradeKeepsDeletionGuard() = journalUpgrade("corrupt")
+    @Test fun pendingLostReceiptThenSuccessfulRetryAfterSwitch() = journalUpgrade("ack")
+    @Test fun pendingReplacementDuringAcknowledgementSurvives() = journalUpgrade("changedAck")
+    @Test fun pendingRetryAfterSwitchRejectsUnavailableStorage() = journalUpgrade("flush")
+    private fun journalUpgrade(mode: String) = checkModel { old, p ->
+        mockLostReceipt(p)
+        old.close(); advanceUntilIdle()
+        val one = Signer.accountZpub(words, "")
+        val two = Signer.accountZpub(words, "second")
+        val c = WalletCatalog(p.prefs)
+        val a = c.candidate("Everyday", WalletKind.HOT, one)
+        c.begin(a); c.finish()
+        val b = c.candidate("Savings", WalletKind.HOT, two)
+        c.begin(b); c.finish()
+        p.secrets[a.id] = encodeSecret(words, "")
+        p.secrets[b.id] = encodeSecret(words, "second")
+        val secrets = p.secrets.toMap()
+        val coin = "ab".repeat(32) + ":0"
+        FrozenCoins(p.prefs).set(two, coin, true)
+        repeat(4) { AddressBook(p.prefs).reserve(one, 1, it) }
+        repeat(8) { AddressBook(p.prefs).reserve(two, 1, it) }
+        val raw = "0200000001" + "00".repeat(32) + "ffffffff00ffffffff01e803000000000000015100000000"
+        val other = raw.replace("e80300","e90300")
+        assertNotEquals(TxParse.txid(TxParse.parse(raw)), TxParse.txid(TxParse.parse(other)))
+        p.values["pending."+one] = other
+        p.values["pending."+two] = if (mode=="corrupt") "malformed" else raw
+        val d = StandardTestDispatcher(testScheduler)
+        val w = WalletModel(p,d,d)
+        try {
+            advanceUntilIdle()
+            w.go(Screen.Send)
+            val shown = assertIs<SendPhase.Pending>(w.state.value.send)
+            assertEquals(b.id, w.state.value.walletId)
+            assertEquals(setOf(coin),w.state.value.frozenCoins)
+            w.deleteWallet(); advanceUntilIdle()
+            assertTrue(p.deletedIds.isEmpty())
+            if (mode in listOf("ack","changedAck","flush")) {
+                w.selectWallet(a.id); advanceUntilIdle()
+                w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(shown,w.state.value.send)
+                if (mode=="flush") p.rejectFlush=true
+                w.retryPendingSend(); advanceUntilIdle()
+                assertEquals(if(mode=="flush") 0 else 1,p.broadcastAttempts)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(raw,p.values["pending."+two])
+                p.rejectFlush=false
+                if(mode!="flush") {
+                    val original=p.reply!!
+                    p.reply={ q ->
+                        val reply=original(q)
+                        if(mode=="changedAck" && q["method"]!!.jsonPrimitive.content=="blockchain.transaction.broadcast") {
+                            p.values["pending."+two]=other
+                        }
+                        reply
+                    }
+                    w.retryPendingSend(); advanceUntilIdle()
+                    assertEquals(listOf(raw,raw),p.sent)
+                    assertEquals(if(mode=="changedAck") other else null,p.values["pending."+two])
+                    if (mode=="changedAck") {
+                        w.deleteWallet(); advanceUntilIdle()
+                        assertTrue(p.deletedIds.isEmpty())
+                        w.selectWallet(a.id); advanceUntilIdle()
+                        w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                        assertEquals(TxParse.txid(TxParse.parse(other)),assertIs<SendPhase.Pending>(w.state.value.send).txid)
+                        assertEquals(2,p.broadcastAttempts)
+                    }
+                }
+                assertEquals(setOf(coin), w.state.value.frozenCoins)
+            } else if (mode=="switch") {
+                w.selectWallet(a.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(a.id,w.state.value.walletId)
+                assertTrue(w.state.value.frozenCoins.isEmpty())
+                assertEquals(TxParse.txid(TxParse.parse(other)),assertIs<SendPhase.Pending>(w.state.value.send).txid)
+                w.selectWallet(b.id); advanceUntilIdle(); w.go(Screen.Send)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(setOf(coin),w.state.value.frozenCoins)
+                w.retryPendingSend(); w.selectWallet(a.id); advanceUntilIdle()
+                assertEquals(b.id,w.state.value.walletId)
+                assertEquals(listOf(raw),p.sent)
+                assertEquals(raw,p.values["pending."+two])
+            } else {
+                if (mode=="before") p.values["pending."+two] = other
+                w.retryPendingSend()
+                if (mode=="queued") p.values["pending."+two] = other
+                advanceUntilIdle()
+                assertEquals(0,p.broadcastAttempts)
+                assertEquals(shown,w.state.value.send)
+                assertEquals(if (mode=="corrupt") "malformed" else other,p.values["pending."+two])
+            }
+            assertEquals(other,p.values["pending."+one])
+            assertEquals(4,AddressBook(p.prefs).next(one,1))
+            assertEquals(8,AddressBook(p.prefs).next(two,1))
+            assertEquals(secrets,p.secrets)
+            assertEquals(0,p.loadCalls)
+        } finally { w.close(); advanceUntilIdle() }
+    }
+
+    private fun mockLostReceipt(p: FakePlatform) {
         p.reply = { q -> when (q["method"]!!.jsonPrimitive.content) {
             "server.version" -> buildJsonArray { add("test"); add("1.4") }
             "blockchain.headers.subscribe" -> buildJsonObject { put("height", 976086); put("hex", "000000a0700c8b9690014507c6c277900d743ac3ed6d814f90772d060000000000000000670caeac2404c80798669b242623ea7310be8f47166168e9734baab9dec80446b2c2c66a2ad80019be9815dad0f4b1da0000000000000000b10cf8578500000000000000b2c2c66a7501000000000000000000000000000000000000d6e40e000000000000000000000000000000000000000000000000000000000000000000") }
@@ -483,6 +591,42 @@ class WalletModelTest {
             "blockchain.scripthash.get_history" -> JsonArray(emptyList())
             else -> error("Unexpected mock request")
         } }
+    }
+
+    @Test fun journalFlushFailurePreventsBroadcastAndRetry() = checkJournalFailure(false)
+    @Test fun journalDroppedWritePreventsBroadcastAndRetry() = checkJournalFailure(true)
+    @Test fun journalDroppedChangePreventsBroadcast() = checkJournalFailure(false, true)
+    private fun checkJournalFailure(drop: Boolean, change: Boolean = false) = checkModel { model, p ->
+        mockLostReceipt(p)
+        model.setUpDemo("review"); advanceUntilIdle()
+        p.dropPending = drop
+        p.dropChange = change
+        p.rejectFlush = !drop && !change
+        model.confirmSend()
+        p.unlock!!(encodeSecret(words, ""), null)
+        advanceUntilIdle()
+
+        val before = p.broadcastAttempts
+        model.retryPendingSend()
+        advanceUntilIdle()
+        assertEquals(0, before)
+        assertEquals(0, p.broadcastAttempts)
+        if (change) {
+            assertNull(p.values["pending." + model.state.value.zpub!!])
+            return@checkModel
+        }
+        assertEquals(1, AddressBook(p.prefs).next(model.state.value.zpub!!, 1))
+        if (!drop) {
+            val original = assertNotNull(p.values["pending." + model.state.value.zpub!!])
+            p.rejectFlush = false
+            model.retryPendingSend()
+            advanceUntilIdle()
+            assertEquals(listOf(original), p.sent)
+        }
+    }
+
+    @Test fun lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction() = checkModel { model, p ->
+        mockLostReceipt(p)
         model.setUpDemo("review"); advanceUntilIdle()
         // Persist the demo public identity to exercise process restart; never real seed material.
         p.values["wallet.kind"] = "HOT"
