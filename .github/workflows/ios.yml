@@ -51,6 +51,8 @@ jobs:
         run: |
           python3 scripts/test-runtime-check.py
           python3 scripts/test-ui-startup.py
+          python3 scripts/test-ark-capture.py
+          python3 scripts/test-ark-demo-diagnostics.py
 
       - name: Unit tests (JVM and iOS simulator)
         run: ./gradlew :core:jvmTest :core:iosX64Test :app:desktopTest :app:iosX64Test --stacktrace

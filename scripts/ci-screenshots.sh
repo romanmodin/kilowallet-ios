@@ -62,8 +62,13 @@ capture_restore_trace() {
   fi
 }
 
+capture_ark_demo_summary() {
+  python3 scripts/ark-demo-diagnostics.py "$DATA" > screenshots-logs/ark-live.engine-summary.json
+}
+
 capture_failure_diagnostics() {
   local phase="$1"
+  if [ "$base" = ark-live ]; then capture_ark_demo_summary; fi
   capture_restore_trace
   xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
   local pid
@@ -222,11 +227,7 @@ for screen in welcome history create restore watch home simple lightning ln-star
     [ -f "$TLOG" ] && cp "$TLOG" "screenshots-logs/tor-$name.log" && tail -15 "screenshots-logs/tor-$name.log" || echo "no Tor log at $TLOG"
     grep "KW " "screenshots-logs/$name.log" || true ;;
   esac
-  if [ "$base" = ark-live ]; then
-    ALOG="$DATA/Library/Application Support/ark/debug.log"
-    [ -f "$ALOG" ] && cp "$ALOG" screenshots-logs/ark-live.log && grep -viE 'mnemonic|seed|passphrase' screenshots-logs/ark-live.log | tail -25 || echo "no Ark log at $ALOG"
-    ls -la "$DATA/Library/Application Support/ark" || true
-  fi
+  if [ "$base" = ark-live ]; then capture_ark_demo_summary; fi
 done
 ls -la "$OUT"
 
