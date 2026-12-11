@@ -769,7 +769,7 @@ object Ark {
                 null -> return "Renewal requested; it completes in a coming round."
                 else -> {
                     val bad = rejectedSince(start).filter { it in todo }
-                    if (bad.isEmpty()) error("The renewal round failed. SHARE ENGINE LOG (below) says why.")
+                    if (bad.isEmpty()) error("The renewal round failed.")
                     refused += bad; setRejected(rejected() + bad)
                     todo = todo - bad.toSet()
                     if (todo.isEmpty()) {
@@ -781,7 +781,7 @@ object Ark {
                 }
             }
         }
-        error("The renewal kept failing. SHARE ENGINE LOG (below) says why.")
+        error("The renewal kept failing.")
     }
 
     /** What renewing every coin costs now: the round fee, and what the new coin holds. */
