@@ -2,7 +2,7 @@
 
 This version upgrades the existing Kilowallet app. It manages Bitcoin on the BLAKE2b chain (XBT). It does not display or spend the user's on-chain SHA-256 Bitcoin balance. No account or sign-in is required.
 
-To inspect the wallet without funding it, create an empty spending wallet. The home screen includes on-chain, Kilojoin, Lightning and Ark views. Alternatively, add the public BIP-84 test-vector account below as a watch-only wallet; this does not enable signing, Lightning or Ark. No reviewer needs to provide recovery words or make a purchase.
+To inspect the wallet without funding it, create an empty spending wallet. The home screen includes on-chain, Kilojoin, Lightning and Ark views. Alternatively, on the English welcome screen, tap **Watch a zpub**, paste the public test key below into **zpub / ypub / xpub**, then tap **Watch**. This imports a watch-only account without recovery words or permission to sign. Do not send funds to this public test account. No reviewer needs to provide recovery words or make a purchase.
 
 Public watch-only test key: `zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs`
 
