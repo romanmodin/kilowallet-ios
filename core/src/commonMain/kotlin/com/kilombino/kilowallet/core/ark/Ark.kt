@@ -769,7 +769,7 @@ object Ark {
                 null -> return "Renewal requested; it completes in a coming round."
                 else -> {
                     val bad = rejectedSince(start).filter { it in todo }
-                    if (bad.isEmpty()) error("The renewal round failed. SHARE ENGINE LOG (below) says why.")
+                    if (bad.isEmpty()) error("The renewal round failed.")
                     refused += bad; setRejected(rejected() + bad)
                     todo = todo - bad.toSet()
                     if (todo.isEmpty()) {
@@ -781,7 +781,7 @@ object Ark {
                 }
             }
         }
-        error("The renewal kept failing. SHARE ENGINE LOG (below) says why.")
+        error("The renewal kept failing.")
     }
 
     /** What renewing every coin costs now: the round fee, and what the new coin holds. */
@@ -959,11 +959,8 @@ object Ark {
             .minOrNull()?.let { it - tip }
     }.getOrNull()
 
-    /**
-     * The end of the Ark engine's own log (debug.log in its folder), to share when something fails.
-     * It names coins and amounts, never the words; any line that mentions them is dropped anyway.
-     */
-    fun engineLogTail(maxBytes: Int = 48_000): String? = host.tail("${host.dir}/debug.log", maxBytes)
+    // Internal renewal diagnostics only. A process-wide engine log must not be exported.
+    private fun engineLogTail(maxBytes: Int): String? = host.tail("${host.dir}/debug.log", maxBytes)
         ?.lines()?.drop(1)
         ?.filterNot { it.contains("mnemonic", true) || it.contains("seed", true) || it.contains("passphrase", true) }
         ?.joinToString("\n")
