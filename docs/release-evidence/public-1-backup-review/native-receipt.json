@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 16571704498,
+      "sha256": "eeba9981f043ae7fd5f5073aad961cb62d2cbfd6d56290c3442767ccd8a202ec"
+    },
+    "reports": {
+      "id": 16567008256,
+      "sha256": "fdd954e34153eb948e84871f438af3b9018dfe803f68213b5663e030ce6c786a"
+    },
+    "screenshots": {
+      "id": 16567191388,
+      "sha256": "b84c556efd05e824c02660ac7cdef62b7fa31c4b78264c71c4835fd9149e6380"
+    }
+  },
+  "attempt": 1,
+  "base": "a365811655b8af34e3cf77911a9e30c2988dd925",
+  "checkout": "5bed16abe30cc6747cf5d43840c4b6938cd5ba63",
+  "head": "7da414f52338140d0c1c60172f34bff037ccd214",
+  "job": 150166206118,
+  "logSha256": "2549b52ed450452fb41f90dd3b0b168a5e96b16a417c5986b2c9b6f366d3e384",
+  "namedMigrationReceipt": "ad3c573a9e3912abbcca214c11e10a1b4f4deceec6c82f3731bd0259b8314a99",
+  "run": 48836954677,
+  "tree": "359b9ab84197a5cb7c1c41d6f5cc7f0f9ba690f3",
+  "unsigned": true
+}
