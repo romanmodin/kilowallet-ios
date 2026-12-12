@@ -59,7 +59,17 @@ internal class WalletCatalog(private val prefs: Prefs) {
         }.toString()
     }
 
-    private fun save(next: CatalogState) { prefs.put(KEY, encode(next)); value = next }
+    private fun save(next: CatalogState, checkpoint: Boolean = false) {
+        val encoded = encode(next)
+        prefs.put(KEY, encoded)
+        if (checkpoint) {
+            // Seed storage and wallet metadata are separate stores. Confirm our journal
+            // before touching the seed or reporting that the new wallet is ready.
+            prefs.flush()
+            check(prefs.get(KEY) == encoded) { "Wallet storage is unavailable. Restart the app." }
+        }
+        value = next
+    }
 
     fun candidate(name: String, kind: WalletKind, zpub: String): WalletInfo {
         require(value.pending == null) { "Wallet setup is unfinished. Restart the app to recover it." }
@@ -67,10 +77,10 @@ internal class WalletCatalog(private val prefs: Prefs) {
         require(value.wallets.none { idFor(it.zpub) == idFor(zpub) }) { "This wallet is already added. Select it from Wallets." }
         return WalletInfo(idFor(zpub), cleanName(name), kind, zpub)
     }
-    fun begin(wallet: WalletInfo) { save(value.copy(pending = wallet)) }
+    fun begin(wallet: WalletInfo) { save(value.copy(pending = wallet), checkpoint = true) }
     fun finish(select: Boolean = true) {
         val wallet = value.pending ?: return
-        save(CatalogState(value.wallets + wallet, if (select) wallet.id else value.active ?: wallet.id))
+        save(CatalogState(value.wallets + wallet, if (select) wallet.id else value.active ?: wallet.id), checkpoint = true)
     }
     fun abort() { save(value.copy(pending = null)) }
     fun addWatch(wallet: WalletInfo) { save(CatalogState(value.wallets + wallet, wallet.id)) }
