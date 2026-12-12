@@ -1,0 +1,36 @@
+{
+  "artifacts": {
+    "release-build-log": [
+      16629615374,
+      "c309c3e7dcce49e9f92c0240b6da8d7121f88f07ae4b4c6e8266bdff802ec859"
+    ],
+    "reports": [
+      16627255314,
+      "e76c2ff9c206e4512a5125ad84f9977fbd25798c528a8f7ff8b78184ed8c2a12"
+    ],
+    "screenshots": [
+      16627111906,
+      "c916403529e0270bd55ec5938f7fee89e59c7ba294f303a3d399c4058783ed96"
+    ]
+  },
+  "attempt": 1,
+  "base": "3343be0e8f5614ee720fbcc78170c2f07228b727",
+  "head": "7913de6f29ad8ae289cd39534d815daca3f24e01",
+  "inputSha256": {
+    ".github/workflows/ios.yml": "e09da7ff128c975d482ea3395ac4ab895d570b9f352be35170337cb2559cfe1f",
+    "ark-engine/ENGINE": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+    "iosApp/Configuration/Config.xcconfig": "621bc197d93335dc9a017605e96dccdc06c1db98356e05bb5c26e08db85ac686",
+    "iosApp/iosApp.xcodeproj/project.pbxproj": "86a6e04936c543b0ce7dc14675562f6f5700a7b85ee81ccef6975d510e60ed5e",
+    "iosApp/iosApp/Info.plist": "56a245b0dba077d9952bd741accd59344b48bfc95df7487edd0ad89a1e58dd95",
+    "lnd-engine/ENGINE": "cf9b4bc7105ab39eac2296846de4369dc17ada3a92e0c42e293750c2ebe2d64f",
+    "tor-engine/ENGINE": "150ea8220264c55268de161824d82de352480abca485243e142b61c719e1e0b9"
+  },
+  "job": 150668111140,
+  "jobLogSha256": "cf3ec0f4e900a48ec9a1d1e499a048bd57e293bb89c155284ac3c0f3b7c0c581",
+  "merge": "91ce3e253f5981fb0c46346f7c5aa1406f737de5",
+  "pr": 105,
+  "run": 48985564793,
+  "signed": false,
+  "simulatorSha256": "c2ec1f5012e57862772a4caca29a8c5813a8b854d1e912a780a852d477d81432",
+  "tree": "7b0d08d9af6c60ef1080eac3105ee48df222c66e"
+}

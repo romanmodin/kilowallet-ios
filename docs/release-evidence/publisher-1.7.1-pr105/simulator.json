@@ -1,0 +1,42 @@
+{
+  "artifacts": {
+    "reports": [
+      16627255314,
+      "e76c2ff9c206e4512a5125ad84f9977fbd25798c528a8f7ff8b78184ed8c2a12"
+    ],
+    "screenshots": [
+      16627111906,
+      "c916403529e0270bd55ec5938f7fee89e59c7ba294f303a3d399c4058783ed96"
+    ]
+  },
+  "attempt": 1,
+  "base": "3343be0e8f5614ee720fbcc78170c2f07228b727",
+  "bundleLaunches": 90,
+  "engineMarkers": {
+    "arkBackupRestored": true,
+    "coinjoinRelayThroughTor": true,
+    "electrumEvidencePresent": true,
+    "emptyChannelBackupRpc": true,
+    "lightningUsesTor": true,
+    "onionPeerConnected": true,
+    "torStarted": true,
+    "watchtowerRegistered": true
+  },
+  "head": "7913de6f29ad8ae289cd39534d815daca3f24e01",
+  "job": 150668111140,
+  "passing": {
+    "desktop": 174,
+    "iosX64": 321
+  },
+  "physicalInstall": false,
+  "postTimeoutDiagnostic": "b7cddd88ab878299fb1469f1d19cc37fb9d77da92e516fe935ffb30a9023e831",
+  "postTimeoutDiagnosticPhraseVisible": true,
+  "pr": 105,
+  "restoreFrame": "b7cddd88ab878299fb1469f1d19cc37fb9d77da92e516fe935ffb30a9023e831",
+  "restorePhraseVisible": true,
+  "run": 48985564793,
+  "screens": 90,
+  "signed": false,
+  "spanishKiloswapFrameVerified": true,
+  "welcomeNegativeControlPassed": true
+}
