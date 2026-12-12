@@ -635,5 +635,6 @@
   "XBT balance": "XBT-Guthaben",
   "XBT: Bitcoin with BLAKE2b proof of work. 164-byte headers.": "XBT: Bitcoin mit BLAKE2b-Proof-of-Work. 164-Byte-Header.",
   "XBT node & explorer": "XBT-Node und Explorer",
-  "Read XBT from my node (RPC)": "XBT von meinem Knoten lesen (RPC)"
+  "Read XBT from my node (RPC)": "XBT von meinem Knoten lesen (RPC)",
+  "⇄ {0} sats · {1}": "⇄ {0} sats · {1}"
 }

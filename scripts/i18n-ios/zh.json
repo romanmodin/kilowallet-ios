@@ -635,5 +635,6 @@
   "XBT balance": "XBT 余额",
   "XBT: Bitcoin with BLAKE2b proof of work. 164-byte headers.": "XBT：采用 BLAKE2b 工作量证明的比特币。164 字节区块头。",
   "XBT node & explorer": "XBT 节点和浏览器",
-  "Read XBT from my node (RPC)": "从我的节点读取 XBT（RPC）"
+  "Read XBT from my node (RPC)": "从我的节点读取 XBT（RPC）",
+  "⇄ {0} sats · {1}": "⇄ {0} sats · {1}"
 }

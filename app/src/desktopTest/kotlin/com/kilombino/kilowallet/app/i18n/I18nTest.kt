@@ -48,6 +48,16 @@ class I18nTest {
         assertEquals("xyzzy 42", I18n.tr("xyzzy 42"))
     }
 
+    @Test fun kiloswapAmountKeepsTheWholePhaseInTheSelectedLanguage() {
+        val phase = "Lockup seen · waiting for it to confirm"
+        for (code in codes) {
+            I18n.lang.value = code
+            val expected = Json.parseToJsonElement(File(dir, "$code.json").readText())
+                .jsonObject.getValue(phase).jsonPrimitive.content
+            assertEquals("⇄ 120000 sats · $expected", I18n.tr("⇄ 120000 sats · $phase"), code)
+        }
+    }
+
     @Test fun phoneLanguageOrEnglish() {
         val prefs = object : com.kilombino.kilowallet.app.Prefs {
             val m = HashMap<String, String>()
