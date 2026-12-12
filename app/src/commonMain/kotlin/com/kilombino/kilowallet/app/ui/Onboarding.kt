@@ -149,7 +149,7 @@ fun CreateConfirmScreen(model: WalletModel, words: List<String>, positions: List
 }
 
 @Composable
-fun RestoreScreen(model: WalletModel) {
+fun RestoreScreen(model: WalletModel, passphraseLinkModifier: Modifier = Modifier) {
     var text by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var showPass by remember { mutableStateOf(false) }
@@ -179,7 +179,7 @@ fun RestoreScreen(model: WalletModel) {
         if (showPass) {
             Field(pass, { pass = it }, "passphrase (the \"25th word\", if you set one)", secret = true)
             Explain("A wrong passphrase opens a different, empty wallet: no error can tell you.", color = Warn)
-        } else LinkText("+ I also used a passphrase") { showPass = true }
+        } else LinkText("+ I also used a passphrase", modifier = passphraseLinkModifier) { showPass = true }
         PrimaryButton("Restore", Modifier.fillMaxWidth(), enabled = valid) { model.restore(words, pass) }
     }
 }
