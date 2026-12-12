@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.kilombino.kilowallet.app.AppPlatform
@@ -48,16 +49,6 @@ fun App(platform: AppPlatform, model: WalletModel = remember { WalletModel(platf
         }
     }
     val state by model.state.collectAsState()
-    if (demo == "restore" && state.screen == Screen.Restore) {
-        LaunchedEffect(model, state.screen) {
-            // Model navigation is not a rendered frame. The runner must wait for the
-            // recovery form, rather than capture the initial Welcome frame.
-            withFrameNanos { }
-            withFrameNanos { }
-            platform.markReady("restore")
-        }
-    }
-
     KilowalletTheme {
         Surface(Modifier.fillMaxSize(), color = Ink) {
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -72,7 +63,12 @@ fun App(platform: AppPlatform, model: WalletModel = remember { WalletModel(platf
                     is Screen.Cpfp -> ReplaceScreen(model, state, platform, s.txid, cancel = false, cpfp = true)
                         is Screen.CreateShow -> CreateShowScreen(model, s.words)
                         is Screen.CreateConfirm -> CreateConfirmScreen(model, s.words, s.positions)
-                        Screen.Restore -> RestoreScreen(model)
+                        Screen.Restore -> RestoreScreen(model, if (platform.demoScreen == "restore") {
+                            // The capture runner separately checks the pixels for this label.
+                            Modifier.onSizeChanged { size ->
+                                if (size.width > 0 && size.height > 0) platform.markReady("restore")
+                            }
+                        } else Modifier)
                         Screen.Watch -> WatchScreen(model, platform)
                         Screen.Wallets -> WalletsScreen(model, state)
                         Screen.Home -> HomeScreen(model, state, platform)
