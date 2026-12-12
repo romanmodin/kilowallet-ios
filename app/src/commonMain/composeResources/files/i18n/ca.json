@@ -3216,5 +3216,6 @@
   "XBT balance": "Saldo XBT",
   "XBT: Bitcoin with BLAKE2b proof of work. 164-byte headers.": "XBT: Bitcoin amb prova de treball BLAKE2b. Capçaleres de 164 bytes.",
   "XBT node & explorer": "Node i explorador XBT",
-  "Read XBT from my node (RPC)": "Llegeix XBT des del meu node (RPC)"
+  "Read XBT from my node (RPC)": "Llegeix XBT des del meu node (RPC)",
+  "⇄ {0} sats · {1}": "⇄ {0} sats · {1}"
 }
