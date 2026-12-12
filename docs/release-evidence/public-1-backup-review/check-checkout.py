@@ -22,8 +22,12 @@ def verify(run,job,commit,log,base,head,tree,runid,attempt,jobid):
     require(len(run['pull_requests'])==1,"missing or ambiguous PR");pr=run['pull_requests'][0]
     require(pr['base']['sha']==base and pr['head']['sha']==head and all(pr[k]['repo']['id']==run['repository']['id'] for k in ('head','base')),"wrong PR parents or fork")
     require((job['id'],job['run_id'],job['run_attempt'],job['head_sha'],job['conclusion'])==(jobid,runid,attempt,head,'success'),"job does not match")
+    require(pr['number']==104 and run['head_repository']['full_name']==OWNER, "wrong PR or head repository")
+    require(run['status']==job['status']=='completed', "unfinished run or job")
     steps=job['steps']
-    for name in ['Unit tests (JVM and iOS simulator)','Check native tests actually ran on the Intel simulator','Verify live native engine outcomes','Build Release for iphoneos without signing']:
+    for name in ['Boot a simulator, launch the app and take screenshots',
+                 'Require asynchronous round and signed reservation regressions',
+                 'Unit tests (JVM and iOS simulator)','Check native tests actually ran on the Intel simulator','Verify live native engine outcomes','Build Release for iphoneos without signing','Record finalized qualification artifacts']:
         require([s['conclusion'] for s in steps if s['name']==name]==['success'],"required step missing: "+name)
     sha=checkout(log)
     require(commit['sha']==sha and [p['sha'] for p in commit['parents']]==[base,head] and commit['tree']['sha']==tree,"checkout or product tree mismatch")
