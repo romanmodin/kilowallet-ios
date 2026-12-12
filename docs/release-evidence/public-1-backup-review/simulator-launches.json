@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "reports": {
+      "id": 16625183393,
+      "sha256": "a85829ee4ee52d072aa2833d0084dcdb0ed8bb84502f3e086187147fa8d0ab30"
+    },
+    "screenshots": {
+      "id": 16625517551,
+      "sha256": "2ea1e366598a2b94e73fa7d6e164751568b873ea081a9f40aa512e4b2143e46a"
+    }
+  },
+  "decodedFrames": 76,
+  "distinctPanels": [
+    "08-lightning.png",
+    "12-ark.png",
+    "28-lightning-es.png",
+    "47-ark-es.png"
+  ],
+  "englishWelcomeDisclosure": "OCR verified",
+  "matchedBundleLaunches": 76,
+  "nativeChecks": {
+    "arkBackupRestored": true,
+    "coinjoinRelayThroughTor": true,
+    "electrumEvidencePresent": true,
+    "emptyChannelBackupRpc": true,
+    "lightningUsesTor": true,
+    "onionPeerConnected": true,
+    "torStarted": true,
+    "watchtowerRegistered": true
+  },
+  "physicalInstall": false,
+  "run": 48979957544,
+  "source": "34874e9a634c0247ad74893f7e81b1bd9a25b664"
+}

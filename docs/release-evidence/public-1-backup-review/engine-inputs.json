@@ -1,0 +1,28 @@
+{
+  "engines": {
+    "ark": {
+      "asset": 700416982,
+      "device": "KilombinoArk.xcframework/ios-arm64/libkilombino_ark.a",
+      "deviceSha256": "d840df557725b10c2b0e32db717b1537402238776b9611e2b9f0b2ebb52bd148",
+      "release": "v1.0.0-rc2",
+      "sha256": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647"
+    },
+    "lnd": {
+      "artifact": 13926151586,
+      "builder": "eeb8e800b2db0d165135c813461eb52c5890e7c0",
+      "device": "Lndmobile.xcframework/ios-arm64/Lndmobile.framework/Lndmobile",
+      "deviceSha256": "b9ffc2dc8938880f79cbbe38ee1300e45310679146d145a0d723cd27555618f9",
+      "outer": "cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+      "run": 43176758670,
+      "sha256": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a"
+    },
+    "tor": {
+      "asset": 700417131,
+      "device": "KilombinoTor.xcframework/ios-arm64/KilombinoTor.framework/KilombinoTor",
+      "deviceSha256": "2f8839195109441fb183159f743317401c47888b118822952da67c1d3f8fef2e",
+      "release": "v1.0.0-rc2",
+      "sha256": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea"
+    }
+  },
+  "source": "34874e9a634c0247ad74893f7e81b1bd9a25b664"
+}
