@@ -51,6 +51,7 @@ class WalletModelTest {
         var dropPending = false
         var rejectFlush = false
         var dropChange = false
+        var dropCatalogWriteAt: Int? = null
         var catalogWrites = 0
         var failCatalogWriteAt: Int? = null
         var connections = 0
@@ -74,6 +75,7 @@ class WalletModelTest {
                 if (dropChange && key.startsWith("addresses.v1.")) return
                 if (dropPending && key.startsWith("pending.") && value != null) return
                 if (key == WalletCatalog.KEY && ++catalogWrites == failCatalogWriteAt) error("Simulated metadata failure")
+                if (key == WalletCatalog.KEY && catalogWrites == dropCatalogWriteAt) return
                 if (value == null) values.remove(key) else values[key] = value
             }
         }
@@ -841,6 +843,53 @@ class WalletModelTest {
             migrated.revealWords()
             assertEquals(WalletCatalog.LEGACY_ID, p.loadedId)
         } finally { migrated.close(); advanceUntilIdle() }
+    }
+
+    @Test fun unsuccessfulCatalogFlushKeepsExistingSeedAndSelection() = checkModel { model, p ->
+        model.restore(words, "original"); advanceUntilIdle()
+        val original = model.state.value.walletId
+        val stored = p.secrets.toMap()
+        model.addWallet()
+        p.rejectFlush = true
+        model.restore(words, "new"); advanceUntilIdle()
+        assertEquals(1, p.saveCalls)
+        assertEquals(stored, p.secrets)
+        p.rejectFlush = false
+        model.close(); advanceUntilIdle()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val restarted = WalletModel(p, dispatcher, dispatcher)
+        try {
+            advanceUntilIdle()
+            assertEquals(original, restarted.state.value.walletId)
+            assertEquals(Signer.accountZpub(words, "original"), restarted.state.value.zpub)
+            assertEquals(stored, p.secrets)
+            assertNull(WalletCatalog(p.prefs).value.pending)
+        } finally { restarted.close(); advanceUntilIdle() }
+    }
+
+    @Test fun droppedCatalogStageDoesNotWriteSeed() = checkModel { model, p ->
+        p.dropCatalogWriteAt = 1
+        model.restore(words, "new"); advanceUntilIdle()
+        assertEquals(0, p.saveCalls)
+        assertTrue(model.state.value.wallets.isEmpty())
+        assertNull(WalletCatalog(p.prefs).value.pending)
+    }
+
+    @Test fun droppedCatalogFinishKeepsWalletRecoverableOnRestart() = checkModel { model, p ->
+        p.dropCatalogWriteAt = 2
+        model.restore(words, "recovery"); advanceUntilIdle()
+        assertEquals(1, p.saveCalls)
+        assertTrue(model.state.value.wallets.isEmpty())
+        assertNotNull(WalletCatalog(p.prefs).value.pending)
+        model.close(); advanceUntilIdle()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val restarted = WalletModel(p, dispatcher, dispatcher)
+        try {
+            advanceUntilIdle()
+            assertEquals(Signer.accountZpub(words, "recovery"), restarted.state.value.zpub)
+            assertEquals(1, p.saveCalls)
+            assertEquals(0, p.loadCalls)
+        } finally { restarted.close(); advanceUntilIdle() }
     }
 
     @Test fun savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart() = checkModel { model, p ->
