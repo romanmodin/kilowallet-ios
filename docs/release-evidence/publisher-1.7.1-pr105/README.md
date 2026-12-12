@@ -1,0 +1,3 @@
+The publisher 1.7.1 candidate in #105 passed unsigned iPhone compilation at 7913de6f29ad8ae289cd39534d815daca3f24e01. [Native CI, attempt 1](https://github.com/romanmodin/kilowallet-ios/actions/runs/48985564793/job/150668111140) passed 321 simulator and 174 desktop tests. The receipts record the checkout, seven source inputs, 90 matching launches and screenshots, restore and Kiloswap language checks, and the three artifact digests.
+
+This is a separate internal TestFlight candidate. No Apple build is assigned, signed, uploaded or verified on a device. Product and evidence require independent review before protected packaging.
