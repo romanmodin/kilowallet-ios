@@ -1,0 +1,3 @@
+This receipt identifies the unsigned iPhone Release build for publisher PR #101. Match the job log and all three artifact ZIPs by ID and SHA-256, and match the logged checkout's parents and tree to the candidate. The seven source inputs cover the native workflow, three engine manifests, Xcode project, configuration and Info.plist.
+
+The simulator ran the same 318 iOS and 170 desktop test cases as PR #97. All 90 screenshots and matching bundle launches were verified. The passphrase control appeared before the restore scenario deadline. The separate Electrum scan requiring an approved certificate was skipped. This is not evidence of funded recovery, a physical upgrade, signing, an upload, or Apple availability for 1.7.1.
