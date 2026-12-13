@@ -74,7 +74,11 @@ Used PoDLE commitment history is stored in the selected wallet's local preferenc
 
 ## Wallet and node backups
 
-A password-protected .kab backup contains wallet recovery material and can include Ark data and a static Lightning channel backup. A password-protected Lightning move file contains the node's keys and channel state. Keep these files and their passwords private. A separately exported static channel backup is encrypted with the node's keys. It records channels and peers for recovery; it does not contain the live state needed to keep those channels open.
+The password-protected `.kab` file contains the selected wallet’s recovery words and its BIP-39 passphrase, if you use one. Anyone who has the file and its backup password can recover those words and that passphrase. Keep the password separate from the file.
+
+The file also includes the export time, the number of transactions loaded at export, and selected settings such as display currency and refresh interval. It can include wallet-specific Ark data, Lightning recovery information (including a static channel backup), and used JoinBlaket commitments. It does not export the on-chain transaction list, labels or notes, saved recipients, frozen-output choices, or a pending signed on-chain transaction from app preferences. Restoring this file on a new phone will not restore those local records.
+
+A password-protected Lightning move file contains the node's keys and channel state. Keep these files and their passwords private. A separately exported static channel backup is encrypted with the node's keys. It records channels and peers for recovery; it does not contain the live state needed to keep those channels open.
 
 When you export one of these three files, the app writes a temporary copy with iOS file protection. You choose where to save a copy in the Files picker. The app tries to remove its temporary file when the picker reports a save or cancellation. If the app quits before that callback, the temporary file may remain on the phone. The launch cleanup for CSV exports does not cover these backup files. Copies you save to Files, a cloud provider or another destination remain there until you manage them separately.
 
