@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import UIKit
 import LocalAuthentication
 import AVFoundation
@@ -232,6 +233,22 @@ final class Bridge: NSObject, IosBridge {
         values.isExcludedFromBackup = true
         try? url.setResourceValues(values)
         return url.path
+    }
+
+    func lndMoveStage(owner: String) -> String? {
+        let stage = URL(fileURLWithPath: lndDir()).appendingPathComponent(".move-" + UUID().uuidString)
+        guard mkdir(stage.path, 0o700) == 0 else { return nil }
+        return stage.path
+    }
+
+    func lndPublishStage(owner: String, stage: String) -> Bool {
+        let root = URL(fileURLWithPath: lndDir()).standardizedFileURL
+        let source = URL(fileURLWithPath: stage).standardizedFileURL
+        guard source.deletingLastPathComponent().path == root.path,
+              source.lastPathComponent.hasPrefix(".move-"),
+              !owner.isEmpty, !owner.hasPrefix("."), !owner.contains("/") else { return false }
+        let target = root.appendingPathComponent(owner)
+        return renamex_np(source.path, target.path, UInt32(RENAME_EXCL)) == 0
     }
 
     func lndPasswordLoad(owner: String) -> String? { LndPassword.load(owner) }

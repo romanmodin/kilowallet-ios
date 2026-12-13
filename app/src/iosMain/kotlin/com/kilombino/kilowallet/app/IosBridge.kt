@@ -78,6 +78,8 @@ interface IosBridge {
     fun lndStream(method: String, request: NSData?, listener: IosLndListener)
     /** The node's directory: Application Support/lnd, excluded from iCloud and device backups. */
     fun lndDir(): String
+    fun lndMoveStage(owner: String): String?
+    fun lndPublishStage(owner: String, stage: String): Boolean
     /** The node wallet's password: a Keychain item without Face ID (after first unlock, this device only). */
     fun lndPasswordLoad(owner: String): String?
     fun lndPasswordSave(owner: String, hex: String): String?
