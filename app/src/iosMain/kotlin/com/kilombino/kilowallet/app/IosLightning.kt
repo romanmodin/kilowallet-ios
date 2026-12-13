@@ -86,6 +86,10 @@ class IosLightning(private val bridge: IosBridge, private val owner: String, pri
         return r.status() to r.body()
     }
 
+    override fun beginMoveStage() = checkNotNull(bridge.lndMoveStage(owner)) { "Could not stage this node." }
+    override fun publishMoveStage(stage: String) {
+        check(bridge.lndPublishStage(owner, stage)) { "Could not install the node without replacing existing data." }
+    }
     private var memory: String? = null
     override fun loadPassword(): String? = if (memoryPassword) memory else bridge.lndPasswordLoad(owner)
     override fun savePassword(hex: String): String? = if (memoryPassword) { memory = hex; null } else bridge.lndPasswordSave(owner, hex)

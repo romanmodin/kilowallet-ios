@@ -499,22 +499,24 @@ class LightningModel(private val platform: AppPlatform) {
 
     /** Puts a node moved from another phone (Android or iPhone) in place and starts it. */
     suspend fun moveIn(pack: ByteArray, filePassword: String) = withContext(ioDispatcher) {
-        val p = ln ?: throw LndError("Lightning is not available in this build")
-        check(!Lnd.running) { "Lightning is running on this phone already" }
-        if (Lnd.stoppedThisRun) throw LndError("Close the app and open it again first: the old node has to let go of its files.")
-        val M = com.kilombino.kilowallet.core.ln.LnMove
-        val files = M.entries(pack, filePassword)
-        require(M.hasWallet(files)) { "This pack has no Lightning wallet" }
-        val dir = p.host.dir
-        p.host.delete(dir)
-        for ((name, bytes) in files) {
-            when (name) {
-                M.PASSWORD_ENTRY -> p.savePassword(bytes.decodeToString())?.let { throw LndError("Could not keep the node's password: $it") }
-                M.BIRTHDAY_ENTRY -> bytes.decodeToString().toLongOrNull()?.takeIf { it > 0 }?.let { setPref("birthday", it.toString()) }
-                else -> { require(M.safePath(name)) { "bad entry $name" }; p.host.writeBytes("$dir/$name", bytes) }
+        lock.withLock {
+            val p = ln ?: throw LndError("Lightning is not available in this build")
+            check(!Lnd.running && !Lnd.stoppedThisRun && !enabled() && !hasStagedChannels() && pref("moving") != "1") {
+                "This wallet has a Lightning node, a pending move, or channel recovery. Nothing was imported."
             }
+            val m = com.kilombino.kilowallet.core.ln.LnMove
+            val incoming = m.entries(pack, filePassword)
+            val birthday = com.kilombino.kilowallet.core.ln.installMovedNode(incoming,
+                occupied = { p.host.exists(p.host.dir) }, stage = p::beginMoveStage,
+                write = p.host::writeBytes, read = p.host::readBytes,
+                keepPassword = { pw ->
+                    val old = p.loadPassword()
+                    if (old == null) check(p.savePassword(pw) == null) { "Could not store the node password." }
+                    check(p.loadPassword() == pw) { "The node password does not match. Nothing was replaced." }
+                }, publish = p::publishMoveStage, discard = p.host::delete)
+            if (birthday > 0) setPref("birthday", birthday.toString())
+            setPref("moved_away", null); setPref("moving", null); setPref("tower_added", null); setPref("enabled", "1")
         }
-        setPref("enabled", "1"); setPref("moved_away", null); setPref("moving", null); setPref("tower_added", null)
         resume()
     }
 

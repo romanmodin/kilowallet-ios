@@ -42,6 +42,8 @@ interface LightningPlatform {
     fun loadPassword(): String?
     /** Returns an error message, or null when stored. */
     fun savePassword(hex: String): String?
+    fun beginMoveStage(): String = error("Node import is unavailable.")
+    fun publishMoveStage(stage: String): Unit = error("Node import is unavailable.")
     fun deletePassword()
     /**
      * While a payment is on its way, leaving the app keeps the node running for the little time
