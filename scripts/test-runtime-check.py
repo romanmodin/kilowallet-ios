@@ -1,6 +1,7 @@
 """Synthetic evidence only: reject partial or failed native-engine results."""
 import importlib.util
 import unittest
+from tempfile import TemporaryDirectory
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("runtime", Path(__file__).with_name("check-runtime.py"))
 runtime = importlib.util.module_from_spec(spec)
@@ -70,5 +71,27 @@ class RuntimeEvidenceTest(unittest.TestCase):
         self.assertIn("Error",result["electrumResult"][0])
         self.assertFalse(result["physicalPhoneTested"])
         self.assertFalse(result["fundedChannelRestoreTested"])
+class LaunchLogTest(unittest.TestCase):
+    def test_completion_and_evidence_belong_to_this_launch(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for probe in ('ark-live', 'ln-live', 'tor-live'):
+                (root / (probe + '.log')).write_text("\n".join(
+                    line for line in GOOD.splitlines() if line.startswith('KW ' + probe + ': ')))
+            path = root / 'ln-live.log'
+            steps = path.read_text() + '\n'
+            end = 'KW ln-live: native qualification completed: true'
+            for suffix, ok in [(end, True), ('', False), (end.replace('true', 'false'), False),
+                               (end + '\n' + end, False), (end + '\n' + steps, False)]:
+                with self.subTest(suffix=suffix):
+                    path.write_text(steps + suffix)
+                    self.assertEqual(runtime.check_directory(root)['passed'], ok)
+            path.write_text(end)
+            (root / 'stale.log').write_text(steps)
+            self.assertFalse(runtime.check_directory(root)['passed'])
+            with (root / 'tor-live.log').open('a') as f:
+                f.write('\n' + steps)
+            self.assertFalse(runtime.check_directory(root)['passed'])
+
 if __name__ == "__main__":
     unittest.main()
