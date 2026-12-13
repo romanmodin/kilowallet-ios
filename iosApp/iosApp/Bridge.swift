@@ -22,6 +22,8 @@ final class Bridge: NSObject, IosBridge {
                 try? fm.removeItem(at: url)
             }
         }
+        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        MoveStages.cleanAtLaunch(in: support.appendingPathComponent("lnd"))
         let nc = NotificationCenter.default
         nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             BalanceWatch.schedule()
@@ -236,19 +238,11 @@ final class Bridge: NSObject, IosBridge {
     }
 
     func lndMoveStage(owner: String) -> String? {
-        let stage = URL(fileURLWithPath: lndDir()).appendingPathComponent(".move-" + UUID().uuidString)
-        guard mkdir(stage.path, 0o700) == 0 else { return nil }
-        return stage.path
+        MoveStages.create(in: URL(fileURLWithPath: lndDir()))?.path
     }
 
     func lndPublishStage(owner: String, stage: String) -> Bool {
-        let root = URL(fileURLWithPath: lndDir()).standardizedFileURL
-        let source = URL(fileURLWithPath: stage).standardizedFileURL
-        guard source.deletingLastPathComponent().path == root.path,
-              source.lastPathComponent.hasPrefix(".move-"),
-              !owner.isEmpty, !owner.hasPrefix("."), !owner.contains("/") else { return false }
-        let target = root.appendingPathComponent(owner)
-        return renamex_np(source.path, target.path, UInt32(RENAME_EXCL)) == 0
+        MoveStages.publish(URL(fileURLWithPath: stage), to: owner, in: URL(fileURLWithPath: lndDir()))
     }
 
     func lndPasswordLoad(owner: String) -> String? { LndPassword.load(owner) }

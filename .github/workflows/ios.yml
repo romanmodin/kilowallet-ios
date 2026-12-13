@@ -47,6 +47,11 @@ jobs:
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
           test "${sdk%%.*}" -ge 26
 
+      - name: Test interrupted node imports on a temporary filesystem
+        run: |
+          xcrun swiftc iosApp/iosApp/MoveStages.swift scripts/test-move-stages.swift -o "$RUNNER_TEMP/test-move-stages"
+          "$RUNNER_TEMP/test-move-stages"
+
       - name: Test native runtime evidence checker
         run: |
           python3 scripts/test-runtime-check.py
