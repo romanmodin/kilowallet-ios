@@ -48,6 +48,36 @@ object LnMove {
         return MAGIC + salt + iv + AesGcm.encrypt(key(password, salt, v1 = false), iv, zip)
     }
 
+    /** A successful export lets the caller remove the source node. Never substitute missing bytes. */
+    fun exportExistingNode(dir: String, paths: List<String>, existingPassword: String, birthday: Long,
+                           filePassword: String, read: (String) -> ByteArray?): ByteArray {
+        require(existingPassword.isNotEmpty()) { "The existing Lightning password is missing." }
+        val files = linkedMapOf<String, ByteArray>()
+        for (path in paths) {
+            require(path.startsWith("$dir/")) { "A node file is outside this wallet." }
+            val name = path.removePrefix("$dir/")
+            require(safePath(name) && name.split('/').none { it.isEmpty() || it == "." } &&
+                !name.contains('\\') && name != PASSWORD_ENTRY && name != BIRTHDAY_ENTRY) { "Unexpected node file." }
+            if (skip(name)) continue
+            check(name !in files) { "Duplicate node file." }
+            files[name] = checkNotNull(read(path)) { "A Lightning file could not be read. Nothing was moved." }
+        }
+        for (required in listOf("data/chain/bitcoin/mainnet/wallet.db", "data/graph/mainnet/channel.db")) {
+            check(files[required]?.isNotEmpty() == true) { "The node databases are incomplete. Nothing was moved." }
+        }
+        val pw = existingPassword.encodeToByteArray()
+        val pack = pack(files.toList(), pw, birthday, filePassword)
+        val restored = entries(pack, filePassword)
+        val expected = files.apply {
+            put(PASSWORD_ENTRY, pw)
+            put(BIRTHDAY_ENTRY, birthday.toString().encodeToByteArray())
+        }
+        check(restored.size == expected.size && restored.all { (name, bytes) ->
+            expected.remove(name)?.contentEquals(bytes) == true
+        } && expected.isEmpty()) { "The move file did not match the source node. Nothing was moved." }
+        return pack
+    }
+
     /** Every entry of a move file, opened with [password]. */
     fun entries(pack: ByteArray, password: String): List<Pair<String, ByteArray>> {
         if (pack.size < MAGIC.size + 28) throw WrongPassword()
