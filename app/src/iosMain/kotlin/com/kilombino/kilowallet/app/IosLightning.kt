@@ -43,9 +43,23 @@ class IosLightning(private val bridge: IosBridge, private val owner: String, pri
         }
         override fun exists(path: String) = fm.fileExistsAtPath(path)
         override fun delete(path: String) { fm.removeItemAtPath(path, null) }
-        override fun files(dir: String): List<String> =
-            (fm.subpathsOfDirectoryAtPath(dir, null) ?: emptyList<Any?>()).mapNotNull { it as? String }.map { "$dir/$it" }
-                .filter { p -> fm.attributesOfItemAtPath(p, null)?.get(NSFileType) == NSFileTypeRegular }
+        override fun files(dir: String): List<String> {
+            val files = mutableListOf<String>()
+            fun visit(folder: String) {
+                val children = checkNotNull(fm.contentsOfDirectoryAtPath(folder, null)) { "Could not list the Lightning folder." }
+                for (child in children) {
+                    val name = child as? String ?: error("Unexpected Lightning file name.")
+                    val path = "$folder/$name"
+                    when (fm.attributesOfItemAtPath(path, null)?.get(NSFileType)) {
+                        NSFileTypeDirectory -> visit(path)
+                        NSFileTypeRegular -> files.add(path)
+                        else -> error("Could not verify a Lightning file. Nothing was moved.")
+                    }
+                }
+            }
+            visit(dir)
+            return files
+        }
         override fun tail(path: String, maxBytes: Int): String? {
             val h = NSFileHandle.fileHandleForReadingAtPath(path) ?: return null
             val size = h.seekToEndOfFile()

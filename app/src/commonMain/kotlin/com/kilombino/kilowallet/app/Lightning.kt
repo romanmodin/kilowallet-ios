@@ -478,12 +478,11 @@ class LightningModel(private val platform: AppPlatform) {
         Lnd.stop()
         delay(6_000)    // LND lets go of its database files a little after StopDaemon answers
         val dir = p.host.dir
-        val files = p.host.files(dir).map { it.removePrefix("$dir/") }
-            .filterNot { com.kilombino.kilowallet.core.ln.LnMove.skip(it) }
-            .map { it to (p.host.readBytes("$dir/$it") ?: ByteArray(0)) }
-        val walletPassword = password()
-        val pack = com.kilombino.kilowallet.core.ln.LnMove.pack(files, walletPassword, pref("birthday")?.toLongOrNull() ?: 0L, filePassword)
-        check(com.kilombino.kilowallet.core.ln.LnMove.hasWallet(com.kilombino.kilowallet.core.ln.LnMove.entries(pack, filePassword))) { "The pack did not read back" }
+        val walletPassword = p.loadPassword()
+            ?: throw LndError("The existing Lightning password could not be read. Nothing was moved.")
+        val pack = com.kilombino.kilowallet.core.ln.LnMove.exportExistingNode(
+            dir, p.host.files(dir), walletPassword, pref("birthday")?.toLongOrNull() ?: 0L,
+            filePassword, p.host::readBytes)
         _status.value = Status.Off
         pack
     }
