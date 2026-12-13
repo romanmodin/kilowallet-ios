@@ -18,9 +18,30 @@ def check_engines(log):
     return {'checks':checks,'passed':all(checks.values()),'electrumResult':tls,
             'physicalPhoneTested':False,'fundedChannelRestoreTested':False,
             'note':'Empty-channel RPC and tower registration do not prove funded recovery or accepted tower backups. Inspect Electrum result separately; a rejected unapproved certificate is not a successful scan.'}
+def check_directory(directory):
+    # Each simulator launch owns one stdout file. Diagnostic and unrelated logs
+    # cannot supply a missing success from this launch.
+    evidence = []
+    completion = []
+    for probe in ('ark-live', 'ln-live', 'tor-live'):
+        path = directory / (probe + '.log')
+        if not path.is_file():
+            continue
+        prefix = 'KW ' + probe + ': '
+        for line in path.read_text().splitlines():
+            if not line.startswith(prefix):
+                continue
+            if probe == 'ln-live' and line.startswith(prefix + 'native qualification completed:'):
+                completion.append(line)
+            evidence.append(line)
+    result = check_engines("\n".join(evidence))
+    successful = 'KW ln-live: native qualification completed: true'
+    lightning = [line for line in evidence if line.startswith('KW ln-live: ')]
+    result['lightningProbeCompleted'] = completion == [successful] and lightning[-1:] == [successful]
+    result['passed'] = result['passed'] and result['lightningProbeCompleted']
+    return result
+
 if __name__ == '__main__':
-    directory = Path(sys.argv[1])
-    log = "\n".join(p.read_text(errors='replace') for p in sorted(directory.glob('*.log')))
-    result = check_engines(log)
+    result = check_directory(Path(sys.argv[1]))
     print(json.dumps(result, indent=2))
     sys.exit(not result['passed'])

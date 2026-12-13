@@ -3,7 +3,7 @@
   "appleBuildNumber": null,
   "arkWriteControlReceiptSha256": "674687e84c5350b5de573befdd19f7c085c0d4e72e004c36ff42a28acaae7496",
   "bundleId": "com.kilombino.kilowallet",
-  "deltaSincePublisherSource": "88a89b77385409b70d168b24b742ae23d7e71a5b",
+  "deltaSincePublisherSource": "fe3b0cce7409f023c45a0f257605f6e7a3986980",
   "distributionScope": "internal TestFlight only",
   "engines": {
     "ark": {
@@ -37,24 +37,20 @@
       "upstreamAsset": "KilombinoTor.xcframework.zip"
     }
   },
-  "iosWorkflowBlob": "9d69541384fadda63802c1dd96da11799925f456",
+  "iosWorkflowBlob": "88eb0166e7539c960c72a2c9aab6f0994fe7b4e1",
   "marketingVersion": "1.0.0",
-  "nativePrBase": "abb36490931b14d7a277801fa320f1afcc657915",
-  "observedNativeRunId": 46502015793,
-  "offlineQualificationSha256": "f7eb81dc1759af41c2a9015336fec81c7a77515222af0864724ce3b5081c67f7",
-  "parentPublisherSource": "4782dd5781d6a18ff79764c8ed0c39636f2caad5",
+  "nativePrBase": "6cdca997c1c7af047f9a4c8c784a823401e003f8",
+  "nativeReceiptSha256": "ade81ae3cc01b11eb476130ac2696cba05655e1bf059cf8f46cfa18290b2d679",
+  "observedNativeRunId": 48001938816,
+  "offlineQualificationSha256": "6eceffe2c87fe55b4a4c51b24b1b09c15c8d99666266c03a02b15e342adef1a2",
+  "parentPublisherSource": "fe3b0cce7409f023c45a0f257605f6e7a3986980",
   "permitExternalGroups": false,
   "permitPublicSubmission": false,
   "priorApplicationRestoreControlSha256": "311bdd5d1969bdf5696f5c4840bef0f7871dd8b4ed80eeb4f479682c9c795c38",
-  "priorPinReviewCommit": "8fc5ab90237796b49b04d07f0621a6f3bf0b8c57",
-  "productPullRequest": 35,
-  "publisherNativeRun": null,
-  "publisherSourceCommit": "498efc2994b3c581447a1a9a8973629a5f005c8e",
-  "publisherTree": "a05a7dd06c7c89adc2016aae4838a8fdc61b5757",
-  "purpose": "Independent review of the RC9 internal TestFlight candidate. Native qualification and archive evidence pending.",
-  "releaseId": 462535959,
-  "requiredIosCases": 19,
-  "reviewedPublisherDelta": [
+  "priorPinReviewCommit": "4a3540e57f1e6f4b2969753f773bb25a0b987cf4",
+  "productPullRequest": 71,
+  "publisherDeltaForReview": [
+    ".github/workflows/ios.yml",
     "app/src/commonMain/composeResources/files/i18n/ca.json",
     "app/src/commonMain/composeResources/files/i18n/de.json",
     "app/src/commonMain/composeResources/files/i18n/es.json",
@@ -63,9 +59,20 @@
     "app/src/commonMain/composeResources/files/i18n/pt.json",
     "app/src/commonMain/composeResources/files/i18n/zh.json",
     "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ArkModel.kt",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/Lightning.kt",
     "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletModel.kt",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/App.kt",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Ark.kt",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Onboarding.kt",
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ArkDemoActivationTest.kt",
     "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ArkExportTest.kt",
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletModelTest.kt",
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosArk.kt",
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosBridge.kt",
     "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/Ark.kt",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkEngine.kt",
+    "iosApp/iosApp/ArkEngine.swift",
+    "iosApp/iosApp/Bridge.swift",
     "scripts/i18n-ios/ca.json",
     "scripts/i18n-ios/de.json",
     "scripts/i18n-ios/es.json",
@@ -74,6 +81,14 @@
     "scripts/i18n-ios/pt.json",
     "scripts/i18n-ios/zh.json"
   ],
+  "publisherNativeRun": 48001938816,
+  "publisherSourceCommit": "3df99722325c9f369e28a00b74b0eee3d92f5f9c",
+  "publisherTree": "0bd30cd97f737aacd45c179e422a1133602de25d",
+  "purpose": "RC9 internal-only source and unsigned producer pins for independent review. Distribution archive, build number and signing approval pending.",
+  "releaseId": 462535959,
+  "requiredIosCases": 71,
+  "requiredWalletCasesSha256": "de58f3af306cd489889c1060d466088b2bcbbab30dbedf00ab9e6f1d0c6537a2",
+  "runtimeChecksSha256": "527a4f94ed4f8fb23b7c7075ebc1cc76ed13cb8b51bab3a78887844e49b0ecdd",
   "signingApproved": false,
   "sourceRepository": "romanmodin/kilowallet-ios",
   "tag": "v1.0.0-rc9",
@@ -114,5 +129,5 @@
       "id": 809262922
     }
   },
-  "verifiedV1Tip": "26f84baafbe6bca621ad72ebe68240276bb8a77e"
+  "verifiedV1Tip": "ce5ba0f749571eaa43bacea8951800a59621400e"
 }

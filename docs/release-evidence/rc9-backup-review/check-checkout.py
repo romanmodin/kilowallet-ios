@@ -32,4 +32,9 @@ if __name__=='__main__':
     # Input JSONs: REST run, job, raw git/commits/{checkout}; log from that same job ID.
     r,j,m,log=map(Path,sys.argv[1:5])
     c=json.loads(Path(__file__).with_name('candidate.json').read_text())
-    print(verify(*(json.loads(p.read_text()) for p in (r,j,m)),log.read_text(encoding='utf-8-sig'),'abb36490931b14d7a277801fa320f1afcc657915',c['publisherSourceCommit'],c['publisherTree'],*map(int,sys.argv[5:8])))
+    receipt=Path(__file__).with_name('native-receipt.json')
+    import hashlib
+    require(hashlib.sha256(receipt.read_bytes()).hexdigest()==c['nativeReceiptSha256'],"wrong qualification receipt")
+    expected=json.loads(receipt.read_bytes())
+    require(tuple(map(int,sys.argv[5:8]))==(expected['run'],expected['attempt'],expected['job']),"wrong native run, attempt or job")
+    print(verify(*(json.loads(p.read_text()) for p in (r,j,m)),log.read_text(encoding='utf-8-sig'),c['nativePrBase'],c['publisherSourceCommit'],c['publisherTree'],*map(int,sys.argv[5:8])))
