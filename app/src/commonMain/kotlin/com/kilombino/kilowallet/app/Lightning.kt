@@ -280,6 +280,7 @@ class LightningModel(private val platform: AppPlatform) {
     /** Turns Lightning on for the first time: the node's wallet is made from [bip39Seed] (the words, unlocked once). */
     suspend fun enable(bip39Seed: ByteArray) = lock.withLock {
         try {
+            check(!awaitingMoveFile()) { MOVE_FILE_NOTICE }
             bringUp { state ->
                 if (state == Lnd.WalletState.NON_EXISTING) {
                     _status.value = Status.Starting("creating the Lightning wallet")
@@ -302,9 +303,10 @@ class LightningModel(private val platform: AppPlatform) {
         if (ln == null || !enabled()) { _status.value = Status.Off; return }
         // A move to another phone was under way when the app last stopped: this node must not come
         // up by itself (it may already run there). Turning Lightning on by hand clears it.
-        if (pref("moving") == "1") { _status.value = Status.Off; return }
+        if (awaitingMoveFile() || pref("moving") == "1") { _status.value = Status.Off; return }
         scope.launch {
             lock.withLock {
+                if (awaitingMoveFile() || pref("moving") == "1") return@withLock
                 if (Lnd.running && _status.value is Status.Running) return@withLock
                 runCatching { bringUp {} }.onFailure { _status.value = Status.Failed(it.message ?: "Lightning did not start") }
             }
@@ -468,11 +470,12 @@ class LightningModel(private val platform: AppPlatform) {
     /**
      * Stops the node and packs it (channels open) sealed with [password], checking the file opens
      * again. Marked "moving" first: if the app dies before the node is forgotten here, it won't
-     * come up again by itself. The caller saves the file, then [forgetHere] or [cancelMove].
+     * come up again by itself. The caller saves the file, then reopens the saved bytes for verification.
      */
     suspend fun moveOut(filePassword: String): ByteArray = withContext(ioDispatcher) {
         val p = ln ?: throw LndError("Lightning is not available in this build")
         require(filePassword.length >= com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD) { "The password needs at least ${com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD} characters." }
+        check(!awaitingMoveFile()) { MOVE_FILE_NOTICE }
         setPref("moving", "1")
         watch(false)
         val dir = p.host.dir
@@ -486,25 +489,44 @@ class LightningModel(private val platform: AppPlatform) {
         val pack = com.kilombino.kilowallet.core.ln.LnMove.exportExistingNode(
             dir, p.host.files(dir), walletPassword, pref("birthday")?.toLongOrNull() ?: 0L,
             filePassword, p.host::readBytes)
+        val receipt = MoveFileReceipt.digest(pack)
+        setPref("move_file_sha256", receipt)
+        check(pref("move_file_sha256") == receipt && pref("moving") == "1") { MOVE_FILE_NOTICE }
+        pendingMoveCopy = pack
         _status.value = Status.Off
         pack
     }
 
-    /** The move did not happen (not saved): the node stays here, and starts again with the app. */
-    fun cancelMove() = setPref("moving", null)
+    // Keep the encrypted export available for a repeat save if Files is cancelled in this session.
+    @Volatile internal var pendingMoveCopy: ByteArray? = null
+        private set
 
-    /** After the move file is saved: the node no longer lives on this phone. */
-    fun forgetHere() {
-        ln?.let { it.host.delete(it.host.dir) }
-        setPref("enabled", null); setPref("moving", null); setPref("tower_added", null); setPref("moved_away", "1")
-        _status.value = Status.Off
+    internal fun awaitingMoveFile() = pref("move_file_sha256") != null
+
+    internal fun moveFileVerified() = awaitingMoveFile() && pref("move_file_verified") == pref("move_file_sha256")
+
+    // Called only before any bytes have been handed to Files.
+    fun cancelMove() { if (!awaitingMoveFile()) setPref("moving", null) }
+
+    suspend fun confirmMoveFile(bytes: ByteArray?) = withContext(ioDispatcher) {
+        lock.withLock {
+            val p = ln ?: throw LndError(MOVE_FILE_NOTICE)
+            check(!Lnd.running && Lnd.engine === p.engine && Lnd.host === p.host &&
+                pref("moving") == "1" && MoveFileReceipt.matches(pref("move_file_sha256"), bytes)) { MOVE_FILE_NOTICE }
+            // A matching copy does not attest database shutdown, or prove there is only one node.
+            // Keep the source and the durable restart guard until those checks exist.
+            setPref("move_file_verified", pref("move_file_sha256"))
+            check(pref("move_file_verified") == pref("move_file_sha256")) { MOVE_FILE_NOTICE }
+            pendingMoveCopy = null
+            _status.value = Status.Off
+        }
     }
 
     /** Puts a node moved from another phone (Android or iPhone) in place and starts it. */
     suspend fun moveIn(pack: ByteArray, filePassword: String) = withContext(ioDispatcher) {
         lock.withLock {
             val p = ln ?: throw LndError("Lightning is not available in this build")
-            check(!Lnd.running && !Lnd.stoppedThisRun && !enabled() && !hasStagedChannels() && pref("moving") != "1") {
+            check(!Lnd.running && !Lnd.stoppedThisRun && !enabled() && !awaitingMoveFile() && !hasStagedChannels() && pref("moving") != "1") {
                 "This wallet has a Lightning node, a pending move, or channel recovery. Nothing was imported."
             }
             val m = com.kilombino.kilowallet.core.ln.LnMove
@@ -543,6 +565,7 @@ class LightningModel(private val platform: AppPlatform) {
     fun setDemo(s: Status) { _status.value = s }
 
     companion object {
+        internal const val MOVE_FILE_NOTICE = "Open the saved Lightning move file to verify it. Keep this node stopped until the file is verified."
         /** The highest "at least" a user can set: a larger minimum would take the cap away for small payments. */
         const val MAX_FEE_MIN = 1_000L
     }

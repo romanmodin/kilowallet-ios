@@ -68,7 +68,7 @@ fun LightningTab(model: WalletModel, state: UiState, platform: AppPlatform) {
     val status by ln.status.collectAsState()
     DisposableEffect(Unit) { ln.watch(true); onDispose { ln.watch(false) } }
     when (val s = status) {
-        LightningModel.Status.Off -> { LnIntro(ln) { model.enableLightning() }; if (ln.available || platform.demoScreen == "ln-move") MoveInPanel(ln, platform) }
+        LightningModel.Status.Off -> if (ln.awaitingMoveFile()) { VerifyMovePanel(model, ln, platform) } else { LnIntro(ln) { model.enableLightning() }; if (ln.available || platform.demoScreen == "ln-move") MoveInPanel(ln, platform) }
         is LightningModel.Status.Starting -> LnStarting(s, ln)
         is LightningModel.Status.Failed -> LnFailed(s, ln)
         is LightningModel.Status.Running -> LnNode(s, ln, state, platform, model)

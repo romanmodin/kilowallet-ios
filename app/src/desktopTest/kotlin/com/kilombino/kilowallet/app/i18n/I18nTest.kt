@@ -295,7 +295,7 @@ class I18nTest {
         // Kilojoin v6 (Android 1.5.x): the screenshot runs' names and the demo rounds' made-up values.
         "pool-v6", "pool-create-v6", "v6demo", "demo12", "demo-v6-12", "8c", "9d", "ae", "cd",
         // Moving the node: its file name and preference keys.
-        "kilowallet-lightning.move", "moved_away", "moving", "Error: 12 345",
+        "kilowallet-lightning.move", "moved_away", "moving", "move_file_sha256", "move_file_verified", "Error: 12 345",
         // Balance alerts: the kept lists' key and the wallet kinds they are filed under.
         "watch.list.", "HOT", "WATCH",
         // The relay route's names for the CI log.
