@@ -476,7 +476,7 @@ class LightningModel(private val platform: AppPlatform) {
         val p = ln ?: throw LndError("Lightning is not available in this build")
         require(filePassword.length >= com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD) { "The password needs at least ${com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD} characters." }
         check(!awaitingMoveFile()) { MOVE_FILE_NOTICE }
-        setPref("moving", "1")
+        MoveFileReceipt.persist(prefs, "moving", "1")
         watch(false)
         val dir = p.host.dir
         Lnd.stopForMove(p.engine, p.host)
@@ -490,7 +490,7 @@ class LightningModel(private val platform: AppPlatform) {
             dir, p.host.files(dir), walletPassword, pref("birthday")?.toLongOrNull() ?: 0L,
             filePassword, p.host::readBytes)
         val receipt = MoveFileReceipt.digest(pack)
-        setPref("move_file_sha256", receipt)
+        MoveFileReceipt.persist(prefs, "move_file_sha256", receipt)
         check(pref("move_file_sha256") == receipt && pref("moving") == "1") { MOVE_FILE_NOTICE }
         pendingMoveCopy = pack
         _status.value = Status.Off
@@ -515,7 +515,7 @@ class LightningModel(private val platform: AppPlatform) {
                 pref("moving") == "1" && MoveFileReceipt.matches(pref("move_file_sha256"), bytes)) { MOVE_FILE_NOTICE }
             // A matching copy does not attest database shutdown, or prove there is only one node.
             // Keep the source and the durable restart guard until those checks exist.
-            setPref("move_file_verified", pref("move_file_sha256"))
+            MoveFileReceipt.persist(prefs, "move_file_verified", checkNotNull(pref("move_file_sha256")))
             check(pref("move_file_verified") == pref("move_file_sha256")) { MOVE_FILE_NOTICE }
             pendingMoveCopy = null
             _status.value = Status.Off

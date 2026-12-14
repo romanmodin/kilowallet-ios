@@ -88,6 +88,7 @@ internal class EnginePrefs(private val base: Prefs, private val id: String) : Pr
     init { require(id == WalletCatalog.LEGACY_ID || id.matches(Regex("wallet-[a-f0-9]{64}")) || id == "demo") }
     override fun get(key: String) = base.get("engine.$id.$key")
     override fun put(key: String, value: String?) = base.put("engine.$id.$key", value)
+    override fun flush() = base.flush()
 }
 interface AppPlatform {
     fun forEngineWallet(id: String): AppPlatform = this
