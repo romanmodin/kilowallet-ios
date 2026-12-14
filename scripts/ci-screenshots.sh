@@ -10,7 +10,7 @@ cleanup_capture() {
   local capture_status=$?
   trap - EXIT
   if [ "$capture_launched" -eq 1 ]; then
-    xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+    python3 scripts/bounded-diagnostic.py 20 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
   fi
   exit "$capture_status"
 }
@@ -71,10 +71,10 @@ capture_failure_diagnostics() {
     done
   } >"$snapshot" || true
   if [ "$status" = running ]; then
-    sample "$pid" 5 -file "screenshots-logs/$name.$phase.sample.txt" || true
+    python3 scripts/bounded-diagnostic.py 20 sample "$pid" 5 -file "screenshots-logs/$name.$phase.sample.txt" || true
   fi
-  xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
-  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "Kilowallet"' >"screenshots-logs/$name.$phase.system.log" 2>&1 || true
+  python3 scripts/bounded-diagnostic.py 20 xcrun simctl io "$UDID" screenshot "$OUT/$phase-failed-$name.png" || true
+  python3 scripts/bounded-diagnostic.py 30 xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "Kilowallet"' >"screenshots-logs/$name.$phase.system.log" 2>&1 || true
   return 0
 }
 
