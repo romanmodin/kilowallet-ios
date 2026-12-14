@@ -3293,5 +3293,11 @@
   "The node databases are incomplete. Nothing was moved.": "Las bases de datos del nodo están incompletas. No se trasladó ningún dato.",
   "The move file did not match the source node. Nothing was moved.": "El archivo de traslado no coincide con el nodo de origen. No se trasladó ningún dato.",
   "No running Lightning node to move.": "No hay ningún nodo Lightning en ejecución para trasladar.",
-  "The running Lightning node changed. Nothing was moved.": "El nodo Lightning en ejecución ha cambiado. No se trasladó ningún dato."
+  "The running Lightning node changed. Nothing was moved.": "El nodo Lightning en ejecución ha cambiado. No se trasladó ningún dato.",
+  "Open the saved Lightning move file to verify it. Keep this node stopped until the file is verified.": "Abre el archivo de traslado de Lightning guardado para verificarlo. Mantén este nodo detenido hasta que se verifique el archivo.",
+  "VERIFY SAVED MOVE FILE": "VERIFICAR ARCHIVO DE TRASLADO",
+  "Takes the node with its channels OPEN to a new phone: a file protected by a password, with the whole node. Reopen the saved file to verify it. This build keeps the original node stopped on this phone. Do not start a second copy.": "Guarda el nodo y sus canales en un archivo protegido con contraseña. Vuelve a abrirlo para verificarlo. El nodo original permanece detenido en este teléfono. No inicies una segunda copia.",
+  "The node stops, its whole state goes into a file protected by this password, and the original node stays on this phone, stopped. Keep the file and the password: you need both to read the export.": "El nodo se detiene y se guarda en un archivo protegido con esta contraseña. El original permanece detenido en este teléfono. Necesitas tanto el archivo como la contraseña para leer la exportación.",
+  "Saved file verified. Keep the original node stopped on this phone. Do not start a second copy.": "Archivo guardado verificado. Mantén el nodo original detenido en este teléfono. No inicies una segunda copia.",
+  "SAVE MOVE FILE": "GUARDAR ARCHIVO DE TRASLADO"
 }

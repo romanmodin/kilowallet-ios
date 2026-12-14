@@ -498,7 +498,7 @@ internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppP
     val min = com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD
     Panel(accent = LnGold) {
         SectionLabel("Move Lightning to another phone", LnGold)
-        Explain("Takes the node with its channels OPEN to a new phone: a file protected by a password, with the whole node. Once it is saved, Lightning is deleted from this phone. On the new phone, before turning Lightning on, choose MOVE IN FROM ANOTHER PHONE.")
+        Explain("Takes the node with its channels OPEN to a new phone: a file protected by a password, with the whole node. Reopen the saved file to verify it. This build keeps the original node stopped on this phone. Do not start a second copy.")
         Text("Never use a copy of this file twice, and never turn Lightning on again here with these words while the other phone runs it: an old channel state is punished by losing the whole channel.",
             style = MaterialTheme.typography.bodySmall, color = Warn)
         LinkText("MOVE TO ANOTHER PHONE", color = LnGold) { ask = true; msg = null }
@@ -508,7 +508,7 @@ internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppP
         title = { Text("Move Lightning out of this phone?", style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("The node stops, its whole state goes into a file protected by this password, and Lightning is deleted here once the file is saved. Keep the file and the password: they are the only copy of the open channels until the other phone takes it in.",
+                Text("The node stops, its whole state goes into a file protected by this password, and the original node stays on this phone, stopped. Keep the file and the password: you need both to read the export.",
                     style = MaterialTheme.typography.bodySmall)
                 Text("At least $min characters: the file holds the node's keys.", style = MaterialTheme.typography.bodySmall, color = TextSoft)
                 Field(pw1, { pw1 = it }, "password", password = true)
@@ -523,12 +523,6 @@ internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppP
                     msg = "Stopping the node and packing it…" to true
                     scope.launch {
                         runCatching { ln.moveOut(pw) }
-                            .onSuccess { pack ->
-                                platform.saveFile("kilowallet-lightning.move", pack) { err ->
-                                    if (err == null) { ln.forgetHere(); msg = null }
-                                    else { ln.cancelMove(); msg = "Not saved. Lightning stays on this phone (it starts again when you reopen the app)." to false }
-                                }
-                            }
                             .onFailure { ln.cancelMove(); msg = "Error: ${it.message}" to false }
                     }
                 }
@@ -536,6 +530,38 @@ internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppP
         },
         dismissButton = { TextButton(onClick = { ask = false; pw1 = ""; pw2 = "" }) { Text("CANCEL", color = TextSoft) } },
         containerColor = PanelBg, titleContentColor = TextMain, textContentColor = TextSoft)
+}
+
+@Composable
+internal fun VerifyMovePanel(model: WalletModel, ln: LightningModel, platform: AppPlatform) {
+    val scope = rememberCoroutineScope()
+    var message by remember(ln) { mutableStateOf(LightningModel.MOVE_FILE_NOTICE) }
+    var complete by remember(ln) { mutableStateOf(ln.moveFileVerified()) }
+    Panel(accent = LnGold) {
+        Explain(if (complete) "Saved file verified. Keep the original node stopped on this phone. Do not start a second copy." else message)
+        ln.pendingMoveCopy?.let { pack ->
+            if (!complete) LinkText("SAVE MOVE FILE", color = LnGold) {
+                model.authenticateWallet(com.kilombino.kilowallet.app.i18n.I18n.tr("Move Lightning out")) { unlocked, _ ->
+                    if (unlocked && model.engineAccess() && model.lightning === ln) {
+                        platform.saveFile("kilowallet-lightning.move", pack) { err -> message = err ?: LightningModel.MOVE_FILE_NOTICE }
+                    }
+                }
+            }
+        }
+        if (!complete) LinkText("VERIFY SAVED MOVE FILE", color = LnGold) {
+            model.authenticateWallet(com.kilombino.kilowallet.app.i18n.I18n.tr("Move Lightning out")) { unlocked, _ ->
+                if (unlocked && model.engineAccess() && model.lightning === ln) platform.openFile { bytes ->
+                    scope.launch {
+                        if (model.engineAccess() && model.lightning === ln) {
+                            runCatching { ln.confirmMoveFile(bytes) }
+                                .onSuccess { complete = true }
+                                .onFailure { message = it.message ?: LightningModel.MOVE_FILE_NOTICE }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Takes in a node moved from another phone (Android's MoveIn), before Lightning is turned on here. */
