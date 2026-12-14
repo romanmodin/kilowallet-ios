@@ -1,6 +1,9 @@
 package com.kilombino.kilowallet.core
 
 import com.kilombino.kilowallet.core.ln.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlin.test.*
 
@@ -16,14 +19,37 @@ class StartedNodeTest {
         override fun http(method: String, url: String, body: String?): Pair<Int,String> = error("unexpected network")
         override fun nowSeconds() = 0L
     }
-    private class Engine(val reply: (LndCallback) -> Unit) : LndEngine {
+    private class Engine(val reply: (LndCallback) -> Unit) : ClosedNodeExportEngine {
         var stops = 0
         override fun start(args: String, cb: LndCallback) = error("unexpected start")
         override fun stream(method: String, request: ByteArray, cb: LndCallback) = error("unexpected stream")
-        override fun call(method: String, request: ByteArray, cb: LndCallback) {
-            assertEquals("stopDaemon", method); assertTrue(request.isEmpty()); stops++; reply(cb)
+        override fun call(method: String, request: ByteArray, cb: LndCallback) = error("ordinary RPC must not authorize export")
+        override fun stopAndAwaitDatabaseClosure(dir: String, cb: LndCallback) {
+            assertEquals("/fixture/A", dir); stops++; reply(cb)
         }
     }
+    @Test fun ordinaryEngineCannotStartExportOrStopNode() = runBlocking {
+        val host = Host(); val backing = Engine { error("must not stop") }
+        val legacy = object : LndEngine by backing {}
+        assertFailsWith<IllegalStateException> {
+            StartedNode(legacy,host,host.dir).requestMoveStop(legacy,host) { true }
+        }
+        assertEquals(0,backing.stops)
+    }
+
+    @Test fun packingWaitsForClosureNotification() = runBlocking {
+        val host = Host(); val pending = CompletableDeferred<LndCallback>()
+        val engine = Engine { pending.complete(it) }
+        val move = async(start = CoroutineStart.UNDISPATCHED) {
+            StartedNode(engine,host,host.dir).requestMoveStop(engine,host) { true }
+        }
+        val callback = pending.await()
+        assertFalse(move.isCompleted)
+        callback.onResponse(null)
+        move.await()
+        assertEquals(1,engine.stops)
+    }
+
     @Test fun successRequiresAcknowledgementFromOriginalEngine() = runBlocking {
         val host = Host(); val engine = Engine { it.onResponse(null) }
         StartedNode(engine,host,host.dir).requestMoveStop(engine,host) { true }

@@ -569,5 +569,6 @@
   "Could not read wallet backup data. No backup file was written.": "无法读取钱包备份数据。未写入备份文件。",
   "Unreadable Lightning channel backup.": "无法读取闪电网络通道备份。",
   "Empty Lightning channel backup.": "闪电网络通道备份为空。",
-  "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。"
+  "The staged and on-disk Lightning backups differ.": "待恢复的闪电网络备份与磁盘上的备份不同。",
+  "Moving this Lightning node to another phone is unavailable in this build.": "此版本不支持将这个闪电网络节点迁移到另一部手机。"
 }

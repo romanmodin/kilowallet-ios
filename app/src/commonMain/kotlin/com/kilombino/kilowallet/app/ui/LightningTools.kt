@@ -483,13 +483,15 @@ internal fun LnSettingsPanels(ln: LightningModel, current: String) {
     }
 }
 
-/**
- * Moves the node, channels open, to another phone (Android's MoveOut): a password-protected file
- * with its whole state, the same format as Kilowallet for Android. Once the file is saved the node
- * is deleted here, so it can never run twice.
- */
 @Composable
 internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppPlatform) {
+    if (!ln.canExportRunningNode) {
+        Panel(accent = LnGold) {
+            SectionLabel("Move Lightning to another phone", LnGold)
+            Explain("Moving this Lightning node to another phone is unavailable in this build.")
+        }
+        return
+    }
     val scope = rememberCoroutineScope()
     var ask by remember { mutableStateOf(false) }
     var pw1 by remember { mutableStateOf("") }
@@ -523,7 +525,7 @@ internal fun MoveOutPanel(model: WalletModel, ln: LightningModel, platform: AppP
                     msg = "Stopping the node and packing it…" to true
                     scope.launch {
                         runCatching { ln.moveOut(pw) }
-                            .onFailure { ln.cancelMove(); msg = "Error: ${it.message}" to false }
+                            .onFailure { msg = "Error: ${it.message}" to false }
                     }
                 }
             }) { Text("STOP AND PACK", color = Warn) }
