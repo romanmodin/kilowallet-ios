@@ -53,6 +53,8 @@ class LightningModel(private val platform: AppPlatform) {
     /** False when this build has no Lightning engine (desktop, screenshot demos). */
     val available: Boolean get() = ln != null
 
+    internal val canExportRunningNode: Boolean get() = ln?.engine is com.kilombino.kilowallet.core.ln.ClosedNodeExportEngine
+
     init {
         ln?.let {
             Lnd.engine = it.engine; Lnd.host = it.host
@@ -474,13 +476,13 @@ class LightningModel(private val platform: AppPlatform) {
      */
     suspend fun moveOut(filePassword: String): ByteArray = withContext(ioDispatcher) {
         val p = ln ?: throw LndError("Lightning is not available in this build")
+        check(canExportRunningNode) { "Moving this Lightning node to another phone is unavailable in this build." }
         require(filePassword.length >= com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD) { "The password needs at least ${com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD} characters." }
         check(!awaitingMoveFile()) { MOVE_FILE_NOTICE }
         MoveFileReceipt.persist(prefs, "moving", "1")
         watch(false)
         val dir = p.host.dir
         Lnd.stopForMove(p.engine, p.host)
-        delay(6_000)    // LND lets go of its database files a little after StopDaemon answers
         check(Lnd.engine === p.engine && Lnd.host === p.host && p.host.dir == dir && !Lnd.running) {
             "The running Lightning node changed. Nothing was moved."
         }
@@ -504,9 +506,6 @@ class LightningModel(private val platform: AppPlatform) {
     internal fun awaitingMoveFile() = pref("move_file_sha256") != null
 
     internal fun moveFileVerified() = awaitingMoveFile() && pref("move_file_verified") == pref("move_file_sha256")
-
-    // Called only before any bytes have been handed to Files.
-    fun cancelMove() { if (!awaitingMoveFile()) setPref("moving", null) }
 
     suspend fun confirmMoveFile(bytes: ByteArray?) = withContext(ioDispatcher) {
         lock.withLock {

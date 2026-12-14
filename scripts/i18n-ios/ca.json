@@ -569,5 +569,6 @@
   "Could not read wallet backup data. No backup file was written.": "No s’han pogut llegir les dades de la cartera. No s’ha desat cap còpia de seguretat.",
   "Unreadable Lightning channel backup.": "No es pot llegir la còpia de seguretat dels canals Lightning.",
   "Empty Lightning channel backup.": "La còpia de seguretat dels canals Lightning és buida.",
-  "The staged and on-disk Lightning backups differ.": "La còpia de seguretat de Lightning pendent de restauració no coincideix amb la del disc."
+  "The staged and on-disk Lightning backups differ.": "La còpia de seguretat de Lightning pendent de restauració no coincideix amb la del disc.",
+  "Moving this Lightning node to another phone is unavailable in this build.": "Aquesta versió no permet traslladar aquest node Lightning a un altre telèfon."
 }
