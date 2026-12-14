@@ -475,9 +475,12 @@ class LightningModel(private val platform: AppPlatform) {
         require(filePassword.length >= com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD) { "The password needs at least ${com.kilombino.kilowallet.core.ln.LnMove.MIN_PASSWORD} characters." }
         setPref("moving", "1")
         watch(false)
-        Lnd.stop()
-        delay(6_000)    // LND lets go of its database files a little after StopDaemon answers
         val dir = p.host.dir
+        Lnd.stopForMove(p.engine, p.host)
+        delay(6_000)    // LND lets go of its database files a little after StopDaemon answers
+        check(Lnd.engine === p.engine && Lnd.host === p.host && p.host.dir == dir && !Lnd.running) {
+            "The running Lightning node changed. Nothing was moved."
+        }
         val walletPassword = p.loadPassword()
             ?: throw LndError("The existing Lightning password could not be read. Nothing was moved.")
         val pack = com.kilombino.kilowallet.core.ln.LnMove.exportExistingNode(

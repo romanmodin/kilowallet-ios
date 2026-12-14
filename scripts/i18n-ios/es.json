@@ -830,5 +830,7 @@
   "Duplicate node file.": "Hay un archivo del nodo duplicado.",
   "A Lightning file could not be read. Nothing was moved.": "No se pudo leer un archivo de Lightning. No se trasladó ningún dato.",
   "The node databases are incomplete. Nothing was moved.": "Las bases de datos del nodo están incompletas. No se trasladó ningún dato.",
-  "The move file did not match the source node. Nothing was moved.": "El archivo de traslado no coincide con el nodo de origen. No se trasladó ningún dato."
+  "The move file did not match the source node. Nothing was moved.": "El archivo de traslado no coincide con el nodo de origen. No se trasladó ningún dato.",
+  "No running Lightning node to move.": "No hay ningún nodo Lightning en ejecución para trasladar.",
+  "The running Lightning node changed. Nothing was moved.": "El nodo Lightning en ejecución ha cambiado. No se trasladó ningún dato."
 }
