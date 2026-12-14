@@ -114,13 +114,17 @@ object Lnd {
     /** The end of LND's log, to share when something fails. It names peers and channels, never keys. */
     fun logTail(maxBytes: Int = 80_000): String? = host.tail(path(LOG), maxBytes)?.substringAfter('\n')
 
+    @Volatile private var startedNode: StartedNode? = null
+
     /** Starts the node (once per process); returns when its RPC answers. */
+
     suspend fun start() {
         if (running) return
+        val node = StartedNode(engine, host, host.dir)
         suspendCancellableCoroutine<Unit> { cont ->
-            engine.start("--lnddir=${host.dir} --configfile=${path("lnd.conf")}", object : LndCallback {
+            node.engine.start("--lnddir=${node.dir} --configfile=${node.dir.trimEnd('/')}/lnd.conf", object : LndCallback {
                 override fun onError(message: String) { if (cont.isActive) cont.resumeWithException(LndError(message)) }
-                override fun onResponse(bytes: ByteArray?) { running = true; if (cont.isActive) cont.resume(Unit) }
+                override fun onResponse(bytes: ByteArray?) { startedNode = node; running = true; if (cont.isActive) cont.resume(Unit) }
             })
         }
     }
@@ -143,6 +147,16 @@ object Lnd {
     /** LND was stopped in this process: it cannot be started again until the app restarts. */
     @Volatile var stoppedThisRun = false
         private set
+
+    /** A transfer must not enumerate node files after a rejected, timed-out, or misdirected stop. */
+    suspend fun stopForMove(expectedEngine: LndEngine, expectedHost: LndHost) {
+        val node = startedNode
+        check(running && node != null) { "No running Lightning node to move." }
+        node.requestMoveStop(expectedEngine, expectedHost) {
+            running && startedNode === node && engine === expectedEngine && host === expectedHost
+        }
+        running = false; stoppedThisRun = true
+    }
 
     suspend fun stop() {
         if (!running) return
