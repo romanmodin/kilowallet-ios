@@ -67,10 +67,15 @@ class CaptureCleanupTest(unittest.TestCase):
 UDID=synthetic-device
 BUNDLE=synthetic.bundle
 LOG="$1"
-xcrun() { printf '%s\\n' "$*" >> "$LOG"; return "$terminate_status"; }
+export LOG terminate_status
+export PATH="$(dirname "$LOG"):$PATH"
 """
             shell += f"terminate_status={terminate_status}\ncapture_launched={int(launched)}\nexit {status}\n"
-            r = subprocess.run(["bash", "-c", shell, "test", str(log)], capture_output=True, text=True)
+            stub = Path(tmp) / "xcrun"
+            stub.write_text('#!/bin/sh\necho "$*" >> "$LOG"\nexit "$terminate_status"\n')
+            stub.chmod(0o755)
+            r = subprocess.run(["bash", "-c", shell, "test", str(log)], capture_output=True, text=True,
+                               cwd=Path(__file__).resolve().parents[1])
             return r.returncode, log.read_text() if log.exists() else ""
     def test_success_terminates_owned_app(self):
         self.assertEqual(self.run_cleanup(0), (0, "simctl terminate synthetic-device synthetic.bundle\n"))
