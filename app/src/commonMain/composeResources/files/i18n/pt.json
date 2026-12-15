@@ -3033,5 +3033,6 @@
   "Unreadable Lightning channel backup.": "Não é possível ler a cópia de segurança dos canais Lightning.",
   "Empty Lightning channel backup.": "A cópia de segurança dos canais Lightning está vazia.",
   "The staged and on-disk Lightning backups differ.": "A cópia de segurança Lightning que aguarda restauro é diferente da que está no disco.",
-  "Moving this Lightning node to another phone is unavailable in this build.": "Esta versão não permite transferir este nó Lightning para outro telefone."
+  "Moving this Lightning node to another phone is unavailable in this build.": "Esta versão não permite transferir este nó Lightning para outro telefone.",
+  "Address progress could not be saved.": "Não foi possível guardar o índice de endereços."
 }
