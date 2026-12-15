@@ -3033,5 +3033,6 @@
   "Empty Lightning channel backup.": "Die Lightning-Kanalsicherung ist leer.",
   "The staged and on-disk Lightning backups differ.": "Die zur Wiederherstellung vorgemerkte Lightning-Sicherung unterscheidet sich von der auf dem Datenträger.",
   "Moving this Lightning node to another phone is unavailable in this build.": "In dieser Version kann dieser Lightning-Knoten nicht auf ein anderes Telefon übertragen werden.",
-  "Address progress could not be saved.": "Der aktuelle Adressindex konnte nicht gespeichert werden."
+  "Address progress could not be saved.": "Der aktuelle Adressindex konnte nicht gespeichert werden.",
+  "Wallet storage is unavailable. Restart the app.": "Der Wallet-Speicher ist nicht verfügbar. Starte die App neu."
 }

@@ -1058,6 +1058,22 @@ class WalletModelTest {
         assertEquals(1, FrozenCoins(p.prefs).read(s.zpub!!).size)
     }
 
+    @Test fun frozenPolicyFlushFailureBlocksReviewAndMax() = checkModel { model, p ->
+        model.setUpDemo("coins"); advanceUntilIdle()
+        val id = model.state.value.frozenCoins.single()
+        p.rejectFlush = true
+        model.freezeCoin(id, false)
+        assertNotNull(model.state.value.coinPolicyError)
+        model.setManualCoins(false)
+        assertTrue(model.availableCoins().isEmpty())
+        assertEquals(0, model.maxSendable(1.0))
+        model.prepareSend("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", 10000, 1.0, false)
+        advanceUntilIdle()
+        assertIs<SendPhase.Failed>(model.state.value.send)
+        assertEquals(0, p.loadCalls)
+        assertTrue(p.sent.isEmpty())
+    }
+
     @Test fun corruptFreezePolicyBlocksReviewWithoutOverwritingIt() = checkModel { model, p ->
         model.setUpDemo("coins"); advanceUntilIdle()
         val key = "frozen.v1." + WalletCatalog.idFor(model.state.value.zpub!!)

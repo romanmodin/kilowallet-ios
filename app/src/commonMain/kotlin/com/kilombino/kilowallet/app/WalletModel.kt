@@ -673,7 +673,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             (s.spendable?.none { it.coinId() == id } != false && id !in s.frozenCoins)) return
         runCatching { frozenStore.set(zpub, id, freeze) }
             .onSuccess { next -> _state.update { it.copy(frozenCoins = next, selectedCoins = it.selectedCoins?.minus(id), coinPolicyError = null) } }
-            .onFailure { loadFrozen(zpub); say("Could not change the frozen coin setting. Existing settings were preserved.") }
+            .onFailure { loadFrozen(zpub); say("Wallet storage is unavailable. Restart the app.") }
     }
 
     private fun allowedCoins(s: UiState, coins: List<SpendableUtxo>): List<SpendableUtxo> {
