@@ -2,7 +2,7 @@
 
 This version upgrades the existing Kilowallet app. It manages Bitcoin on the BLAKE2b chain (XBT). It does not display or spend the user's on-chain SHA-256 Bitcoin balance. No account or sign-in is required.
 
-To inspect the wallet without funding it, create an empty spending wallet. The home screen includes on-chain, Kilojoin, Lightning and Ark views. Alternatively, add the public BIP-84 test-vector account below as a watch-only wallet; this does not enable signing, Lightning or Ark. No reviewer needs to provide recovery words or make a purchase.
+To inspect the wallet without funding it, create an empty spending wallet. The home screen includes on-chain, Kilojoin, Lightning and Ark views. Alternatively, on the wallet setup screen, tap **Watch a zpub**, paste the public BIP-84 test key below, then tap **Watch**. This adds a watch-only account; this does not enable signing, Lightning or Ark. No reviewer needs to provide recovery words or make a purchase.
 
 Public watch-only test key: `zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs`
 
@@ -13,5 +13,5 @@ The wallet uses the device Keychain and local authentication. Users can delibera
 ## Publisher checks before submitting
 - Use the exact qualified signed 1.0 build, actual device screenshots and the current App Store record. Supply only verified review/demo material. TestFlight approval is separate from public approval.
 - Review the bridge, relay, watchtower, price and Ark disclosures in PRIVACY.md. Never reuse the 0.4 privacy responses without checking the 1.0 data flows.
-- Non-exempt encryption is declared in the app. Check the actual compliance status for this build and applicable territories. Do not assert Apple has approved a declaration until it has.
+- The source Info.plist sets ITSAppUsesNonExemptEncryption to NO. Before submission, verify the value in the signed app, the selected territories, and the build’s export-compliance status in App Store Connect. See docs/EXPORT_COMPLIANCE.md for the scope of the earlier questionnaire.
 - Historical 0.4.1 notes are retained separately; they do not describe this release.
