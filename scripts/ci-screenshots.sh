@@ -94,8 +94,10 @@ for screen in welcome history create restore watch home simple lightning ln-star
   # teardown can race the following launch. Keep each app's own stdout/stderr.
   log="$PWD/screenshots-logs/$name.log"
   capture_launched=1
-  SIMCTL_CHILD_KW_DEMO="$screen" xcrun simctl launch --terminate-running-process \
+  echo "$screen: starting simulator launch (300s limit)" >&2
+  SIMCTL_CHILD_KW_DEMO="$screen" python3 scripts/bounded-diagnostic.py 300 xcrun simctl launch --terminate-running-process \
     --stdout="$log" --stderr="$PWD/screenshots-logs/$name.stderr" "$UDID" "$BUNDLE" | tee "screenshots-logs/$name.launch"
+  echo "$screen: simctl launch returned" >&2
   # Hosted Intel simulators can be slow before SwiftUI is constructed. Keep this
   # separate from the unchanged deadline for preparing the requested screen.
   selected=""
