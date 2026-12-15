@@ -85,7 +85,8 @@ class ArkExportTest {
         val empty = Host(null).apply { files.clear() }
         for (owner in listOf(old, empty)) {
             // old contains a wallet; empty is not the currently bound host.
-            assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+            val err = assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+            assertEquals("Existing Ark wallet data must be recovered before activation.", err.message)
         }
         assertEquals(setOf("config.toml","db.sqlite"), old.files.keys)
         assertContentEquals(byteArrayOf(12), old.files["db.sqlite"])
@@ -105,7 +106,28 @@ class ArkExportTest {
         assertContentEquals(f.db, empty.files["db.sqlite"])
         assertContentEquals(f.dbWal, empty.files["db.sqlite-wal"])
         assertEquals("1", prefs["ark.enabled"])
+        assertEquals("1", prefs["ark.words_derived"])
         assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+    }
+    @Test fun backupRestoreDoesNotEnableOrEraseAPartialInstall() = runTest {
+        val base = Host(null).apply { files.clear() }
+        var inserted = false
+        val owner = object : ArkHost by base {
+            override fun loadWords() = if (inserted) words.joinToString(" ") else null
+            override fun insertWords(text: String): String? { check(!inserted); inserted = true; return null }
+            override fun writeText(path: String, text: String) { base.files[path.substringAfterLast('/')] = text.encodeToByteArray() }
+            override fun writeBytes(path: String, bytes: ByteArray): Unit = error("synthetic disk failure")
+        }
+        Ark.host = owner
+        val files = Ark.Files("config", byteArrayOf(23), null)
+        val err = assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, files, words, "", false) }
+        assertEquals("synthetic disk failure", err.message)
+        assertTrue(inserted)
+        assertEquals(setOf("config.toml"), base.files.keys)
+        assertFalse(Ark.enabled())
+        val retry = assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, files, words, "", false) }
+        assertEquals("Existing Ark wallet data must be recovered before activation.", retry.message)
+        assertEquals(setOf("config.toml"), base.files.keys)
     }
     @Test fun unreadableDatabaseAborts() = runTest {
         host().unreadable = "db.sqlite"
