@@ -26,8 +26,21 @@ internal class AddressBook(private val prefs: Prefs) {
         }
         return progress
     }
-    private fun save(zpub: String, p: Progress) = prefs.put(key(zpub),
-        listOf(p.receive, p.change, p.usedReceive, p.usedChange).joinToString(":"))
+    private fun encode(p: Progress) = listOf(p.receive, p.change, p.usedReceive, p.usedChange).joinToString(":")
+
+    private fun save(zpub: String, p: Progress) {
+        val k = key(zpub)
+        val expected = encode(p)
+        prefs.put(k, expected)
+        prefs.flush()
+        check(prefs.get(k) == expected) { "Address progress could not be saved." }
+    }
+
+    /** A prior write may still be visible in memory after the storage flush failed. */
+    fun confirmLatest(zpub: String, expected: Progress) {
+        prefs.flush()
+        check(read(zpub) == expected) { "Address progress changed. Refresh and try again." }
+    }
 
     fun observe(zpub: String, rows: List<AddressRow>) {
         val previous = read(zpub)

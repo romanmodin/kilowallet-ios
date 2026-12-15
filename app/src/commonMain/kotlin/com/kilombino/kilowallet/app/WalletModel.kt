@@ -1240,8 +1240,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             val address = Address.encode(pub, parsed.scriptType)
             require(Address.scriptPubKey(pub, parsed.scriptType).toList() !in (pools.reservedScripts() + joinBlaket.heldChangeScripts())) { "Address progress changed. Refresh and try again." }
             if (cached == null) {
-                if (reuseLatest) say("Showing your latest unused address. 20 unused addresses are already reserved; refresh after a payment to create another.")
-                else addresses.reserve(zpub, 0, index)
+                if (reuseLatest) {
+                    addresses.confirmLatest(zpub, progress)
+                    say("Showing your latest unused address. 20 unused addresses are already reserved; refresh after a payment to create another.")
+                } else addresses.reserve(zpub, 0, index)
                 receiveSession = zpub to index
             }
             address to "m/${Scanner.purposeFor(parsed.scriptType)}'/0'/0'/0/$index"

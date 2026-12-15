@@ -63,4 +63,40 @@ class AddressBookTest {
         assertFails { book.reserve("wallet", 0, 0) }
         assertTrue(p.values.isEmpty())
     }
+    @Test fun lostReservationOrFailedFlushCannotConfirmAnUnusedAddress() {
+        val staged = mutableMapOf<String, String>()
+        val disk = mutableMapOf<String, String>()
+        var drop = false
+        var offline = false
+        val prefs = object : Prefs {
+            override fun get(key: String) = staged[key]
+            override fun put(key: String, value: String?) {
+                if (!drop && value != null) staged[key] = value
+            }
+            override fun flush() {
+                check(!offline)
+                disk.putAll(staged)
+            }
+        }
+        val book = AddressBook(prefs)
+        for (chain in 0..1) {
+            drop = true
+            assertFails { book.reserve("wallet", chain, 0) }
+            assertEquals(0, book.next("wallet", chain))
+            drop = false
+        }
+        repeat(19) { book.reserve("wallet", 0, it) }
+        offline = true
+        assertFails { book.reserve("wallet", 0, 19) }
+        assertEquals("19:0:0:0", disk["addresses.v1.wallet"])
+        val cached = book.read("wallet")
+        assertEquals(20, cached.receive)
+        assertFails { book.confirmLatest("wallet", cached) }
+        offline = false
+        book.confirmLatest("wallet", cached)
+        assertEquals("20:0:0:0", disk["addresses.v1.wallet"])
+        assertEquals(0, book.next("wallet", 1))
+        assertEquals(0, book.next("another", 0))
+    }
+
 }
