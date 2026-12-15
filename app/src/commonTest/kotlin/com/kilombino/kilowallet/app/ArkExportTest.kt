@@ -79,6 +79,34 @@ class ArkExportTest {
             else assertFailsWith<IllegalStateException>(evidence) { Ark.snapshotForWallet(words, "") }
         }
     }
+    @Test fun backupRestoreRequiresAnEmptyCapturedOwner() = runTest {
+        val f = Ark.Files("config", byteArrayOf(23), byteArrayOf(42))
+        val old = host()
+        val empty = Host(null).apply { files.clear() }
+        for (owner in listOf(old, empty)) {
+            // old contains a wallet; empty is not the currently bound host.
+            assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+        }
+        assertEquals(setOf("config.toml","db.sqlite"), old.files.keys)
+        assertContentEquals(byteArrayOf(12), old.files["db.sqlite"])
+        assertTrue(empty.files.isEmpty())
+        var saved: String? = null
+        val prefs = mutableMapOf<String,String?>()
+        val owner = object : ArkHost by empty {
+            override fun insertWords(text: String): String? { check(saved == null); saved = text; return null }
+            override fun loadWords() = saved
+            override fun writeText(path: String,text: String) { empty.files[path.substringAfterLast('/')] = text.encodeToByteArray() }
+            override fun writeBytes(path: String,bytes: ByteArray) { empty.files[path.substringAfterLast('/')] = bytes }
+            override fun setPref(key: String,value: String?) { prefs[key] = value }
+        }
+        Ark.host = owner
+        Ark.restoreFiles(owner, f, words, "", true)
+        assertEquals(words.joinToString(" "), saved)
+        assertContentEquals(f.db, empty.files["db.sqlite"])
+        assertContentEquals(f.dbWal, empty.files["db.sqlite-wal"])
+        assertEquals("1", prefs["ark.enabled"])
+        assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+    }
     @Test fun unreadableDatabaseAborts() = runTest {
         host().unreadable = "db.sqlite"
         assertFailsWith<IllegalStateException> { Ark.snapshotFiles() }
