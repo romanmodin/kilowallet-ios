@@ -3300,5 +3300,6 @@
   "The node stops, its whole state goes into a file protected by this password, and the original node stays on this phone, stopped. Keep the file and the password: you need both to read the export.": "El nodo se detiene y se guarda en un archivo protegido con esta contraseña. El original permanece detenido en este teléfono. Necesitas tanto el archivo como la contraseña para leer la exportación.",
   "Saved file verified. Keep the original node stopped on this phone. Do not start a second copy.": "Archivo guardado verificado. Mantén el nodo original detenido en este teléfono. No inicies una segunda copia.",
   "SAVE MOVE FILE": "GUARDAR ARCHIVO DE TRASLADO",
-  "Moving this Lightning node to another phone is unavailable in this build.": "En esta versión no se puede trasladar este nodo Lightning a otro teléfono."
+  "Moving this Lightning node to another phone is unavailable in this build.": "En esta versión no se puede trasladar este nodo Lightning a otro teléfono.",
+  "Address progress could not be saved.": "No se pudo guardar el índice de direcciones."
 }

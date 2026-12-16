@@ -673,7 +673,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             (s.spendable?.none { it.coinId() == id } != false && id !in s.frozenCoins)) return
         runCatching { frozenStore.set(zpub, id, freeze) }
             .onSuccess { next -> _state.update { it.copy(frozenCoins = next, selectedCoins = it.selectedCoins?.minus(id), coinPolicyError = null) } }
-            .onFailure { loadFrozen(zpub); say("Could not change the frozen coin setting. Existing settings were preserved.") }
+            .onFailure { loadFrozen(zpub); say("Wallet storage is unavailable. Restart the app.") }
     }
 
     private fun allowedCoins(s: UiState, coins: List<SpendableUtxo>): List<SpendableUtxo> {
@@ -1240,8 +1240,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             val address = Address.encode(pub, parsed.scriptType)
             require(Address.scriptPubKey(pub, parsed.scriptType).toList() !in (pools.reservedScripts() + joinBlaket.heldChangeScripts())) { "Address progress changed. Refresh and try again." }
             if (cached == null) {
-                if (reuseLatest) say("Showing your latest unused address. 20 unused addresses are already reserved; refresh after a payment to create another.")
-                else addresses.reserve(zpub, 0, index)
+                if (reuseLatest) {
+                    addresses.confirmLatest(zpub, progress)
+                    say("Showing your latest unused address. 20 unused addresses are already reserved; refresh after a payment to create another.")
+                } else addresses.reserve(zpub, 0, index)
                 receiveSession = zpub to index
             }
             address to "m/${Scanner.purposeFor(parsed.scriptType)}'/0'/0'/0/$index"

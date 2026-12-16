@@ -195,7 +195,7 @@ class ArkModel(private val platform: AppPlatform, private val authenticate: (Str
             val r = runCatching {
                 val words = if (snap.arkDerived) ArkDerive.words(snap.words, snap.passphrase) else snap.words
                 val pass = if (snap.arkDerived) "" else snap.passphrase
-                Ark.restoreFiles(Ark.Files(snap.config!!, snap.db!!, snap.dbWal), words, pass, snap.arkDerived)
+                Ark.restoreFiles(checkNotNull(ark).host, Ark.Files(snap.config!!, snap.db!!, snap.dbWal), words, pass, snap.arkDerived)
             }
             say(if (r.isSuccess) "Wallet and Ark restored from the backup file." else "Wallet restored; Ark did not: ${r.exceptionOrNull()?.message}")
             if (r.isSuccess) start()

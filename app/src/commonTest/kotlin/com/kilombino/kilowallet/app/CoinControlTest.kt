@@ -38,6 +38,32 @@ class CoinControlTest {
         assertFails { eligibleCoins(listOf(a,a), emptySet(), null) }
     }
 
+    @Test fun unconfirmedFreezeChangesBlockOnlyTheAffectedAccount() {
+        val x = Signer.accountZpub(words, "")
+        val y = Signer.accountZpub(words, "other")
+        for (drop in listOf(true, false)) {
+            val disk = Memory()
+            val initial = FrozenCoins(disk)
+            initial.set(y, b.coinId(), true)
+            if (!drop) initial.set(x, a.coinId(), true)
+            val buffered = disk.data.toMutableMap()
+            val flaky = object : Prefs {
+                override fun get(key: String) = buffered[key]
+                override fun put(key: String, value: String?) {
+                    if (!drop && value != null) buffered[key] = value
+                }
+                override fun flush() { if (!drop) error("synthetic flush failure") }
+            }
+            val store = FrozenCoins(flaky)
+            assertFails { store.set(x, a.coinId(), drop) }
+            assertFails { store.read(x) }
+            assertEquals(setOf(b.coinId()), store.read(y))
+            val reopened = FrozenCoins(disk)
+            assertEquals(if (drop) emptySet() else setOf(a.coinId()), reopened.read(x))
+            assertEquals(setOf(b.coinId()), reopened.read(y))
+        }
+    }
+
     @Test fun freezePersistsByWalletAndCorruptionFailsClosed() {
         val p = Memory()
         val x = Signer.accountZpub(words, "")

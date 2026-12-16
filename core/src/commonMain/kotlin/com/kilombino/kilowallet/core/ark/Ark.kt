@@ -160,21 +160,17 @@ object Ark {
         }
     }
 
-    /**
-     * Puts back an Ark wallet from a backup file (Android's `Ark.restore`): the engine's old files
-     * go (its lock files stay), the file's config with this app's own server and chain source (a
-     * crafted file must not point the engine elsewhere), its database, and Ark's words.
-     */
-    suspend fun restoreFiles(f: Files, arkWords: List<String>, arkPassphrase: String, derived: Boolean) = lock.withLock {
-        stopLocked()
-        host.list(host.dir).filter { it != "LOCK" && it != "barkd.lock" }.forEach { host.delete("${host.dir}/$it") }
-        host.writeText("${host.dir}/config.toml", withOurServers(f.config))
-        host.writeBytes("${host.dir}/db.sqlite", f.db)
-        f.dbWal?.let { host.writeBytes("${host.dir}/db.sqlite-wal", it) }
-        host.saveWords(arkWords.joinToString(" ") + if (arkPassphrase.isEmpty()) "" else "\n$arkPassphrase")
+    /** Restore only to the empty host captured for this wallet; never erase an existing node. */
+    suspend fun restoreFiles(owner: ArkHost, f: Files, arkWords: List<String>, arkPassphrase: String, derived: Boolean) = lock.withLock {
+        check(canStartFresh(owner)) { "Existing Ark wallet data must be recovered before activation." }
+        require('\n' !in arkPassphrase) { "the passphrase cannot contain a line break" }
+        owner.insertWords(arkWords.joinToString(" ") + if (arkPassphrase.isEmpty()) "" else "\n$arkPassphrase")
             ?.let { throw IllegalStateException("Could not keep the Ark words: $it") }
-        setWordsDerived(derived)
-        setEnabled(true)
+        owner.writeText("${owner.dir}/config.toml", withOurServers(f.config))
+        owner.writeBytes("${owner.dir}/db.sqlite", f.db)
+        f.dbWal?.let { owner.writeBytes("${owner.dir}/db.sqlite-wal", it) }
+        owner.setPref("ark.words_derived", if (derived) "1" else null)
+        owner.setPref("ark.enabled", "1")
     }
 
     /** [config] with this app's Ark server and chain source, and no other chain source (Android's `withOurServers`). */

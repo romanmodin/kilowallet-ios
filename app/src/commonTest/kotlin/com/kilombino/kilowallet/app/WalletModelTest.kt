@@ -45,6 +45,7 @@ class WalletModelTest {
         var broadcastAttempts = 0
         var dropPending = false
         var rejectFlush = false
+        var rejectPendingFlush = false
         var dropChange = false
         var dropCatalogWriteAt: Int? = null
         var catalogWrites = 0
@@ -64,7 +65,11 @@ class WalletModelTest {
             override fun delete(walletId: String): String? { deletedIds += walletId; if (deleteError == null) { secrets.remove(walletId); saved = null }; return deleteError }
         }
         override val prefs = object : Prefs {
-            override fun flush() { check(!rejectFlush) { "Synthetic unavailable storage" } }
+            override fun flush() {
+                check(!rejectFlush && !(rejectPendingFlush && values.keys.any { it.startsWith("pending.") })) {
+                    "Synthetic unavailable storage"
+                }
+            }
             override fun get(key: String) = values[key]
             override fun put(key: String, value: String?) {
                 if (dropChange && key.startsWith("addresses.v1.")) return
@@ -526,12 +531,14 @@ class WalletModelTest {
     @Test fun journalFlushFailurePreventsBroadcastAndRetry() = checkJournalFailure(false)
     @Test fun journalDroppedWritePreventsBroadcastAndRetry() = checkJournalFailure(true)
     @Test fun journalDroppedChangePreventsBroadcast() = checkJournalFailure(false, true)
-    private fun checkJournalFailure(drop: Boolean, change: Boolean = false) = checkModel { model, p ->
+    @Test fun changeFlushFailureLeavesNoPaymentToRetry() = checkJournalFailure(false, failChangeFlush = true)
+    private fun checkJournalFailure(drop: Boolean, change: Boolean = false, failChangeFlush: Boolean = false) = checkModel { model, p ->
         mockLostReceipt(p)
         model.setUpDemo("review"); advanceUntilIdle()
         p.dropPending = drop
         p.dropChange = change
-        p.rejectFlush = !drop && !change
+        p.rejectFlush = failChangeFlush
+        p.rejectPendingFlush = !drop && !change && !failChangeFlush
         model.confirmSend()
         p.unlock!!(encodeSecret(words, ""), null)
         advanceUntilIdle()
@@ -541,14 +548,19 @@ class WalletModelTest {
         advanceUntilIdle()
         assertEquals(0, before)
         assertEquals(0, p.broadcastAttempts)
-        if (change) {
+        if (change || failChangeFlush) {
             assertNull(p.values["pending." + model.state.value.zpub!!])
+            p.rejectFlush = false
+            model.retryPendingSend()
+            advanceUntilIdle()
+            assertEquals(0, p.broadcastAttempts)
+            assertTrue(p.sent.isEmpty())
             return@checkModel
         }
         assertEquals(1, AddressBook(p.prefs).next(model.state.value.zpub!!, 1))
         if (!drop) {
             val original = assertNotNull(p.values["pending." + model.state.value.zpub!!])
-            p.rejectFlush = false
+            p.rejectPendingFlush = false
             model.retryPendingSend()
             advanceUntilIdle()
             assertEquals(listOf(original), p.sent)
@@ -1044,6 +1056,22 @@ class WalletModelTest {
         assertNull(model.state.value.selectedCoins)
         assertNull(model.state.value.spendable)
         assertEquals(1, FrozenCoins(p.prefs).read(s.zpub!!).size)
+    }
+
+    @Test fun frozenPolicyFlushFailureBlocksReviewAndMax() = checkModel { model, p ->
+        model.setUpDemo("coins"); advanceUntilIdle()
+        val id = model.state.value.frozenCoins.single()
+        p.rejectFlush = true
+        model.freezeCoin(id, false)
+        assertNotNull(model.state.value.coinPolicyError)
+        model.setManualCoins(false)
+        assertTrue(model.availableCoins().isEmpty())
+        assertEquals(0, model.maxSendable(1.0))
+        model.prepareSend("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", 10000, 1.0, false)
+        advanceUntilIdle()
+        assertIs<SendPhase.Failed>(model.state.value.send)
+        assertEquals(0, p.loadCalls)
+        assertTrue(p.sent.isEmpty())
     }
 
     @Test fun corruptFreezePolicyBlocksReviewWithoutOverwritingIt() = checkModel { model, p ->

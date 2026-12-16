@@ -3,14 +3,21 @@ package com.kilombino.kilowallet.app
 import com.kilombino.kilowallet.core.wallet.SpendableUtxo
 import com.kilombino.kilowallet.core.wallet.SendPlanner
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 fun SpendableUtxo.coinId(): String = "${txid.lowercase()}:$vout"
 
 /** Frozen outputs are local policy, scoped by canonical account identity. Never silently reset corrupt policy. */
 internal class FrozenCoins(private val prefs: Prefs) {
+    // If a checkpoint fails, the cache can disagree with disk. Block policy-dependent
+    // operations for that account until a new session can reload its persisted state.
+    private val unconfirmed = MutableStateFlow(emptySet<String>())
     private fun key(zpub: String) = "frozen.v1." + WalletCatalog.idFor(zpub)
     fun read(zpub: String): Set<String> {
-        val raw = prefs.get(key(zpub)) ?: return emptySet()
+        val k = key(zpub)
+        check(k !in unconfirmed.value) { "Wallet storage is unavailable. Restart the app." }
+        val raw = prefs.get(k) ?: return emptySet()
         return Json.parseToJsonElement(raw).jsonArray.map {
             it.jsonPrimitive.content.also(::checkId)
         }.toSet()
@@ -19,7 +26,13 @@ internal class FrozenCoins(private val prefs: Prefs) {
         checkId(id)
         val next = read(zpub).toMutableSet()
         if (frozen) next.add(id) else next.remove(id)
-        prefs.put(key(zpub), JsonArray(next.sorted().map(::JsonPrimitive)).toString())
+        val k = key(zpub)
+        val encoded = JsonArray(next.sorted().map(::JsonPrimitive)).toString()
+        unconfirmed.update { it + k }
+        prefs.put(k, encoded)
+        prefs.flush()
+        check(prefs.get(k) == encoded) { "Wallet storage is unavailable. Restart the app." }
+        unconfirmed.update { it - k }
         return next
     }
     fun clear(zpub: String) = prefs.put(key(zpub), null)
