@@ -64,6 +64,10 @@ The operator's Lightning watchtower is onion-only. It stores a session public ke
 
 The default Ark server, ark.paperclippool.xyz, is operated by Paperclip Holdings LLC. Its disclosed data types include IP logs, public keys, VTXO identifiers, invoices, hashes, amounts and recovery data. Retention depends on purpose; signing and recovery records can be long-lived. See [Paperclip's privacy notice](https://pool.paperclippool.xyz/privacy) and [terms](https://pool.paperclippool.xyz/terms), or contact contact@paperclippool.xyz.
 
+Ark also uses the separate HTTPS chain-data service `https://mempool.kilombino.com/api`, including transaction-status queries that contain transaction IDs. The service and its network providers can process connection information and requested transaction identifiers; their logging and retention are not controlled by this distribution. Choosing your own node does not replace this Ark service.
+
+When restoring supported Ark backup settings, the app uses its configured Ark and chain-data endpoints instead of the addresses in the backup and removes saved Bitcoin Core RPC settings. A backup configuration with a custom privacy proxy, a server access token, or unsupported or ambiguous settings is rejected before Ark recovery words or files are restored. Keep the original backup file. The app does not reuse those old server credentials or silently ignore an explicit custom proxy.
+
 ## Optional PAY THROUGH JOINBLAKET
 
 For one payment to a native SegWit (bc1q) address, PAY THROUGH JOINBLAKET can act as a JoinMarket taker. The SEND screen refreshes an aggregate market preview every 30 seconds from https://mempool.kilombino.com/joinblaket/market.json using the platform HTTPS client. The published summary contains offer ranges, fees and aggregate fidelity-bond values. Source comments state that it contains no maker nicknames or bond UTXOs. The endpoint and its network providers can still process connection data.
