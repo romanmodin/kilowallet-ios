@@ -80,7 +80,7 @@ class ArkExportTest {
         }
     }
     @Test fun backupRestoreRequiresAnEmptyCapturedOwner() = runTest {
-        val f = Ark.Files("config", byteArrayOf(23), byteArrayOf(42))
+        val f = Ark.Files("server_address = 'https://other.invalid'\nesplora_address = 'https://chain.invalid'", byteArrayOf(23), byteArrayOf(42))
         val old = host()
         val empty = Host(null).apply { files.clear() }
         for (owner in listOf(old, empty)) {
@@ -103,11 +103,31 @@ class ArkExportTest {
         Ark.host = owner
         Ark.restoreFiles(owner, f, words, "", true)
         assertEquals(words.joinToString(" "), saved)
+        assertEquals("server_address = \""+Ark.SERVER+"\"\nesplora_address = \""+Ark.ESPLORA+"\"\n", empty.readText("config.toml"))
         assertContentEquals(f.db, empty.files["db.sqlite"])
         assertContentEquals(f.dbWal, empty.files["db.sqlite-wal"])
         assertEquals("1", prefs["ark.enabled"])
         assertEquals("1", prefs["ark.words_derived"])
         assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, f, words, "", true) }
+    }
+    @Test fun invalidArkConfigFailsBeforeAnyRestoreMutation() = runTest {
+        val owner = Host(null).apply { files.clear() }
+        Ark.host = owner
+        for (config in listOf(
+            "server_address = 'https://other.invalid'\n\"SERVER_ADDRESS\" = 'https://duplicate.invalid'",
+            "server_address = 'https://other.invalid'\nsocks5_proxy = 'socks5h://proxy.invalid:9050'",
+            "server_address = 'https://other.invalid'\nvtxo_key_gap_limit = 100001"
+        )) {
+            val files = Ark.Files(config, byteArrayOf(23), byteArrayOf(42))
+            val error = assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, files, words, "", true) }
+            // The Host test double throws on *any* secret, file, preference or
+            // network mutation. Only the configuration preflight may fail here.
+            assertTrue(error.message.orEmpty().contains("Keep the original backup file."))
+            assertNull(owner.loadWords())
+            assertTrue(owner.files.isEmpty())
+            assertTrue(Ark.canStartFresh(owner))
+            assertFalse(Ark.enabled())
+        }
     }
     @Test fun backupRestoreDoesNotEnableOrEraseAPartialInstall() = runTest {
         val base = Host(null).apply { files.clear() }
@@ -119,7 +139,7 @@ class ArkExportTest {
             override fun writeBytes(path: String, bytes: ByteArray): Unit = error("synthetic disk failure")
         }
         Ark.host = owner
-        val files = Ark.Files("config", byteArrayOf(23), null)
+        val files = Ark.Files("server_address = 'https://other.invalid'\nesplora_address = 'https://chain.invalid'", byteArrayOf(23), null)
         val err = assertFailsWith<IllegalStateException> { Ark.restoreFiles(owner, files, words, "", false) }
         assertEquals("synthetic disk failure", err.message)
         assertTrue(inserted)

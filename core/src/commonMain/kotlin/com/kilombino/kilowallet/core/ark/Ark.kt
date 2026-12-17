@@ -164,25 +164,18 @@ object Ark {
     suspend fun restoreFiles(owner: ArkHost, f: Files, arkWords: List<String>, arkPassphrase: String, derived: Boolean) = lock.withLock {
         check(canStartFresh(owner)) { "Existing Ark wallet data must be recovered before activation." }
         require('\n' !in arkPassphrase) { "the passphrase cannot contain a line break" }
+        val config = withOurServers(f.config)
         owner.insertWords(arkWords.joinToString(" ") + if (arkPassphrase.isEmpty()) "" else "\n$arkPassphrase")
             ?.let { throw IllegalStateException("Could not keep the Ark words: $it") }
-        owner.writeText("${owner.dir}/config.toml", withOurServers(f.config))
+        owner.writeText("${owner.dir}/config.toml", config)
         owner.writeBytes("${owner.dir}/db.sqlite", f.db)
         f.dbWal?.let { owner.writeBytes("${owner.dir}/db.sqlite-wal", it) }
         owner.setPref("ark.words_derived", if (derived) "1" else null)
         owner.setPref("ark.enabled", "1")
     }
 
-    /** [config] with this app's Ark server and chain source, and no other chain source (Android's `withOurServers`). */
-    fun withOurServers(config: String): String = config.lines()
-        .filterNot { it.trimStart().startsWith("bitcoind") }
-        .joinToString("\n") { l ->
-            when {
-                l.trimStart().startsWith("server_address") -> "server_address = \"$SERVER\""
-                l.trimStart().startsWith("esplora_address") -> "esplora_address = \"$ESPLORA\""
-                else -> l
-            }
-        }
+    /** Normalize the supported backup schema before restoring any recovery material. */
+    fun withOurServers(config: String): String = ArkRestoreConfig.normalize(config)
 
     class ArkError(val status: Int, message: String) : Exception(message)
 
