@@ -1,0 +1,53 @@
+{
+  "appInventory": {
+    "desktop": 150,
+    "iosX64": 123
+  },
+  "artifacts": {
+    "reports": {
+      "id": 17121286191,
+      "sha256": "df5881bb07a67408e794db493f9377eaa9f6a7a518b27028eb90bb6ca92fc67b"
+    },
+    "screenshots": {
+      "id": 17121153823,
+      "sha256": "9ef9fe99f17a73c862477dcf4a55b409ffe6b3df3e6843ba0686ba5e173c7540"
+    }
+  },
+  "attempt": 2,
+  "base": "600fa1f98ca6ea7f8fa40fa4b6dd2264d96ea49c",
+  "checkedScreens": 76,
+  "frames": 76,
+  "head": "bd64eb17cdd0a1bdce8b5e68fc03b52659917d99",
+  "job": 154230970679,
+  "migrationCases": [
+    "com.kilombino.kilowallet.app.ArkExportTest.matchingAndDerivedWalletsKeepTheirJournal[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.presentButUnreadableWalAborts[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.reopenAndBackupRefusePartialArkEvenWithNoReadableWords[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.unrelatedWalletIsNotIncluded[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.freezePersistsByWalletAndCorruptionFailsClosed[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.damagedChannelBackupKeepsPreviouslyStagedRecovery[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.journalDroppedWritePreventsBroadcastAndRetry[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingChangedWhileRetryQueuedAfterUpgrade[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingCorruptAfterUpgradeKeepsDeletionGuard[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingIsolationAfterUpgradeAndWalletSwitch[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[iosX64]",
+    "com.kilombino.kilowallet.core.ScbTest.anotherSeedCannotOpenIt[iosX64]",
+    "com.kilombino.kilowallet.core.ScbTest.theBackupOpensAndListsItsChannelsAsTheAndroidApp[iosX64]"
+  ],
+  "passing": {
+    "desktop": 150,
+    "iosX64": 257,
+    "jvm": 275
+  },
+  "run": 50011911622,
+  "screenIndexSha256": "dae91d7bd9695c0c57e828152b4df56b9846e961330ca547505859381e65fe10",
+  "tree": "549ba85a81a459f219dfc31e98d85093aabc07b8"
+}
