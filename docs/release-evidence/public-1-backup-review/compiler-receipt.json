@@ -1,0 +1,20 @@
+{
+  "attempt": 2,
+  "compilerTarget": "arm64-apple-ios16.0",
+  "deviceArtifact": {
+    "id": 17127356041,
+    "sha256": "e84a5447c0cf466f747d4e92b1f551b66705e894af4886c68292d0d3b0d2753c"
+  },
+  "iphoneosSdk": "26.2",
+  "iphoneosSdkBuild": "23C57",
+  "job": 154230970679,
+  "jobLogSha256": "10ab313e2ad8359e78ac9bfe95ef3ca647a272d2c7b69f29adf246cb12df5ca1",
+  "nativeReceiptSha256": "522106d7db9973e44e539e1ad8fc4188aa6ec415cc66f19e7c14b033c1556734",
+  "product": "bd64eb17cdd0a1bdce8b5e68fc03b52659917d99",
+  "run": 50011911622,
+  "signingApproved": false,
+  "sourceManifestSha256": "3943c97f5dcc43b5cef019f28246284333250f5a65ae39a3e56398e74814b0a9",
+  "tree": "549ba85a81a459f219dfc31e98d85093aabc07b8",
+  "xcode": "26.3",
+  "xcodeBuild": "17C529"
+}
