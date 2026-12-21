@@ -1,4 +1,4 @@
-"""Exercise the PR47 prompt checks on disposable packages (no build allocated)."""
+"""Exercise the PR91 prompt checks on disposable packages (no build allocated)."""
 import hashlib, plistlib, runpy, tempfile, unittest, zipfile
 from pathlib import Path
 m=runpy.run_path(str(Path(__file__).with_name("check-packaged-camera.py")))
