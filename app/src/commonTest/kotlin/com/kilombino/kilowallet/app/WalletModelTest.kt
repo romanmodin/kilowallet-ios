@@ -20,6 +20,60 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalletModelTest {
+    @Test fun delayedDiscoveryCannotPublishIntoAnotherWalletOrAfterReturn() = checkModel { model, p ->
+        p.values["kilojoin.enabled"] = "1"
+        model.restore(words, "first"); advanceUntilIdle()
+        val first = model.state.value.walletId!!
+        model.addWallet(); model.restore(words, "second"); advanceUntilIdle()
+        val second = model.state.value.walletId!!
+        assertTrue(first != second)
+        val pools = model.pools
+        for (back in listOf(false, true)) {
+            model.selectWallet(first); advanceUntilIdle()
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            pools.refreshPoolsUsing { _ ->
+                started.complete(Unit)
+                withContext(NonCancellable) { release.await() }
+                if (back) error("old discovery failed")
+                emptyList()
+            }
+            runCurrent()
+            assertTrue(started.isCompleted)
+            model.selectWallet(second); advanceUntilIdle()
+            if (back) { model.selectWallet(first); advanceUntilIdle() }
+            val next = CompletableDeferred<Unit>()
+            pools.refreshPoolsUsing { _ -> next.await(); emptyList() }
+            runCurrent()
+            assertTrue(pools.state.value.loading)
+            release.complete(Unit); runCurrent()
+            val during = pools.state.value
+            next.complete(Unit); advanceUntilIdle()
+            assertTrue(during.loading, "A stale reply cleared a newer discovery")
+            assertNull(during.open)
+            assertNull(during.relayError)
+            assertFalse(pools.state.value.loading)
+            assertTrue(pools.state.value.open?.isEmpty() == true)
+        }
+    }
+
+    @Test fun disabledDiscoveryRejectsOutstandingAndNewRequests() = checkModel { model, p ->
+        p.values["kilojoin.enabled"] = "1"
+        model.restore(words, "routes"); advanceUntilIdle()
+        val pools = model.pools
+        var started = 0
+        val delayed = CompletableDeferred<Unit>()
+        pools.refreshPoolsUsing { _ -> started++; withContext(NonCancellable) { delayed.await() }; emptyList() }
+        runCurrent()
+        pools.setEnabled(false)
+        delayed.complete(Unit); advanceUntilIdle()
+        pools.refreshPoolsUsing { _ -> started++; emptyList() }
+        advanceUntilIdle()
+        assertEquals(1, started)
+        assertFalse(pools.state.value.loading)
+        assertNull(pools.state.value.open)
+    }
+
     private val words = List(11) { "abandon" } + "about"
     private class FakePlatform : AppPlatform {
         val values = HashMap<String, String>()

@@ -127,6 +127,17 @@ class PoolsModel(
     /** Replaced whole on every change, so the sessions' threads always read a complete map. */
     private var sessions: Map<String, PoolSession> = emptyMap()
     private var loadedFor: String? = null
+    private var discovery: kotlinx.coroutines.Job? = null
+    private var discoveryEpoch = 0L
+
+    // A wallet can be left and reopened while an old relay is still answering.
+    private fun invalidateDiscovery() {
+        discoveryEpoch++
+        discovery?.cancel()
+        discovery = null
+        _state.update { it.copy(loading = false, open = null, relayError = null) }
+    }
+
 
     private fun walletKey(zpub: String) = Hashes.sha256(zpub.encodeToByteArray()).toHex().take(12)
     private fun kSessions(zpub: String) = "kilojoin.sessions.${walletKey(zpub)}"
@@ -166,6 +177,7 @@ class PoolsModel(
 
     /** Another wallet (or none) is open now: stop this one's rounds. Nothing is lost: they are saved. */
     fun detach() {
+        invalidateDiscovery()
         sessions.values.forEach { runCatching { it.dispose() } }
         sessions = emptyMap(); loadedFor = null
         _state.update { PoolsUi(enabled = it.enabled) }
@@ -279,18 +291,40 @@ class PoolsModel(
     fun setEnabled(on: Boolean) {
         prefs.put(K_ENABLED, if (on) "1" else null)
         _state.update { it.copy(enabled = on) }
-        if (on) refreshPools()
+        if (on) refreshPools() else invalidateDiscovery()
     }
 
     /** Open pools on the relay right now: this chain's, of a type this wallet holds, not test pools, not expired, newest first. */
-    fun refreshPools() {
-        if (demo || _state.value.loading) return
+    fun refreshPools() = refreshPoolsUsing { taproot ->
+        withContext(ioDispatcher) { fetchPools(taproot) }
+    }
+
+    internal fun refreshPoolsUsing(
+        query: suspend (Boolean) -> List<Protocol.Terms>,
+    ) {
+        val owner = loadedFor ?: return
+        val selected = wallet()
+        if (demo || !_state.value.enabled || _state.value.loading ||
+            selected.zpub != owner || selected.kind != WalletKind.HOT) return
+        val walletId = selected.walletId
+        val taproot = selected.taprootXpub != null
+        val epoch = ++discoveryEpoch
         _state.update { it.copy(loading = true) }
-        scope.launch {
-            val r = runCatching { withContext(ioDispatcher) { fetchPools() } }
-            _state.update { s ->
-                s.copy(loading = false, open = r.getOrNull() ?: s.open,
-                    relayError = r.exceptionOrNull()?.let { I18n.tr("Could not reach the relay: ") + (it.message ?: "") })
+        discovery = scope.launch {
+            try {
+                val result = runCatching { query(taproot) }
+                if (epoch != discoveryEpoch || loadedFor != owner) return@launch
+                val live = wallet()
+                if (live.zpub != owner || live.walletId != walletId || live.kind != WalletKind.HOT ||
+                    (live.taprootXpub != null) != taproot || !_state.value.enabled) return@launch
+                val failure = result.exceptionOrNull()
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
+                _state.update { s ->
+                    s.copy(open = result.getOrNull() ?: s.open,
+                        relayError = failure?.let { I18n.tr("Could not reach the relay: ") + (it.message ?: "") })
+                }
+            } finally {
+                if (epoch == discoveryEpoch) _state.update { it.copy(loading = false) }
             }
         }
     }
@@ -299,9 +333,9 @@ class PoolsModel(
     // twice that is every pool there is. Three days' worth (hundreds of announcements, each signature
     // checked here) only made the list slow.
     /** Screenshot runs: the open pools the relay lists now (how many). */
-    suspend fun countPoolsNow(): String = fetchPools().size.toString() + " pool(s)"
+    suspend fun countPoolsNow(): String = fetchPools(wallet().taprootXpub != null).size.toString() + " pool(s)"
 
-    private suspend fun fetchPools(sinceSeconds: Long = 2 * Protocol.STALE_AFTER): List<Protocol.Terms> {
+    private suspend fun fetchPools(taproot: Boolean, sinceSeconds: Long = 2 * Protocol.STALE_AFTER): List<Protocol.Terms> {
         val found = HashMap<String, Protocol.Terms>()
         val lock = kotlinx.coroutines.sync.Mutex()
         val r = RelayClient(Protocol.RELAY, platform.sockets, { _, ev ->
@@ -318,7 +352,6 @@ class PoolsModel(
             r.subscribe("pools", listOf(com.kilombino.kilowallet.core.kilojoin.poolsFilter(NostrEvent.nowSeconds() - sinceSeconds)))
         } finally { r.close() }
         val now = NostrEvent.nowSeconds()
-        val taproot = wallet().taprootXpub != null
         lock.lock()
         val all = try { found.values.toList() } finally { lock.unlock() }
         return all.filter {
