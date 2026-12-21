@@ -12,6 +12,12 @@ def check(root,src,tree,pins):
     files.update({'app/src/commonMain/composeResources/files/i18n/'+k:v for k,v in c['locales'].items()})
     files['iosApp/iosApp/PrivacyInfo.xcprivacy']=c['privacy']
     files.update(c['cameraPurposeFiles'])
+    raw=(pins/'package-inputs.json').read_bytes()
+    if hashlib.sha256(raw).hexdigest()!='a6b9bca4103d7665866dacba80055af98eea0cd4fd13abb344c7b6b7a713e3b8':raise ValueError('unexpected PR123 source manifest')
+    receipt=json.loads(raw)
+    if (receipt['head'],receipt['tree'],receipt['bundle'],receipt['version'])!=(src,tree,c['bundleId'],c['version']):raise ValueError('PR123 manifest identity differs')
+    if any(receipt['files'].get(path)!=digest for path,digest in files.items()):raise ValueError('source pins disagree')
+    files=receipt['files']
     for name,digest in files.items():
         f=root/name
         if f.is_symlink() or hashlib.sha256(f.read_bytes()).hexdigest()!=digest:raise ValueError('input differs: '+name)

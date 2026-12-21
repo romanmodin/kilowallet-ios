@@ -17,41 +17,39 @@
     "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
   },
   "locales": {
-    "ca.json": "7ef7346ef9c6c224dc9e8fdf6d5500a2f62862d61025bb26ba0ba48064a60157",
-    "de.json": "04f414b20a18e7f656c1ef05ba9e2ae63d2a987da7c5616a143519e9dff78611",
-    "es.json": "c9e8d3335c7ada26f62f9ea78ef00de2e9ed2564bb2a19d0cac0fe3e8df49624",
-    "fr.json": "7f5d82de9944a04aad972538427c98e6d60ccd1586f232723eb7d972ffdec481",
-    "it.json": "b65038f096e45accfc1cb77d98407e8206853d77c2bc02f6edfdec4b40a54e86",
-    "pt.json": "20c3281132a6e749994c6b387d0cf50c15773fe88f153261318f47a21ed1201b",
-    "zh.json": "1043f8839b172db60a3b55831d26bef6d48f3bb2eca36ca11398404be71a4034"
+    "ca.json": "6ca2b56e4e5f2467e87dbac232c00dee3f21265e9a26d8f86a5f7b32b560af8f",
+    "de.json": "adb9d87bb30d2217c2e73ba50d98b91aa8ad2081d5920a0fd7f584a330426b48",
+    "es.json": "17331035848b18fee10d8fa71eba5b77052bbb674d806d1a1718898c429f4413",
+    "fr.json": "3bfc9328942211f7c0c79d5755faab92a7f211470dfd2d734202bb3b9fee3967",
+    "it.json": "26b5345f8cdd57c6425192f026c7d94e466ba3beead3bd5097c9fd4c943c5335",
+    "pt.json": "3dcfbc73e35809cbbb2f5c59334e1a5eae5f2ba7d9fb78889e3d3d0d390904f0",
+    "zh.json": "85921acd563f482c45ea3cf8b738939182bb6423164c0d03ab95a286d8abd301"
   },
-  "migrationReceiptSha256": "037b7ae187d2302ca80936621be955e59d2c249a50e0c874689d33717a99364a",
   "nativeArtifacts": {
     "release-build-log": {
-      "id": 15552279261,
-      "sha256": "c97ebfdd0f76f5687cc8fec438894695aa0588a6698114427de5778ab21bbd62"
+      "id": 17459903401,
+      "sha256": "3ac2156c9024b1202b6bb7fe35b5f58d6c878f8251a0ba3495a8a1b8b77907fe"
     },
     "reports": {
-      "id": 15550170530,
-      "sha256": "939dbb588029dfb23ccfb96b250c9a6aa2af935c1f20c94a3789312ecad8d68c"
+      "id": 17456012888,
+      "sha256": "c733e08d1e99b0ccb7faf58044dfe2dbeacda5cf32b32528038d20654b61e6ed"
     },
     "screenshots": {
-      "id": 15548791817,
-      "sha256": "00e0576dc8c7804994f59702959a67b68d8c2dbcec7d346e641f11a04ef25fe4"
+      "id": 17454889720,
+      "sha256": "9b736153c675159109949be514cf40d7599fc8f223370e42db9c41ac5377f5e8"
     }
   },
   "nativeAttempt": 1,
-  "nativeCaseCount": 19,
-  "nativeCheckout": "efa5c967e6045ccb24a536aed423b92439c015f6",
-  "nativeJob": 142970442719,
-  "nativeReceiptSha256": "7546d6b1e8796284df01e9584c97d279bcc35b97ff9157d3af749534bf0911bc",
-  "nativeRun": 46738950625,
+  "nativeCheckout": "9f5da1c1d67b41abe8f6e63abc5a54e18573d997",
+  "nativeJob": 156852409904,
+  "nativeReceiptSha256": "4ba60cf96fa16a2507088ba8336067b27110afd2e5cd24963db2ff2d483a9dd5",
+  "nativeRun": 50823641903,
   "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
-  "productPR": 47,
-  "publisherBase": "e1ecbb7ad2d88afa06489c3965f2f6d92e6cb66c",
-  "publisherSourceCommit": "b23ff35679eb9e360c4287a6bd3fc60af8891d64",
-  "publisherTree": "1d96664e96875ba423b77e0b3dd4f845c298f1c4",
-  "scope": "public replacement review only",
+  "productPR": 123,
+  "publisherBase": "bd64eb17cdd0a1bdce8b5e68fc03b52659917d99",
+  "publisherSourceCommit": "b6f723ce878048081c313932fc2d8f3e67844101",
+  "publisherTree": "7ef84fccb04f4f6d62da1e7dfd28432b4705d4a7",
+  "scope": "unsigned product CI verified; independent product and producer review required",
   "unchangedSubmittedBuild": "30",
   "version": "1.0.0"
 }

@@ -1,0 +1,13 @@
+{
+  "candidate": "b6f723ce878048081c313932fc2d8f3e67844101",
+  "candidateTree": "7ef84fccb04f4f6d62da1e7dfd28432b4705d4a7",
+  "changed": [
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/Pools.kt",
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletModelTest.kt"
+  ],
+  "parentNativeSHA256": "522106d7db9973e44e539e1ad8fc4188aa6ec415cc66f19e7c14b033c1556734",
+  "parserLogSHA256": "c841d0e20dc00213751ebd97ccded9957e5c2d3e61547e7503336509c1f33ab4",
+  "parserReceiptSHA256": "eb511e9765e3d747bd32f6e2c7618bd87d75b2e93b5701b711834e2c3d0fa2a9",
+  "qualifiedParent": "bd64eb17cdd0a1bdce8b5e68fc03b52659917d99",
+  "scope": "Unchanged Ark parser and fixtures; prior parser evidence rechecked, not a new native run"
+}
