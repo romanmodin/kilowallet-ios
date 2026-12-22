@@ -18,6 +18,9 @@ jobs:
   native:
     name: iPhone release and simulator qualification
     runs-on: macos-26-intel
+    env:
+      KW_CAPTURE_RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-26-2
+      KW_CAPTURE_MODEL: iPhone 16 Plus
     # Public PR57 attempt 2 spent 194 minutes before starting the device build.
     # Allow time for the unsigned Release build, artifact upload and runner cleanup.
     timeout-minutes: 350
@@ -52,6 +55,11 @@ jobs:
           test "$sdk" = 26.2
           test "$sdk_build" = 23C57
           xcrun simctl list runtimes -j | python3 -c 'import json,sys; rows=json.load(sys.stdin)["runtimes"]; assert any(r.get("identifier")=="com.apple.CoreSimulator.SimRuntime.iOS-26-2" and r.get("isAvailable") is True for r in rows), "Required iOS 26.2 simulator runtime unavailable"'
+
+      - name: Verify pinned screenshot simulator is available
+        run: |
+          python3 scripts/test-select-capture-simulator.py
+          xcrun simctl list devices available -j | python3 scripts/select-capture-simulator.py
 
       - name: Test interrupted node imports on a temporary filesystem
         run: |

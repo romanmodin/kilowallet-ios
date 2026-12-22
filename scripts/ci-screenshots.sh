@@ -23,17 +23,7 @@ xcrun swiftc scripts/check-screen.swift -o "$CHECKER"
 BUNDLE=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
 mkdir -p "$OUT" screenshots-logs
 
-UDID=$(xcrun simctl list devices available -j | python3 -c '
-import json, sys
-d = json.load(sys.stdin)["devices"]
-best = None
-for rt, devs in d.items():
-    if "iOS" not in rt: continue
-    for x in devs:
-        if x["name"].startswith("iPhone") and "Pro Max" not in x["name"] and "SE" not in x["name"]:
-            best = (rt, x["name"], x["udid"])
-print(best[2]); print(best[0], best[1], file=sys.stderr)
-')
+UDID=$(xcrun simctl list devices available -j | python3 scripts/select-capture-simulator.py)
 echo "simulator: $UDID"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
