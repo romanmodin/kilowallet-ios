@@ -64,6 +64,61 @@ class CoinControlTest {
         }
     }
 
+    @Test fun peerFlushCannotCommitFailedUnfreezeOnRestart() {
+        val x = Signer.accountZpub(words, "")
+        val y = Signer.accountZpub(words, "other")
+        val key = "frozen.v1." + WalletCatalog.idFor(x)
+        val disk = Memory()
+        val initial = FrozenCoins(disk)
+        initial.set(x, a.coinId(), true)
+        initial.set(y, b.coinId(), true)
+        val buffered = disk.data.toMutableMap()
+        var fail = true
+        val flaky = object : Prefs {
+            override fun get(key: String) = buffered[key]
+            override fun put(key: String, value: String?) {
+                if (value == null) buffered.remove(key) else buffered[key] = value
+            }
+            override fun flush() {
+                if (fail && buffered[key] == "[]") error("unfreeze not confirmed")
+                disk.data.clear()
+                disk.data.putAll(buffered)
+            }
+        }
+        val store = FrozenCoins(flaky)
+        assertFails { store.set(x, a.coinId(), false) }
+        fail = false
+        store.set(y, a.coinId(), true)
+        assertFails { store.read(x) }
+        val reopened = FrozenCoins(disk)
+        assertEquals(setOf(a.coinId()), reopened.read(x))
+        assertEquals(setOf(a.coinId(), b.coinId()), reopened.read(y))
+        assertTrue(reopened.set(x, a.coinId(), false).isEmpty())
+        assertTrue(FrozenCoins(disk).read(x).isEmpty())
+        assertNull(disk.get("$key.undo"))
+    }
+
+    @Test fun interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery() {
+        val x = Signer.accountZpub(words, "")
+        val key = "frozen.v1." + WalletCatalog.idFor(x)
+        val disk = Memory()
+        FrozenCoins(disk).set(x, a.coinId(), true)
+        disk.put("$key.undo", disk.get(key))
+        disk.put(key, "[\"${b.coinId()}\"]")
+        val reopened = FrozenCoins(disk)
+        assertEquals(setOf(a.coinId(), b.coinId()), reopened.read(x))
+        assertEquals(setOf(a.coinId()), reopened.set(x, b.coinId(), false))
+        assertEquals(setOf(a.coinId()), FrozenCoins(disk).read(x))
+        assertNull(disk.get("$key.undo"))
+        disk.put("$key.undo", "{broken")
+        assertFails { reopened.read(x) }
+        assertFails { reopened.set(x, a.coinId(), false) }
+        assertEquals("{broken", disk.get("$key.undo"))
+        reopened.clear(x)
+        assertNull(disk.get(key))
+        assertNull(disk.get("$key.undo"))
+    }
+
     @Test fun freezePersistsByWalletAndCorruptionFailsClosed() {
         val p = Memory()
         val x = Signer.accountZpub(words, "")
