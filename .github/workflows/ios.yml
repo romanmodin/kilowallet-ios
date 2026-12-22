@@ -17,7 +17,7 @@ concurrency:
 jobs:
   native:
     name: iPhone release and simulator qualification
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     # Public PR57 attempt 2 spent 194 minutes before starting the device build.
     # Allow time for the unsigned Release build, artifact upload and runner cleanup.
     timeout-minutes: 350
@@ -40,12 +40,18 @@ jobs:
       - name: Select supported Xcode
         run: |
           set -euo pipefail
-          selected=$(python3 -c 'import pathlib,re; p=list(pathlib.Path("/Applications").glob("Xcode_26*.app")); print(max(p,key=lambda x:tuple(map(int,re.findall(r"[0-9]+",x.name)))) if p else "")')
-          test -n "$selected"
+          test "$(uname -m)" = x86_64
+          selected=/Applications/Xcode_26.3.app
           sudo xcode-select --switch "$selected/Contents/Developer"
-          xcodebuild -version
+          version=$(xcodebuild -version)
+          printf '%s\n' "$version"
+          test "$version" = "$(printf 'Xcode 26.3\nBuild version 17C529')"
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
-          test "${sdk%%.*}" -ge 26
+          sdk_build=$(xcrun --sdk iphoneos --show-sdk-build-version)
+          printf 'iPhoneOS SDK %s build %s\n' "$sdk" "$sdk_build"
+          test "$sdk" = 26.2
+          test "$sdk_build" = 23C57
+          xcrun simctl list runtimes -j | python3 -c 'import json,sys; rows=json.load(sys.stdin)["runtimes"]; assert any(r.get("identifier")=="com.apple.CoreSimulator.SimRuntime.iOS-26-2" and r.get("isAvailable") is True for r in rows), "Required iOS 26.2 simulator runtime unavailable"'
 
       - name: Test interrupted node imports on a temporary filesystem
         run: |
