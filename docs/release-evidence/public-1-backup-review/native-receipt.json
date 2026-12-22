@@ -1,0 +1,100 @@
+{
+  "additionalFocusedCount": 39,
+  "artifacts": {
+    "release-build-log": {
+      "id": 17520237738,
+      "sha256": "3acaa7acfd839d3862a20a6921b5924740852975358cbd79962b2822d78475fa"
+    },
+    "reports": {
+      "id": 17517307995,
+      "sha256": "29fa383e0797f4e6f69d32e0fea8ada1632518d3b4c1cf7414920fbdac406e72"
+    },
+    "screenshots": {
+      "id": 17517681826,
+      "sha256": "fdcbb2f12af61f6678fefdaa1ace0cbf0c0b24f7eade86d1b16b9d34fa0d3f70"
+    }
+  },
+  "attempt": 1,
+  "base": "b6f723ce878048081c313932fc2d8f3e67844101",
+  "checkout": "0538d19eec26a0e7ca6284cab068358024e46019",
+  "decodedFrames": 76,
+  "head": "48e9cbd768c5924c959e72c0bdf116d3f57eef61",
+  "job": 157362009765,
+  "logSha256": "652ccee677535da24f98cb632c46b94ebbf0a360fefe362d2dcc3ef9f12be4b4",
+  "matchedBundleLaunches": 76,
+  "namedMigrationCases": [
+    "com.kilombino.kilowallet.app.ArkExportTest.matchingAndDerivedWalletsKeepTheirJournal[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.presentButUnreadableWalAborts[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.reopenAndBackupRefusePartialArkEvenWithNoReadableWords[iosX64]",
+    "com.kilombino.kilowallet.app.ArkExportTest.unrelatedWalletIsNotIncluded[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.freezePersistsByWalletAndCorruptionFailsClosed[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery[iosX64]",
+    "com.kilombino.kilowallet.app.CoinControlTest.peerFlushCannotCommitFailedUnfreezeOnRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.damagedChannelBackupKeepsPreviouslyStagedRecovery[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.journalDroppedWritePreventsBroadcastAndRetry[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingChangedWhileRetryQueuedAfterUpgrade[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingCorruptAfterUpgradeKeepsDeletionGuard[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.pendingIsolationAfterUpgradeAndWalletSwitch[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[iosX64]",
+    "com.kilombino.kilowallet.app.WalletModelTest.version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[iosX64]",
+    "com.kilombino.kilowallet.core.ScbTest.anotherSeedCannotOpenIt[iosX64]",
+    "com.kilombino.kilowallet.core.ScbTest.theBackupOpensAndListsItsChannelsAsTheAndroidApp[iosX64]"
+  ],
+  "nativeChecks": {
+    "arkBackupRestored": true,
+    "coinjoinRelayThroughTor": true,
+    "electrumEvidencePresent": true,
+    "emptyChannelBackupRpc": true,
+    "lightningUsesTor": true,
+    "onionPeerConnected": true,
+    "torStarted": true,
+    "watchtowerRegistered": true
+  },
+  "newCases": [
+    [
+      "app",
+      "desktopTest",
+      "com.kilombino.kilowallet.app.CoinControlTest",
+      "peerFlushCannotCommitFailedUnfreezeOnRestart[desktop]"
+    ],
+    [
+      "app",
+      "iosX64Test",
+      "com.kilombino.kilowallet.app.CoinControlTest",
+      "peerFlushCannotCommitFailedUnfreezeOnRestart[iosX64]"
+    ],
+    [
+      "app",
+      "desktopTest",
+      "com.kilombino.kilowallet.app.CoinControlTest",
+      "interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery[desktop]"
+    ],
+    [
+      "app",
+      "iosX64Test",
+      "com.kilombino.kilowallet.app.CoinControlTest",
+      "interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery[iosX64]"
+    ]
+  ],
+  "passed": 690,
+  "passing": {
+    "desktopTest": 154,
+    "iosX64Test": 261,
+    "jvmTest": 275
+  },
+  "physicalInstall": false,
+  "run": 50972791571,
+  "screenshotScriptSHA256": "e3e7011c338674179865c5742b36197dd50ef27eb83827a40164822ed0eeb649",
+  "signingQualified": false,
+  "skipped": 1,
+  "syntheticUpgradePhases": 20,
+  "tree": "9f8e13cfbef8de7c63d6f9d72529e5b4c28a61b9",
+  "unsigned": true
+}
