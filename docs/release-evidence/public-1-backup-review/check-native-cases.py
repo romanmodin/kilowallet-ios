@@ -6,9 +6,29 @@ import zipfile
 from pathlib import Path
 
 REQUIRED = {
+    "CoinControlTest": ["peerFlushCannotCommitFailedUnfreezeOnRestart", "interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery"],
     "ArkExportTest": ["unreadableDatabaseAborts", "unreadableConfigurationAborts", "presentButUnreadableWalAborts", "missingDatabaseWithKnownWordsAborts", "absentWalIsOptional", "unrelatedWalletIsNotIncluded", "absentArkIsOptional", "existingArkWithUnavailableSecretAborts", "enabledArkWithNoReadableStateAborts", "matchingAndDerivedWalletsKeepTheirJournal", "emptyRequiredDatabaseAborts"],
     "ArkFileWriterTest": ["reportsRejectedConfigAndDatabaseWrites"],
     "WalletModelTest": [
+        "delayedDiscoveryCannotPublishIntoAnotherWalletOrAfterReturn",
+        "disabledDiscoveryRejectsOutstandingAndNewRequests",
+
+        "pendingChangedBeforeRetryAfterUpgrade",
+        "pendingChangedWhileRetryQueuedAfterUpgrade",
+        "pendingCorruptAfterUpgradeKeepsDeletionGuard",
+        "pendingIsolationAfterUpgradeAndWalletSwitch",
+        "pendingLostReceiptThenSuccessfulRetryAfterSwitch",
+        "pendingReplacementDuringAcknowledgementSurvives",
+        "pendingRetryAfterSwitchRejectsUnavailableStorage",
+        "journalFlushFailurePreventsBroadcastAndRetry",
+        "journalDroppedWritePreventsBroadcastAndRetry",
+        "journalDroppedChangePreventsBroadcast",
+        "lostBroadcastReceiptRestoresAndResendsOnlyTheOriginalTransaction",
+        "openingArkDuringCreateDoesNotMisclassifyItsSavedWords",
+        "arkActivationKeepsExistingDatabaseWhenWordsUnavailable",
+        "recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles",
+        "damagedChannelBackupKeepsPreviouslyStagedRecovery",
+        "encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart",
         "restoreLightningWhenBackupOmitsDisplaySettings",
         "version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies",
         "separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart",
