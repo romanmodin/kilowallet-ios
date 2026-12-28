@@ -490,7 +490,8 @@ private fun SignReview(pools: PoolsModel, st: PoolSession.State, platform: AppPl
     if (st.terms.v6 && session?.signed == true) { Explain("Signed. Sending your signature to the relay…"); return }
     if (st.postedSig) { Explain("Signed. Waiting for the others (${st.sigs.size}/${plan?.coins?.size ?: "?"} coins)…"); return }
     if (plan == null) { Explain("The transaction is not complete yet."); return }
-    val problem = session.planProblem()
+    val approval = session.signingReview(plan)
+    val problem = if (approval == null) "nothing to sign right now" else session.checkPlan(plan)
     val t = st.terms
     Panel(accent = if (problem == null) Good else Bad) {
         SectionLabel("Check before signing", if (problem == null) Good else Bad)
@@ -508,7 +509,9 @@ private fun SignReview(pools: PoolsModel, st: PoolSession.State, platform: AppPl
             "this transaction only.", style = MaterialTheme.typography.bodySmall, color = Good)
         else Text("✗ Not signed: ${reasonText(problem)}", style = MaterialTheme.typography.bodySmall, color = Bad)
     }
-    PrimaryButton("Sign with ${platform.unlockName}", Modifier.fillMaxWidth(), enabled = problem == null, color = Warn) { pools.sign(st.key) }
+    PrimaryButton("Sign with ${platform.unlockName}", Modifier.fillMaxWidth(), enabled = problem == null && approval != null, color = Warn) {
+        if (approval != null) pools.sign(session, approval)
+    }
 }
 
 // ---------------------------------------------------------------------- coins

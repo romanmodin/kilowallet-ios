@@ -59,6 +59,9 @@ object Kab {
     class WrongPassword : Exception("Wrong password.")
 
     fun isBackup(file: ByteArray): Boolean = file.size > MAGIC.size + 1 && file.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)
+    /** Publisher reservation metadata is accepted only from a password-protected file. */
+    fun isEncryptedBackup(file: ByteArray): Boolean = isBackup(file) && file[MAGIC.size].toInt() == 1
+
 
     /** The file, always encrypted (a backup without a password would hand the words to whoever gets it). */
     fun encode(s: Snapshot, password: String, salt: ByteArray = secureRandomBytes(16), iv: ByteArray = secureRandomBytes(12)): ByteArray {

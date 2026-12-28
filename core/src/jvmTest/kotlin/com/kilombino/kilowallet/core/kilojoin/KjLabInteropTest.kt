@@ -135,7 +135,7 @@ class KjLabInteropTest {
         waitFor("both yes recorded by Kilojoin") { listOf(b, c).all { it.s.state.voteAcked == it.s.state.voteId } }
         waitFor("signing", 400) { listOf(b, c).all { it.s.state.phase == Phase.SIGNING } }
         assertEquals(b.s.plannedTxid(), c.s.plannedTxid())
-        runBlocking { b.s.sign(listOf(b.key)); c.s.sign(listOf(c.key)) }
+        runBlocking { b.s.sign(listOf(b.key), b.s.signingReview(b.s.plan()!!)!!) {}; c.s.sign(listOf(c.key), c.s.signingReview(c.s.plan()!!)!!) {} }
         waitFor("broadcast", 300) { listOf(b, c).all { it.s.state.txid != null } }
         val txid = b.s.state.txid!!
         println("KW lab: round $txid broadcast; node has it: ${env.confirmations(txid)}")
@@ -176,7 +176,7 @@ class KjLabInteropTest {
         Thread.sleep(3000)
         for (m in listOf("m1", "m2")) if (a.s.state.phase == Phase.VOTING) println("KW lab: $m vote -> " + kj("kj", m, "vote", id, "yes").lines().take(2).joinToString(" "))
         waitFor("signing", 400) { a.s.state.phase == Phase.SIGNING }
-        runBlocking { a.s.sign(listOf(a.key)) }
+        runBlocking { a.s.sign(listOf(a.key), a.s.signingReview(a.s.plan()!!)!!) {} }
         waitFor("broadcast", 300) { a.s.state.txid != null }
         val txid = a.s.state.txid!!
         println("KW lab: round $txid broadcast")

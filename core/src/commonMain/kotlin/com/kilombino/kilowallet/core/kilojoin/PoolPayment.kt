@@ -105,7 +105,15 @@ object PoolAddresses {
      * wallet's scan would not find them.
      */
     fun pickUnusedIndexes(n: Int, from: Int, held: Set<List<Byte>>, derive: (Int) -> ByteArray,
-                          hasHistory: (ByteArray) -> Boolean): List<Int> {
+                          hasHistory: (ByteArray) -> Boolean): List<Int> =
+        planUnused(n, from, from, held, derive, hasHistory).indexes
+
+    data class ReceivePlan(val indexes: List<Int>, val usedThroughExclusive: Int)
+
+    /** A local reservation is not chain history: never move the scan start to the floor. */
+    fun planUnused(n: Int, from: Int, floor: Int, held: Set<List<Byte>>, derive: (Int) -> ByteArray,
+                   hasHistory: (ByteArray) -> Boolean): ReceivePlan {
+        require(floor >= from)
         var i = from
         var lastUsed = from - 1
         var empty = 0
@@ -114,15 +122,15 @@ object PoolAddresses {
             i++
         }
         val out = mutableListOf<Int>()
-        var j = lastUsed + 1
+        var j = maxOf(floor, lastUsed + 1)
         while (out.size < n) {
             require(j - lastUsed <= GAP) {
-                "That wallet has too many addresses waiting for rounds: finish or cancel some first, " +
+                "That wallet has too many addresses waiting for rounds: wait for a payment to appear first, " +
                     "or its own scan would not see the next ones."
             }
             if (derive(j).toList() !in held) out += j
             j++
         }
-        return out
+        return ReceivePlan(out, lastUsed + 1)
     }
 }

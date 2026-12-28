@@ -245,7 +245,10 @@ class PoolsModelTest {
         // What each one sees before signing: its own check passes.
         assertEquals(null, a.pools.session(t.id)!!.planProblem())
         assertEquals(null, b.pools.session(t.id)!!.planProblem())
-        a.pools.sign(t.id); b.pools.sign(t.id)
+        val aSession = a.pools.session(t.id)!!
+        val bSession = b.pools.session(t.id)!!
+        a.pools.sign(aSession, aSession.signingReview(aSession.plan()!!)!!)
+        b.pools.sign(bSession, bSession.signingReview(bSession.plan()!!)!!)
         waitFor("sent") { a.round.txid != null && b.round.txid != null }
         assertEquals(1, chain.sent.size)
         chain.mine(6)
@@ -297,6 +300,39 @@ class PoolsModelTest {
         val book = AddressBook(w.platform.prefs)
         assertEquals(5, book.next(w.zpub, 0), "ordinary Receive must not hand out the pool output")
         assertEquals(4, book.next(w.zpub, 1), "ordinary Send must not hand out the pool change")
+        assertTrue(chain.sent.isEmpty())
+        w.pools.detach()
+    }
+
+    @Test fun acknowledgedOutputRemainsReservedAfterHistoryRemovalAndRestart() {
+        val w = Wallet("disclosure-restart", listOf(50_000))
+        w.pools.attach(); w.pools.setEnabled(true)
+        w.pools.create(20_000, 2.0, 2, 5, 1, 1, 1, null, w.utxos, PoolDest.HOT, null) {}
+        waitFor("pool created") { w.pools.state.value.rounds.isNotEmpty() }
+        val round = w.round
+        val script = round.mixScripts.single().toList()
+        val key = "kilojoin.sessions.${Hashes.sha256(w.zpub.encodeToByteArray()).toHex().take(12)}"
+        // Old schema: one acknowledged output, no sticky field yet.
+        val oldJson = JsonObject(round.toJson().toMutableMap().apply {
+            remove("mix_disclosed")
+            put("phase", JsonPrimitive("ABORTED"))
+            put("posted_output", JsonPrimitive(false))
+            put("handed_in", JsonArray(listOf(JsonPrimitive(0))))
+        })
+        w.pools.detach()
+        w.platform.prefs.put(key, JsonArray(listOf(oldJson)).toString())
+        w.pools.attach()
+        assertTrue(script in w.pools.reservedScripts())
+        w.pools.remove(w.round.key)
+        assertTrue(w.pools.state.value.rounds.isEmpty())
+        w.pools.detach()
+        w.pools.attach()
+        assertTrue(script in w.pools.reservedScripts())
+        w.pools.detach()
+        val other = Wallet("other-disclosure", listOf(50_000))
+        w.ui = w.ui.copy(zpub = other.zpub)
+        w.pools.attach()
+        assertTrue(script !in w.pools.reservedScripts())
         assertTrue(chain.sent.isEmpty())
         w.pools.detach()
     }

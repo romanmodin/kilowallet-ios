@@ -16,16 +16,41 @@ internal class AddressBook(private val prefs: Prefs) {
                 ?.takeIf { it in 0 until LIMIT } ?: error("Saved address progress is invalid.")) + 1
             Progress(receive = next)
         } else {
-            val values = raw.split(":").map { it.toIntOrNull() ?: error("Saved address progress is invalid.") }
-            require(values.size == 4) { "Saved address progress is invalid." }
-            Progress(values[0], values[1], values[2], values[3])
+            decodeProgress(raw)
         }
+        return validateProgress(progress)
+    }
+
+    private fun validateProgress(progress: Progress): Progress {
         require(listOf(progress.receive, progress.change, progress.usedReceive, progress.usedChange).all { it in 0..LIMIT }
             && progress.usedReceive <= progress.receive && progress.usedChange <= progress.change) {
             "Saved address progress is invalid."
         }
         return progress
     }
+
+    internal fun decodeProgress(raw: String): Progress {
+        val values = raw.split(":").map { it.toIntOrNull() ?: error("Saved address progress is invalid.") }
+        require(values.size == 4) { "Saved address progress is invalid." }
+        return validateProgress(Progress(values[0], values[1], values[2], values[3]))
+    }
+
+    /** Encrypted wallet backup: preserve already displayed/reserved indexes, not just chain history. */
+    fun exportProgress(zpub: String): String {
+        val progress = read(zpub)
+        confirmLatest(zpub, progress)
+        return encode(progress)
+    }
+
+    /** A restore can only advance existing counters, including the legacy receive index. */
+    fun mergeProgress(zpub: String, incoming: Progress) {
+        validateProgress(incoming)
+        val current = read(zpub)
+        val merged = Progress(maxOf(current.receive, incoming.receive), maxOf(current.change, incoming.change),
+            maxOf(current.usedReceive, incoming.usedReceive), maxOf(current.usedChange, incoming.usedChange))
+        if (merged != current) save(zpub, merged) else confirmLatest(zpub, current)
+    }
+
     private fun encode(p: Progress) = listOf(p.receive, p.change, p.usedReceive, p.usedChange).joinToString(":")
 
     private fun save(zpub: String, p: Progress) {
@@ -70,6 +95,13 @@ internal class AddressBook(private val prefs: Prefs) {
         checkAvailable(zpub, chain, expected)
         val p = read(zpub)
         save(zpub, if (chain == 0) p.copy(receive = expected + 1) else p.copy(change = expected + 1))
+    }
+    /** Reserve the entire watch-only batch before any script leaves this device. */
+    fun reservePoolReceive(zpub: String, expected: Progress, used: Int, next: Int) {
+        check(read(zpub) == expected) { "Address progress changed. Refresh and try again." }
+        require(used in expected.usedReceive..LIMIT && next in 1..LIMIT)
+        require(next > expected.receive && next > used && next - used <= GAP)
+        save(zpub, expected.copy(receive = next, usedReceive = used))
     }
     companion object { const val GAP = 20; const val LIMIT = 10_000 }
 }

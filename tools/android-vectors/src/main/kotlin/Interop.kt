@@ -145,7 +145,7 @@ private class IosMember(override val name: String, val s: IPoolSession, val keys
     override fun voteIfAsked() = kotlinx.coroutines.runBlocking {
         if (s.state.phase == IPoolSession.Phase.VOTING && s.state.voteBy != s.state.token?.let { IProtocol.tokenHash(it) }) s.vote(true)
     }
-    override fun sign() = kotlinx.coroutines.runBlocking { s.sign(keys.map { it.secret }) }
+    override fun sign() = kotlinx.coroutines.runBlocking { s.sign(keys.map { it.secret }, s.signingReview(s.plan()!!)!!) {} }
     override fun stop() = s.dispose()
     override fun assembled() = s.plan()?.let { p -> IPoolTx.assemble(p, s.state.sigs.mapValues { IHashes.hexToBytes(it.value) }).rawHex }
 }
