@@ -320,7 +320,7 @@ class WalletModelTest {
                 put("ios_gap_limit", buildJsonObject { put("t", "i"); put("v", 41) })
             })
         }
-        return kab.encode(kab.Snapshot(words, pass, app = settings), "synthetic password")
+        return kab.encode(com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, pass, app = settings), "synthetic password")
     }
 
     @Test fun staleBackupPickerCannotReopenAfterLeavingOrLocking() = checkModel { model, p ->
