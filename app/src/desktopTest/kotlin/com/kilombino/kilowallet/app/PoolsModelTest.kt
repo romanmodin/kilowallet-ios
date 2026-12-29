@@ -268,7 +268,7 @@ class PoolsModelTest {
         w.unlockCallback!!(encodeSecret(w.words, ""), null)
         waitFor("wallet change rejected") { w.pools.state.value.busy == null }
         assertTrue(w.pools.state.value.rounds.isEmpty())
-        assertTrue(w.pools.state.value.message!!.contains("wallet changed"))
+        assertEquals("Wallet changed. Start again.", w.pools.state.value.message)
         assertTrue(chain.sent.isEmpty())
         w.pools.detach()
     }
