@@ -1,0 +1,55 @@
+{
+  "assignedReplacementBuild": null,
+  "bundleId": "com.kilombino.kilowallet",
+  "cameraPurposeFiles": {
+    "iosApp/iosApp/Info.plist": "7472c0673feb86feee465d8f7185a9949d3c79be6c0235b96cade426815c8367",
+    "iosApp/iosApp/ca.lproj/InfoPlist.strings": "c1c3de38a6036f46dd95e7ceaa21d47c1dfb1e1830eab283053df31da3a434b6",
+    "iosApp/iosApp/de.lproj/InfoPlist.strings": "a388b9082da957f60498dbb29b65adde97779fba8635d5cc17348c68dc96ef72",
+    "iosApp/iosApp/es.lproj/InfoPlist.strings": "927d24ac7d6d70cdbb2b206795d2d20bebef77d27c8144971483b35acc18b7e8",
+    "iosApp/iosApp/fr.lproj/InfoPlist.strings": "edafa865c105bb274cf28c612091f2a67d290d7af92fac35aed67dc6662a3e1e",
+    "iosApp/iosApp/it.lproj/InfoPlist.strings": "4c24b24e7afbe3599f2409a6ba23c9bb59855c833d6121bf37c5010397b5dede",
+    "iosApp/iosApp/pt.lproj/InfoPlist.strings": "9edda3a6a7ef663714c748162e98764b4302052345a8502278ae213e8820d4bd",
+    "iosApp/iosApp/zh-Hans.lproj/InfoPlist.strings": "1d38ba3e4553fa8ff0b193755a430fde4d97b74ed522d5c874e861eef37d975e"
+  },
+  "engineManifests": {
+    "ark": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+    "lnd": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+    "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
+  },
+  "locales": {
+    "ca.json": "284d915e6d78c9f8643c8c668a15f120fe92d6b0b568b4ff36aa938ccb683a8c",
+    "de.json": "024ccdf3971ddebc1fc7f40abe64590fd996615db0a705bdde21e28e1a3ce110",
+    "es.json": "e3c8505a2a6d8d1243488650ad10a96af3b562572eef1b2cfe81877d0bac5a9e",
+    "fr.json": "c4dbdff444f70147adb79779a7a0648ecb4463693d998159b1bfb6a22197daec",
+    "it.json": "6be97485eb721c53d4a3a118dbc3a7bdfe1f6e972cdf0d389a2473dd377c5716",
+    "pt.json": "9625ce8f1058b780a23a0a92205302e33c0bba773049986aae5787fed3d13b8c",
+    "zh.json": "90828c69e07271bd84fa960c676cd9ee75e2a0e0f2ec52a49ebe790fba147cef"
+  },
+  "nativeArtifacts": {
+    "release-build-log": {
+      "id": 18122199206,
+      "sha256": "52be267ad0482bb94f99370b454534064f7a6efa141d9461152e9d7dd922ffe0"
+    },
+    "reports": {
+      "id": 18119253056,
+      "sha256": "bb53c1d5267af8eed6ae171769ca2b9b4787d1f17513fdd5ed87bf29a821ff2e"
+    },
+    "screenshots": {
+      "id": 18120685368,
+      "sha256": "fc2b674c76c1498a6ebfee4abc776f7edd6e78ccedb9c437f5e8b26871197763"
+    }
+  },
+  "nativeAttempt": 1,
+  "nativeCheckout": "11c46d82c2e386db0a322347687b0414ce557ce4",
+  "nativeJob": 162229429469,
+  "nativeReceiptSha256": "57c03af5638a6e43d5f0ee74240a7faf961614e8a625dfb228fa3dec081e9a36",
+  "nativeRun": 52442697123,
+  "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
+  "productPR": 129,
+  "publisherBase": "57f5af8e9c589c069d5ad27c4f271baaa70bdb4f",
+  "publisherSourceCommit": "8214a0bb507942ea9c50ba45f15e9eef5eb0f150",
+  "publisherTree": "9442ef35ae4026d309830b805c3f62c1f0097ce4",
+  "scope": "review-only source and packaged-resource pins; independent review, separately reserved build, unsigned archive, protected signing, Apple verification still required",
+  "unchangedSubmittedBuild": "30",
+  "version": "1.0.0"
+}
