@@ -28,9 +28,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -127,7 +129,14 @@ class PoolsModel(
     /** Replaced whole on every change, so the sessions' threads always read a complete map. */
     private var sessions: Map<String, PoolSession> = emptyMap()
     private var loadedFor: String? = null
+    // Saves from different round coroutines must not overwrite a newer storage snapshot.
+    private val checkpointLock = Mutex()
+    private fun <T> withCheckpoint(block: () -> T): T {
+        check(checkpointLock.tryLock()) { "Pool storage is busy. Try again." }
+        return try { block() } finally { checkpointLock.unlock() }
+    }
     private var discovery: kotlinx.coroutines.Job? = null
+    private var watchEpoch = 0L
     private var discoveryEpoch = 0L
 
     // A wallet can be left and reopened while an old relay is still answering.
@@ -158,25 +167,33 @@ class PoolsModel(
         _state.update { it.copy(enabled = prefs.get(K_ENABLED) == "1" || demo, watchKey = prefs.get(kWatch(zpub))) }
         if (loadedFor == zpub) { startAll(); return }
         detach()
-        loadedFor = zpub
         val raw = prefs.get(kSessions(zpub))
         val weekAgo = NostrEvent.nowSeconds() - 7 * 86400
         val loaded = LinkedHashMap<String, PoolSession>()
+        val disclosed = mutableListOf<ByteArray>()
         raw?.let { r ->
             runCatching { Json.parseToJsonElement(r).jsonArray }.getOrNull()?.forEach { e ->
                 val st = runCatching { PoolSession.State.parse(e.jsonObject) }.getOrNull() ?: return@forEach
                 st.restoreSignedReservation()
+                disclosed += st.disclosedMixScripts
                 if (st.done && st.created < weekAgo) return@forEach
                 loaded[st.key] = PoolSession(env(st), st, platform.sockets)
             }
         }
-        sessions = loaded
+        // Keep legacy disclosures before dropping old history.
+        withCheckpoint {
+            check(wallet().zpub == zpub) { "Wallet changed during pool attachment." }
+            rememberDisclosed(zpub, disclosed)
+            loadedFor = zpub
+            sessions = loaded
+        }
         publish()
         startAll()
     }
 
     /** Another wallet (or none) is open now: stop this one's rounds. Nothing is lost: they are saved. */
     fun detach() {
+        invalidatePoolAction()
         invalidateDiscovery()
         sessions.values.forEach { runCatching { it.dispose() } }
         sessions = emptyMap(); loadedFor = null
@@ -194,13 +211,56 @@ class PoolsModel(
         if (!demo) sessions.values.forEach { it.refreshConfirmed() }
     }
 
-    private fun persist() {
-        val zpub = loadedFor ?: return
-        prefs.put(kSessions(zpub), JsonArray(sessions.values.map { it.state.toJson() }).toString())
+    private val disclosureHistory = PoolDisclosureHistory(prefs)
+    private val privacyBackup = WalletPrivacyBackup(prefs)
+
+    private fun readDisclosed(zpub: String): Set<String> = disclosureHistory.read(zpub)
+
+    /** Called under checkpointLock; do not confuse a privacy reservation with a paid-pool label. */
+    private fun rememberDisclosed(zpub: String, scripts: List<ByteArray>) {
+        if (scripts.isNotEmpty()) disclosureHistory.merge(zpub, scripts.map { it.toHex() })
+    }
+
+    internal fun exportPrivacyBackup(owner: String, taproot: String?): JsonObject = withCheckpoint {
+        check(wallet().zpub == owner && wallet().activeTaproot == taproot) { "Wallet changed during backup." }
+        if (loadedFor == owner) rememberDisclosed(owner, sessions.values.flatMap { it.state.disclosedMixScripts })
+        else check(prefs.get(kSessions(owner)) == null) { "Open this wallet before backing up its pool history." }
+        privacyBackup.export(owner, taproot)
+    }
+
+    internal fun mergePrivacyBackup(owner: String, derivedTaproot: String?, raw: kotlinx.serialization.json.JsonElement?) =
+        withCheckpoint { privacyBackup.merge(owner, derivedTaproot, raw) }
+
+    private fun persist(requiredState: PoolSession.State? = null) = withCheckpoint {
+        persistLocked(requiredState)
+    }
+
+    private fun persistLocked(requiredState: PoolSession.State? = null) {
+        val zpub = loadedFor
+        if (zpub == null) {
+            check(requiredState == null) { "Pool checkpoint has no attached wallet." }
+            return
+        }
+        val current = sessions
+        check(loadedFor == zpub) { "Wallet changed during pool checkpoint." }
+        check(requiredState == null || current[requiredState.key]?.state === requiredState) {
+            "Pool checkpoint belongs to a detached session."
+        }
+        val states = current.values.map { it.state }
+        rememberDisclosed(zpub, states.flatMap { it.disclosedMixScripts })
+        val key = kSessions(zpub)
+        val encoded = JsonArray(states.map { it.toJson() }).toString()
+        prefs.put(key, encoded)
         // Persist creator acknowledgments and member signing state before either can leave the app.
-        if (sessions.values.any { !it.done && (it.state.terms.v6 || it.state.postedSig ||
-                it.state.seat.coins.any { coin -> coin.outpoint in it.state.sigs }) }) prefs.flush()
-        keepPooledScripts(zpub)
+        if (requiredState != null || states.any { it.disclosedMixScripts.isNotEmpty() ||
+                (!it.done && (it.terms.v6 || it.postedSig || it.seat.coins.any { coin -> coin.outpoint in it.sigs })) }) {
+            prefs.flush()
+            check(prefs.get(key) == encoded) { "Pool checkpoint could not be verified." }
+            if (requiredState != null) check(loadedFor == zpub && sessions[requiredState.key]?.state === requiredState) {
+                "Wallet changed during pool checkpoint."
+            }
+        }
+        keepPooledScripts(zpub, states)
     }
 
     private fun publish() {
@@ -208,9 +268,9 @@ class PoolsModel(
     }
 
     /** The equal outputs of rounds that went out, kept for good: a coin from a pool is marked as such. */
-    private fun keepPooledScripts(zpub: String) {
+    private fun keepPooledScripts(zpub: String, states: List<PoolSession.State>) {
         val kept = prefs.get(kPooled(zpub))?.split(',')?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
-        val live = sessions.values.map { it.state }
+        val live = states
             .filter { it.phase == PoolSession.Phase.BROADCAST || it.phase == PoolSession.Phase.CONFIRMED }
             .filter { prefs.get(kDest(it.key))?.startsWith("PAY") != true }
             .flatMap { st -> st.mixScripts.map { it.toHex() } }
@@ -264,16 +324,19 @@ class PoolsModel(
             // Use the same hash-checked, re-read history proof as legacy rounds. A missing
             // funding transaction or a stale/shallow conflict is not permission to release coins.
             if (buriedConflict(listOf(coin), roundTxid) != null) PoolSession.DEPTH else null
-        override fun save(state: PoolSession.State) {
-            // Left on purpose: nothing to keep, and the pool shows in the open list again.
+        override fun save(state: PoolSession.State): Unit = withCheckpoint {
+            // A stale callback must never remove a different wallet's seat using the same key.
+            check(state === st && sessions[state.key]?.state === state) { "Pool session is detached." }
+            persistLocked(state)
+            // Leaving deliberately removes history only after the checkpoint, retaining disclosure.
             if (state.phase == PoolSession.Phase.ABORTED && state.reason == PoolSession.LEFT_BY_CHOICE) {
                 val gone = sessions[state.key]
-                if (gone != null) {
+                if (gone != null && gone.state === state) {
                     sessions = sessions - state.key
+                    persistLocked()
                     scope.launch { runCatching { gone.dispose() } }
                 }
             }
-            persist()
         }
         // This phone's seats in the pool are one person: read from the map, never through a session's lock.
         override fun ownSeats(poolId: String): Set<String> =
@@ -289,6 +352,7 @@ class PoolsModel(
     // ------------------------------------------------------------------ the open pools
 
     fun setEnabled(on: Boolean) {
+        if (!on) invalidatePoolAction()
         prefs.put(K_ENABLED, if (on) "1" else null)
         _state.update { it.copy(enabled = on) }
         if (on) refreshPools() else invalidateDiscovery()
@@ -383,10 +447,10 @@ class PoolsModel(
     }
 
     /** Scripts every seat still counts on (equal outputs and change), so no payment hands them out. */
-    fun reservedScripts(): Set<List<Byte>> = sessions.values.map { it.state }.filter { st ->
-        val ended = st.phase == PoolSession.Phase.ABORTED || st.phase == PoolSession.Phase.REJECTED
-        !(ended && !st.postedOutput)
-    }.flatMap { st -> st.mixScripts + listOfNotNull(st.seat.changeScript) }.map { it.toList() }.toSet()
+    fun reservedScripts(): Set<List<Byte>> =
+        sessions.values.map { it.state }.filter { it.keepsMixScripts }
+            .flatMap { st -> st.mixScripts + listOfNotNull(st.seat.changeScript) }.map { it.toList() }.toSet() +
+            (wallet().zpub?.let { readDisclosed(it).map { hex -> Hashes.hexToBytes(hex).toList() }.toSet() } ?: emptySet())
 
     /** The pool type of a coin of this wallet: its Taproot account's, or native SegWit. */
     private fun typeOf(u: SpendableUtxo): PoolType = if (u.type == ScriptType.P2TR) PoolType.P2TR else PoolType.P2WPKH
@@ -431,19 +495,36 @@ class PoolsModel(
     }
 
     /** [n] unused receive addresses of the watch-only key, asked to the server (network). */
-    private fun watchScripts(n: Int): List<ByteArray> {
+    private suspend fun watchScripts(owner: String, n: Int): List<ByteArray> {
+        val snapshot = wallet()
+        check(loadedFor == owner && snapshot.zpub == owner && !snapshot.locked)
+        val epoch = watchEpoch
         val key = _state.value.watchKey ?: error("There is no watch-only key set for equal outputs.")
         val acct = Bip32.parseExtendedPubKey(key)
         require(acct.scriptType == ScriptType.P2WPKH) { "The watch-only key must be of native SegWit (bc1q) addresses." }
-        val derive = { i: Int -> Address.scriptPubKey(Bip32.derivePath(acct, 0, i).pubkey(), ScriptType.P2WPKH) }
+        val derive = { i: Int -> require(i in 0 until AddressBook.LIMIT); Address.scriptPubKey(Bip32.derivePath(acct, 0, i).pubkey(), ScriptType.P2WPKH) }
         val held = reservedScripts()
-        return electrum { c ->
-            PoolAddresses.pickUnusedIndexes(n, 0, held, derive) { sp -> c.history(Address.electrumScriptHash(sp)).isNotEmpty() }
-        }.map(derive)
+        val progress = addresses.read(key)
+        val plan = withContext(ioDispatcher) {
+            electrum { c ->
+                PoolAddresses.planUnused(n, 0, progress.receive, held, derive) { sp ->
+                    c.history(Address.electrumScriptHash(sp)).isNotEmpty()
+                }
+            }
+        }
+        val current = wallet()
+        check(epoch == watchEpoch && loadedFor == owner && current.zpub == owner &&
+            current.walletId == snapshot.walletId && current.endpoint == snapshot.endpoint &&
+            !current.locked && _state.value.watchKey == key) { "Wallet changed. Try again." }
+        val scripts = plan.indexes.map(derive)
+        check(scripts.none { it.toList() in reservedScripts() })
+        addresses.reservePoolReceive(key, progress, plan.usedThroughExclusive, plan.indexes.last() + 1)
+        return scripts
     }
 
     /** Set (or clear, with null) the watch-only key equal outputs may go to. Returns an error message, or null. */
     fun setWatchKey(key: String?): String? {
+        watchEpoch++
         val zpub = loadedFor ?: wallet().zpub ?: return "No wallet."
         if (key == null) { prefs.put(kWatch(zpub), null); _state.update { it.copy(watchKey = null) }; return null }
         val k = key.filterNot { it.isWhitespace() }
@@ -472,14 +553,20 @@ class PoolsModel(
     /** The private keys of [paths] from the words, each checked against this wallet's public key. */
     private fun keysFor(words: Pair<List<String>, String>, zpub: String, paths: List<String>, pubs: List<ByteArray>): List<ByteArray> {
         val seed = Bip39.toSeed(words.first, words.second)
-        val master = Bip32Priv.fromSeed(seed)
-        seed.fill(0)
+        val master = try { Bip32Priv.fromSeed(seed) } finally { seed.fill(0) }
+        val keys = mutableListOf<ByteArray>()
         try {
-            return paths.mapIndexed { i, p ->
+            paths.forEachIndexed { i, p ->
                 val node = Bip32Priv.derivePath(master, p)
-                check(node.publicKey().contentEquals(pubs[i])) { "These recovery words do not belong to this wallet. Nothing was signed." }
-                node.keyBytes().also { node.wipe() }
+                try {
+                    check(node.publicKey().contentEquals(pubs[i])) { "These recovery words do not belong to this wallet. Nothing was signed." }
+                    keys.add(node.keyBytes())
+                } finally { node.wipe() }
             }
+            return keys
+        } catch (failure: Throwable) {
+            keys.forEach { it.fill(0) }
+            throw failure
         } finally { master.wipe() }
     }
 
@@ -498,50 +585,87 @@ class PoolsModel(
 
     private fun add(st: PoolSession.State, dest: PoolDest, note: String = "") {
         val s = PoolSession(env(st), st, platform.sockets)
-        sessions = sessions + (st.key to s)
-        prefs.put(kDest(st.key), dest.name + "|" + note)
-        persist(); publish()
+        withCheckpoint {
+            check(loadedFor == wallet().zpub) { "Wallet changed. Start again." }
+            sessions = sessions + (st.key to s)
+            prefs.put(kDest(st.key), dest.name + "|" + note)
+            persistLocked(st)
+        }
+        publish()
         if (!demo) s.start()
     }
 
-    private fun run(busy: String, reason: String, done: (Boolean) -> Unit = {}, work: suspend (Pair<List<String>, String>) -> Unit) {
+    private var operation: Any? = null
+
+    internal fun invalidatePoolAction() {
+        watchEpoch++
+        operation = null
+        _state.update { it.copy(busy = null) }
+    }
+
+    private fun run(busy: String, reason: String, done: (Boolean) -> Unit = {},
+                    work: suspend (Pair<List<String>, String>, () -> Unit) -> Unit) {
         if (_state.value.busy != null) return
         val snapshot = wallet()
+        val epoch = watchEpoch
+        val token = Any()
+        operation = token
+        fun requireOwner() {
+            val current = wallet()
+            check(operation === token && epoch == watchEpoch && !current.locked &&
+                current.walletId == snapshot.walletId && current.zpub == snapshot.zpub &&
+                current.endpoint == snapshot.endpoint && current.pinned == snapshot.pinned &&
+                loadedFor == snapshot.zpub) { "Wallet changed. Start again." }
+        }
         _state.update { it.copy(busy = busy) }
         scope.launch {
             val r = runCatching {
+                requireOwner()
                 val words = unlock(reason)
-                check(wallet().walletId == snapshot.walletId && wallet().zpub == snapshot.zpub &&
-                    wallet().endpoint == snapshot.endpoint && loadedFor == snapshot.zpub) { "The selected wallet changed. Nothing was signed." }
-                work(words)
+                requireOwner()
+                work(words, ::requireOwner)
             }
-            _state.update { it.copy(busy = null, message = r.exceptionOrNull()?.let { e -> e.message ?: "failed" }) }
+            // An earlier unlock must not clear another wallet's progress or navigate its UI.
+            if (operation !== token) return@launch
+            operation = null
+            _state.update { it.copy(busy = null, message = r.exceptionOrNull()?.message) }
             done(r.isSuccess)
         }
+    }
+
+    private fun requireSeatInputs(coins: List<SpendableUtxo>, requireOwner: () -> Unit) {
+        requireOwner()
+        val seated = sessions.values.filter { !it.done }.flatMap { it.state.seat.coins.map { c -> c.outpoint } }.toSet()
+        val ids = coins.map { "${it.txid}:${it.vout}" }
+        require(ids.none { it in seated }) { "That coin already has a seat." }
+        checkPolicy(ids)
     }
 
     /** Join [t] with [coins]: one unlock proves we own them; nothing is signed for the round yet. */
     fun join(t: Protocol.Terms, coins: List<SpendableUtxo>, dest: PoolDest, password: String?, done: (Boolean) -> Unit) {
         val zpub = wallet().zpub ?: return
-        run(I18n.tr("Proving you own the coins and asking to join…"), I18n.tr("Unlock to join the pool with your coins"), done) { words ->
+        run(I18n.tr("Proving you own the coins and asking to join…"), I18n.tr("Unlock to join the pool with your coins"), done) { words, requireOwner ->
             require(typeOfAll(coins) == t.script) { "these coins are not of the pool's address type" }
             require(dest != PoolDest.WATCH || t.script == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: the watch-only key is native SegWit." }
-            val seated = sessions.values.filter { !it.done }.flatMap { s -> s.state.seat.coins.map { it.outpoint } }.toSet()
-            require(coins.none { "${it.txid}:${it.vout}" in seated }) { "that coin already has a seat" }
-            checkPolicy(coins.map { "${it.txid}:${it.vout}" })
+            requireSeatInputs(coins, requireOwner)
             verifyCoins(coins)
-            val mix = withContext(ioDispatcher) { if (dest == PoolDest.WATCH) watchScripts(t.outputs) else freshReceive(zpub, t.outputs, t.script) }
+            requireSeatInputs(coins, requireOwner)
+            val mix = if (dest == PoolDest.WATCH) watchScripts(zpub, t.outputs) else freshReceive(zpub, t.outputs, t.script)
             val pcs = coins.map { poolCoin(zpub, it) }
-            val keys = withContext(Dispatchers.Default) { keysFor(words, zpub, coins.map(::pathOf), pcs.map { it.pubkey }) }
+            requireSeatInputs(coins, requireOwner)
             // A pool this phone already has a seat in gets another one: one more member, with its own join key
             // and connection, joining after a random wait so the two don't show up together (Android 1.3.3).
             val seatId = newSeatId(t.id)
             val wait = if (seatId.isEmpty()) 0L else NostrEvent.nowSeconds() + extraSeatDelay()
+            val change = freshChange(zpub, t.script)
             val st = withContext(Dispatchers.Default) {
-                PoolSession.newState(t, false, null, pcs, keys, coins.map(::pathOf), mix, freshChange(zpub, t.script), password?.ifEmpty { null },
-                    seatId = seatId, joinAfter = wait)
+                val keys = keysFor(words, zpub, coins.map(::pathOf), pcs.map { it.pubkey })
+                try {
+                    PoolSession.newState(t, false, null, pcs, keys, coins.map(::pathOf), mix, change, password?.ifEmpty { null },
+                        seatId = seatId, joinAfter = wait)
+                } finally { keys.forEach { it.fill(0) } }
             }
-            keys.forEach { it.fill(0) }
+            requireSeatInputs(coins, requireOwner)
             add(st, dest, if (dest == PoolDest.WATCH) (_state.value.watchKey?.take(12) ?: "") else "")
         }
     }
@@ -555,29 +679,34 @@ class PoolsModel(
                /** Kilojoin v6: asynchronous rounds (longer windows, every answer acknowledged); this phone runs it. */
                async: Boolean = false, done: (Boolean) -> Unit) {
         val zpub = wallet().zpub ?: return
-        run(I18n.tr("Making the pool's keys and announcing it…"), I18n.tr("Unlock to put your coins in the pool"), done) { words ->
-            checkPolicy(coins.map { "${it.txid}:${it.vout}" })
+        run(I18n.tr("Making the pool's keys and announcing it…"), I18n.tr("Unlock to put your coins in the pool"), done) { words, requireOwner ->
+            requireSeatInputs(coins, requireOwner)
             val type = typeOfAll(coins)
             require(dest != PoolDest.WATCH || type == PoolType.P2WPKH) { "A Taproot pool's outputs go to this wallet: the watch-only key is native SegWit." }
             verifyCoins(coins)
+            requireSeatInputs(coins, requireOwner)
             val check = pay?.let { PoolPayment.check(it.recipients, taprootOk = wallet().taprootXpub != null) }
             require(check == null || check.any) { check?.reason ?: "" }
             require(check == null || check.type == type) { "The coins and the recipients' addresses must be of the same type." }
             val payments = if (check != null && !check.ok) check.amounts else emptyList()
             val mix = when {
                 check != null -> check.scripts
-                dest == PoolDest.WATCH -> withContext(ioDispatcher) { watchScripts(outputs) }
+                dest == PoolDest.WATCH -> watchScripts(zpub, outputs)
                 else -> freshReceive(zpub, outputs, type)
             }
             val pcs = coins.map { poolCoin(zpub, it) }
-            val keys = withContext(Dispatchers.Default) { keysFor(words, zpub, coins.map(::pathOf), pcs.map { it.pubkey }) }
+            requireSeatInputs(coins, requireOwner)
+            val change = freshChange(zpub, type)
             val st = withContext(Dispatchers.Default) {
-                val np = PoolSession.newPool(amount, rate, maxPeers, hours, minPeers, !password.isNullOrEmpty(), type,
-                    maxInputs, v3 = true, outputs = outputs, payments = payments, async = async)
-                PoolSession.newState(np.terms, true, np.secret, pcs, keys, coins.map(::pathOf), mix, freshChange(zpub, type),
-                    password?.ifEmpty { null }, np.creatorSecret, np.blindPriv)
+                val keys = keysFor(words, zpub, coins.map(::pathOf), pcs.map { it.pubkey })
+                try {
+                    val np = PoolSession.newPool(amount, rate, maxPeers, hours, minPeers, !password.isNullOrEmpty(), type,
+                        maxInputs, v3 = true, outputs = outputs, payments = payments, async = async)
+                    PoolSession.newState(np.terms, true, np.secret, pcs, keys, coins.map(::pathOf), mix, change,
+                        password?.ifEmpty { null }, np.creatorSecret, np.blindPriv)
+                } finally { keys.forEach { it.fill(0) } }
             }
-            keys.forEach { it.fill(0) }
+            requireSeatInputs(coins, requireOwner)
             add(st, if (check != null) PoolDest.PAY else dest, when {
                 check != null -> pay!!.recipients.joinToString(",") { it.first }
                 dest == PoolDest.WATCH -> _state.value.watchKey?.take(12) ?: ""
@@ -614,16 +743,25 @@ class PoolsModel(
     private fun extraSeatDelay(): Long = 20L + (com.kilombino.kilowallet.core.platform.secureRandomBytes(1)[0].toInt() and 0xFF) % 71
 
     /** The user looked at what was checked and signs: one unlock for the keys of our coins in the round. */
-    fun sign(key: String) {
-        val s = sessions[key] ?: return
+    fun sign(s: PoolSession, approval: PoolSession.SigningReview) {
+        val key = approval.seatKey
+        if (sessions[key] !== s) return
         val zpub = wallet().zpub ?: return
-        run(I18n.tr("Signing your inputs…"), I18n.tr("Unlock to sign your coins in the round")) { words ->
+        run(I18n.tr("Signing your inputs…"), I18n.tr("Unlock to sign your coins in the round")) { words, requireOwner ->
             val st = s.state
-            val keys = withContext(Dispatchers.Default) { keysFor(words, zpub, st.coinPaths, st.seat.coins.map { it.pubkey }) }
-            try {
+            fun authorize() {
+                requireOwner()
+                check(sessions[key] === s) { "This round changed." }
                 checkPolicy(st.seat.coins.map { "${it.txid}:${it.vout}" })
-                s.sign(keys)
-            } finally { keys.forEach { it.fill(0) } }
+            }
+            authorize()
+            withContext(Dispatchers.Default) {
+                val keys = keysFor(words, zpub, approval.coinPaths, st.seat.coins.map { it.pubkey })
+                try {
+                    // The same guard runs again inside PoolSession's mutex, including after relay waits.
+                    s.sign(keys, approval, ::authorize)
+                } finally { keys.forEach { it.fill(0) } }
+            }
         }
     }
 
@@ -647,9 +785,16 @@ class PoolsModel(
             _state.update { it.copy(message = "Finish or leave this round before removing it.") }
             return
         }
-        sessions[key]?.dispose()
-        sessions = sessions - key
-        persist(); publish()
+        val removed = withCheckpoint {
+            val current = sessions[key] ?: return@withCheckpoint null
+            check(current.state.phase == phase) { "Round changed. Try again." }
+            persistLocked(current.state)
+            sessions = sessions - key
+            persistLocked()
+            current
+        }
+        removed?.dispose()
+        publish()
     }
 
     fun removeFinished() = _state.value.rounds.filter { it.phase == PoolSession.Phase.ABORTED || it.phase == PoolSession.Phase.CONFIRMED }.forEach { remove(it.key) }

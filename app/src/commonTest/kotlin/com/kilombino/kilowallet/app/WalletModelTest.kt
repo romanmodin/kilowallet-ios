@@ -93,6 +93,10 @@ class WalletModelTest {
         var loadedId: String? = null
         val deletedIds = mutableListOf<String>()
         var saveError: String? = null
+        var deferSeedCompletion = false
+        var seedCompletion: (() -> Unit)? = null
+        var filePickerCompletion: ((ByteArray?) -> Unit)? = null
+        override fun openFile(done: (ByteArray?) -> Unit) { filePickerCompletion = done }
         var probeError = false
         var deleteError: String? = null
         var unlock: ((String?, String?) -> Unit)? = null
@@ -113,7 +117,7 @@ class WalletModelTest {
             override fun save(walletId: String, secret: String, done: (String?) -> Unit) {
                 saveCalls++
                 if (saveError == null) { saved = secret; secrets[walletId] = secret }
-                done(saveError)
+                if (deferSeedCompletion) seedCompletion = { done(saveError) } else done(saveError)
             }
             override fun load(walletId: String, reason: String, done: (String?, String?) -> Unit) { loadCalls++; loadedId = walletId; unlock = done }
             override fun delete(walletId: String): String? { deletedIds += walletId; if (deleteError == null) { secrets.remove(walletId); saved = null }; return deleteError }
@@ -307,6 +311,78 @@ class WalletModelTest {
         val model = WalletModel(platform, dispatcher, dispatcher)
         try { block(model, platform) }
         finally { model.close(); advanceUntilIdle(); Dispatchers.resetMain() }
+    }
+
+    private fun syntheticRestoreFile(pass: String): ByteArray {
+        val kab = com.kilombino.kilowallet.core.backup.Kab
+        val settings = buildJsonObject {
+            put("store", buildJsonObject {
+                put("ios_gap_limit", buildJsonObject { put("t", "i"); put("v", 41) })
+            })
+        }
+        return kab.encode(com.kilombino.kilowallet.core.backup.Kab.Snapshot(words, pass, app = settings), "synthetic password")
+    }
+
+    @Test fun staleBackupPickerCannotReopenAfterLeavingOrLocking() = checkModel { model, p ->
+        val file = syntheticRestoreFile("picker")
+        model.pickBackupFile()
+        val first = assertNotNull(p.filePickerCompletion)
+        model.go(Screen.Home)
+        first(file); advanceUntilIdle()
+        assertIs<Screen.Home>(model.state.value.screen)
+        model.go(Screen.Welcome)
+        model.pickBackupFile()
+        val second = assertNotNull(p.filePickerCompletion)
+        model.lock(); model.unlock()
+        second(file); advanceUntilIdle()
+        assertIs<Screen.Welcome>(model.state.value.screen)
+        assertEquals(0, p.saveCalls)
+    }
+
+    @Test fun backupRestoreDiscardsWrongFileAndSupersededSubmission() = checkModel { model, p ->
+        val file = syntheticRestoreFile("new")
+        model.go(Screen.RestoreFile(file))
+        model.restoreBackup(file.copyOf(), "synthetic password")
+        advanceUntilIdle()
+        assertEquals(0, p.saveCalls)
+        model.restoreBackup(file, "wrong password")
+        model.restoreBackup(file, "synthetic password")
+        advanceUntilIdle()
+        assertEquals(1, p.saveCalls)
+        assertEquals(Signer.accountZpub(words, "new"), model.state.value.zpub)
+        assertEquals(41, model.state.value.gapLimit)
+    }
+
+    @Test fun backupRestoreDiscardsQueuedRequestAfterWalletSwitchAndReturn() = checkModel { model, p ->
+        model.restore(words, "first"); advanceUntilIdle()
+        val first = assertNotNull(model.state.value.walletId)
+        model.addWallet(); model.restore(words, "second"); advanceUntilIdle()
+        val second = assertNotNull(model.state.value.walletId)
+        val file = syntheticRestoreFile("third")
+        model.go(Screen.RestoreFile(file))
+        model.restoreBackup(file, "synthetic password")
+        model.selectWallet(first); model.selectWallet(second); advanceUntilIdle()
+        assertEquals(second, model.state.value.walletId)
+        assertEquals(2, p.saveCalls)
+        assertEquals(2, model.state.value.wallets.size)
+        assertEquals(20, model.state.value.gapLimit)
+    }
+
+    @Test fun lockingWhileKeychainCompletesKeepsPreviousWalletAndDoesNotApplyBackupSettings() = checkModel { model, p ->
+        model.restore(words, "original"); advanceUntilIdle()
+        val original = assertNotNull(model.state.value.walletId)
+        val file = syntheticRestoreFile("late")
+        model.go(Screen.RestoreFile(file))
+        p.deferSeedCompletion = true
+        model.restoreBackup(file, "synthetic password"); advanceUntilIdle()
+        val finish = assertNotNull(p.seedCompletion)
+        model.lock()
+        finish(); advanceUntilIdle()
+        // Keychain already accepted the new seed; finish the journal without activation.
+        assertEquals(2, p.secrets.size)
+        assertEquals(original, model.state.value.walletId)
+        assertTrue(model.state.value.locked)
+        assertEquals(20, model.state.value.gapLimit)
     }
 
     @Test fun encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart() = checkModel { _, platform ->

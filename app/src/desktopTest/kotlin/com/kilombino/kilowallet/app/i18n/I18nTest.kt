@@ -189,6 +189,8 @@ class I18nTest {
         "addresses.v1.12",
         "engine.12.12", "wallet-[a-f0-9]{64}", // Storage namespace and wallet-ID validator.
         "backup.checked.",
+        // Wallet privacy backup schema fields and script validator are persisted, never UI text.
+        "ios_wallet_privacy", "native", "progress", "disclosed", "(0014[0-9a-f]{40}|5120[0-9a-f]{64})",
         "backup-check", // Internal screenshot fixture ID.
         "bc1",
         "block_height",

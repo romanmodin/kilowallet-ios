@@ -178,7 +178,7 @@ class PoolSessionTest {
         val plans = all.map { it.s.plan()!! }
         assertTrue(plans.all { PoolTx.txid(it) == PoolTx.txid(plans[0]) }, "everyone builds the same transaction")
         all.forEach { assertEquals(null, it.s.planProblem()) }
-        all.forEach { it.s.sign(it.keys) }
+        all.forEach { it.s.sign(it.keys, it.s.signingReview(it.s.plan()!!)!!) {} }
         waitFor("broadcast") { all.all { it.s.state.txid != null } }
         assertEquals(1, chain.txs.size)
         val raw = chain.txs.single()
@@ -230,6 +230,26 @@ class PoolSessionTest {
 
         }
         tx
+    }
+
+    @Test fun disclosureRoundTripsWithoutAnAcknowledgment() {
+        val np = PoolSession.newPool(20_000, 2.0, 4, 1, 2, false)
+        val (c, k) = coin(50_000)
+        val st = PoolSession.newState(np.terms, true, np.secret, listOf(c), listOf(k), listOf("m"),
+            listOf(script()), script(), creatorSecret = np.creatorSecret, blindPriv = np.blindPriv)
+        st.phase = PoolSession.Phase.ABORTED
+        st.mixDisclosed = true
+        st.postedOutput = false
+        st.handedIn.clear()
+        val restored = PoolSession.State.parse(st.toJson())
+        assertTrue(restored.mixDisclosed)
+        assertTrue(restored.keepsMixScripts)
+        assertTrue(restored.disclosedMixScripts.single().contentEquals(st.mixScript))
+        val legacy = JsonObject(st.toJson().toMutableMap().apply {
+            remove("mix_disclosed")
+            put("handed_in", JsonArray(listOf(JsonPrimitive(0))))
+        })
+        assertTrue(PoolSession.State.parse(legacy).mixDisclosed)
     }
 
     @Test fun v3OneEqualOutputEach() { round(50_000, 1, listOf(60_000), listOf(listOf(51_000), listOf(80_000)), restartAfterReorg = true) }
@@ -300,7 +320,7 @@ class PoolSessionTest {
         assertEquals(a.s.state.roundId, b.s.state.roundId)
         assertEquals(2, a.s.state.round.size)
         waitFor("signing", 60) { listOf(a, b).all { it.s.state.phase == PoolSession.Phase.SIGNING } }
-        listOf(a, b).forEach { it.s.sign(it.keys) }
+        listOf(a, b).forEach { it.s.sign(it.keys, it.s.signingReview(it.s.plan()!!)!!) {} }
         waitFor("broadcast") { listOf(a, b).all { it.s.state.txid != null } }
         waitFor("C out") { c.s.state.phase == PoolSession.Phase.ABORTED }
         assertEquals(1, chain.txs.size)
@@ -321,7 +341,7 @@ class PoolSessionTest {
         ahead = Protocol.OUTPUTS_SECONDS + 20
         waitFor("closed again", 60) { b.s.state.closeSeq == 1 && a.s.state.round.size == 2 }
         waitFor("signing", 60) { listOf(a, b).all { it.s.state.phase == PoolSession.Phase.SIGNING } }
-        listOf(a, b).forEach { it.s.sign(it.keys) }
+        listOf(a, b).forEach { it.s.sign(it.keys, it.s.signingReview(it.s.plan()!!)!!) {} }
         waitFor("broadcast") { listOf(a, b).all { it.s.state.txid != null } }
     }
 

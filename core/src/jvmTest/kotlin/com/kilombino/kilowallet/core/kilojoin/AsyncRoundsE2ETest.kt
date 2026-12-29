@@ -53,6 +53,7 @@ class AsyncRoundsE2ETest {
         val coin = PoolTx.Coin(randomHex(32), 0, value, Ec.publicKey(key)).also { chain.fund(it) }
         val mix = script(newKey()); val change = script(newKey())
         @Volatile var rejectToken: String? = null
+        @Volatile var rejectSignedCheckpoint = false
         val faults = AtomicLong(0)
         @Volatile var savedJson: String? = null
         lateinit var session: PoolSession
@@ -64,7 +65,8 @@ class AsyncRoundsE2ETest {
             override fun conflictDepth(coin: PoolTx.Coin, roundTxid: String): Int? = chain.conflictDepth(coin.outpoint, roundTxid)
             override fun now(): Long = this@AsyncRoundsE2ETest.now()
             override fun save(state: PoolSession.State) {
-                if (rejectToken?.let { it in state.accepts } == true) {
+                if (rejectToken?.let { it in state.accepts } == true ||
+                    (rejectSignedCheckpoint && state.seat.coins.any { it.outpoint in state.sigs })) {
                     faults.incrementAndGet()
                     throw IllegalStateException("injected local store unavailable")
                 }
@@ -109,7 +111,7 @@ class AsyncRoundsE2ETest {
             session.start()
         }
 
-        fun sign() = runBlocking { session.sign(listOf(key)) }
+        fun sign() = runBlocking { session.sign(listOf(key), session.signingReview(session.plan()!!)!!) {} }
         fun vote(yes: Boolean) = runBlocking { session.vote(yes) }
         fun requestClose() = runBlocking { session.requestClose() }
         fun leave() = runBlocking { session.leave() }
@@ -228,6 +230,53 @@ class AsyncRoundsE2ETest {
     }
 
     // ------------------------------------------------------------------ the cases
+
+    @Test fun signingRequiresExactReviewAndLiveAuthority() {
+        val (a, b, c) = threeInAPool()
+        b.requestClose()
+        waitFor("voting") { listOf(a, b, c).all { it.st.phase == Phase.VOTING } }
+        a.vote(true); c.vote(true)
+        allSigning(a, b, c)
+        val review = a.session.signingReview(a.session.plan()!!)!!
+        val stale = review.copy(inputs = review.inputs.map { it + ":stale" })
+        runBlocking {
+            assertTrue(runCatching { a.session.sign(listOf(a.key), stale) {} }.isFailure)
+            assertTrue(runCatching {
+                a.session.sign(listOf(a.key), review) { error("synthetic owner changed") }
+            }.isFailure)
+        }
+        assertTrue(a.st.seat.coins.none { it.outpoint in a.st.sigs })
+        assertFalse(a.st.postedSig)
+        assertTrue(chain.broadcasts.isEmpty())
+        runBlocking { a.session.sign(listOf(a.key), review) {} }
+        assertTrue(a.session.signed)
+        b.sign(); c.sign()
+        waitFor("approved round broadcast") { listOf(a, b, c).all { it.st.txid != null } }
+        assertEquals(1, chain.broadcasts.map { it.second }.toSet().size)
+    }
+
+    @Test fun signatureRetryWaitsForSuccessfulCheckpoint() {
+        val (a, b, c) = threeInAPool()
+        b.requestClose()
+        waitFor("voting") { listOf(a, b, c).all { it.st.phase == Phase.VOTING } }
+        a.vote(true); c.vote(true)
+        allSigning(a, b, c)
+        b.rejectSignedCheckpoint = true
+        assertTrue(runCatching { b.sign() }.isFailure)
+        assertTrue(b.session.signed)
+        val failed = b.faults.get()
+        advance(600)
+        waitFor("failed background checkpoint") { b.faults.get() > failed }
+        assertTrue(msgs(a, "sig").none { it.optStr("outpoint") == b.coin.outpoint })
+        assertFalse(b.st.postedSig)
+        assertTrue(chain.broadcasts.isEmpty())
+        b.rejectSignedCheckpoint = false
+        advance(600)
+        waitFor("signature posted after checkpoint") { b.st.postedSig }
+        a.sign(); c.sign()
+        waitFor("approved round broadcast") { listOf(a, b, c).all { it.st.txid != null } }
+        assertEquals(1, chain.broadcasts.map { it.second }.toSet().size)
+    }
 
     /**
      * Three people approve at different times (10 and 35 minutes apart, past v5's 10-minute vote), the first

@@ -56,6 +56,7 @@ class PoolSession(private val env: Env, private val s: State, private val socket
          * null when the coin is unspent, spent by the round itself, or the chain could not tell. Null never frees a round.
          */
         fun conflictDepth(coin: PoolTx.Coin, roundTxid: String): Int? = null
+        /** Checkpoint synchronously; throw if the state cannot be persisted. */
         fun save(state: State)
         fun event(e: Event)
         fun now(): Long = NostrEvent.nowSeconds()
@@ -179,6 +180,8 @@ class PoolSession(private val env: Env, private val s: State, private val socket
         var signedAt: Long = 0,
         /** Confirmations of the round's transaction at the last look (it counts as confirmed at [DEPTH]). */
         var confs: Int = 0,
+        /** Sticky privacy reservation: output disclosure was attempted, even if no ACK returned. */
+        var mixDisclosed: Boolean = false,
     ) {
         val poolId: String get() = terms.id
         /** What this seat is kept under on the phone: the pool's id, or with [seatId] for another seat in it. */
@@ -187,6 +190,10 @@ class PoolSession(private val env: Env, private val s: State, private val socket
         val coinPath: String get() = coinPaths.first()
         val mixScript: ByteArray get() = mixScripts.first()
         val done: Boolean get() = phase in setOf(Phase.CONFIRMED, Phase.ABORTED, Phase.REJECTED)
+        val disclosedMixScripts: List<ByteArray> get() =
+            if (mixDisclosed || postedOutput || handedIn.isNotEmpty()) mixScripts else emptyList()
+        val keepsMixScripts: Boolean get() =
+            !((phase == Phase.ABORTED || phase == Phase.REJECTED) && disclosedMixScripts.isEmpty())
 
         /** Recheck previously terminal signed history before expiry pruning or coin selection. */
         fun restoreSignedReservation() {
@@ -208,7 +215,7 @@ class PoolSession(private val env: Env, private val s: State, private val socket
             "seats" to Protocol.seatsJson(seats), "round" to Protocol.seatsJson(round),
             "roster_seq" to rosterSeq, "vote_id" to (voteId ?: ""), "vote_by" to (voteBy ?: ""), "vote_deadline" to voteDeadline,
             "phase_deadline" to phaseDeadline, "outputs" to outputs.toList(), "sigs" to sigs.toMap(),
-            "posted_output" to postedOutput, "posted_sig" to postedSig, "voted_on" to (votedOn ?: ""),
+            "posted_output" to postedOutput, "mix_disclosed" to (mixDisclosed || postedOutput || handedIn.isNotEmpty()), "posted_sig" to postedSig, "voted_on" to (votedOn ?: ""),
             "txid" to (txid ?: ""), "created" to created, "accepts" to accepts.toList(),
             "join_pubs" to joinPubs.toMap(), "tokens" to tokens.toMap(), "warned_expiry" to warnedExpiry,
             "creator_secret" to (creatorSecret ?: ""), "blind_priv" to (blindPriv ?: ""), "round_id" to (roundId ?: ""),
@@ -263,6 +270,8 @@ class PoolSession(private val env: Env, private val s: State, private val socket
                     usedVotes = (o.strings("used_votes") ?: emptyList()).toMutableSet(),
                     revotes = o.optInt("revotes"), lastMsgs = o.map("last_msgs"), stateN = o.optInt("state_n"),
                     signedAt = o.optLong("signed_at"), confs = o.optInt("confs"),
+                    mixDisclosed = o.optBool("mix_disclosed") || o.optBool("posted_output") ||
+                        (o.optArr("handed_in")?.isNotEmpty() == true),
                 )
             }
         }
@@ -818,6 +827,7 @@ class PoolSession(private val env: Env, private val s: State, private val socket
                 }
                 if (again > 0) {
                     // Our outputs' blind signatures still hold (the same key signed them): they go in again, to this round.
+                    s.mixDisclosed = s.mixDisclosed || s.postedOutput || s.handedIn.isNotEmpty()
                     s.closeSeq = again; s.outputs.clear(); s.handedIn.clear(); s.postedOutput = false; outputScheduled.clear()
                     env.log("the round closed again without ${s.round.size - seats.size} seat(s) that never asked for their signature")
                 }
@@ -1051,6 +1061,13 @@ class PoolSession(private val env: Env, private val s: State, private val socket
         if (creatorChannel(o) && terms.v6) keepLast(o)
     }
 
+    /** Persist privacy reservation before an output can leave the device—even when its ACK is lost. */
+    private fun checkpointMixDisclosure(): Boolean {
+        s.mixDisclosed = true
+        return try { save(); true }
+        catch (e: Exception) { env.log("output checkpoint failed: ${e.message}"); false }
+    }
+
     /** Each of our outputs after a random wait of its own, so nobody can tie them to us or to each other. */
     private fun scheduleOutput() {
         if (s.postedOutput) return
@@ -1064,6 +1081,7 @@ class PoolSession(private val env: Env, private val s: State, private val socket
                 lock.withLock {
                     outputScheduled -= i
                     if (s.phase == Phase.CLOSING && !s.postedOutput && i !in s.handedIn) {
+                        if (!checkpointMixDisclosure()) return@withLock
                         val ok = if (terms.v3) handInOutput(i) else channel(J.obj("type" to "output", "script" to s.mixScript.toHex()))
                         if (ok) {
                             s.handedIn += i
@@ -1131,18 +1149,41 @@ class PoolSession(private val env: Env, private val s: State, private val socket
         env.event(Event.SignNeeded(s.poolId, plan.coins.size))
     }
 
-    /** The user checked and approved: sign each of our inputs, [privateKeys] in the order of [State.coinPaths]. */
-    suspend fun sign(privateKeys: List<ByteArray>): Unit = lock.withLock {
-        check(s.phase == Phase.SIGNING) { "nothing to sign right now" }
+    /** A value snapshot of the displayed plan: a txid alone does not commit to prevout values or public keys. */
+    data class SigningReview internal constructor(
+        val seatKey: String, val roundId: String?, val closeSeq: Int, val closingAt: Long,
+        val deadline: Long, val txid: String, val inputs: List<String>, val outputs: List<String>,
+        val coinPaths: List<String>,
+    )
+
+    fun signingReview(plan: PoolTx.Plan): SigningReview? {
+        if (s.phase != Phase.SIGNING || env.now() > s.phaseDeadline) return null
+        return SigningReview(s.key, s.roundId, s.closeSeq, s.closingAt, s.phaseDeadline, PoolTx.txid(plan),
+            plan.coins.map { "${it.outpoint}:${it.value}:${it.type}:${it.pubkey.toHex()}" },
+            plan.outputs.map { "${it.value}:${it.scriptPubKey.toHex()}" }, s.coinPaths.toList())
+    }
+
+    /** Approve this review only; check again after waiting for the session lock, before using any key. */
+    suspend fun sign(privateKeys: List<ByteArray>, approval: SigningReview, authorize: () -> Unit): Unit = lock.withLock {
+        check(s.phase == Phase.SIGNING && !hasSignedInput()) { "nothing to sign right now" }
         require(privateKeys.size == s.seat.coins.size) { "one key per coin is needed" }
         val plan = buildPlan() ?: error("the transaction is not complete")
+        check(signingReview(plan) == approval) { "The transaction changed. Review it again." }
         checkPlan(plan)?.let { error(it) }
+        fun requireApproval() {
+            authorize()
+            check(signingReview(plan) == approval) { "The transaction changed. Review it again." }
+        }
+        requireApproval()
         if (terms.v6) {
             // Kept before anything goes out: from here on our coins are reserved until the round resolves.
-            s.seat.coins.forEachIndexed { i, c ->
+            val signatures = s.seat.coins.mapIndexed { i, c ->
+                requireApproval()
                 val mine = plan.coins.first { it.outpoint == c.outpoint }
-                s.sigs[mine.outpoint] = PoolTx.sign(plan, mine, privateKeys[i]).toHex()
+                mine.outpoint to PoolTx.sign(plan, mine, privateKeys[i]).toHex()
             }
+            requireApproval()
+            s.sigs.putAll(signatures)
             s.signedAt = env.now(); save()
             // The relay's OK is the receipt; what it did not take goes again from the timer (and on a snapshot without it).
             postOwnSigs()
@@ -1150,6 +1191,8 @@ class PoolSession(private val env: Env, private val s: State, private val socket
             return@withLock
         }
         s.seat.coins.forEachIndexed { i, c ->
+            // The previous relay acknowledgement suspended here; do not sign another input on stale approval.
+            requireApproval()
             val mine = plan.coins.first { it.outpoint == c.outpoint }
             val sig = PoolTx.sign(plan, mine, privateKeys[i]).toHex()
             s.sigs[mine.outpoint] = sig
@@ -1181,7 +1224,10 @@ class PoolSession(private val env: Env, private val s: State, private val socket
         val witnesses = s.sigs.mapValues { Hashes.hexToBytes(it.value) }
         if (!plan.coins.all { coin -> witnesses[coin.outpoint]?.let { PoolTx.verify(plan, coin, it) } == true }) return
         val signed = PoolTx.assemble(plan, witnesses)
-        if (signed.txid == txid) env.broadcast(signed.rawHex)
+        if (signed.txid == txid) {
+            save()
+            env.broadcast(signed.rawHex)
+        }
     }
 
     /** Revalidate persisted plans and signatures before every first send or retry. */
@@ -1195,6 +1241,8 @@ class PoolSession(private val env: Env, private val s: State, private val socket
     private suspend fun maybeBroadcast(plan: PoolTx.Plan) {
         if (s.sigs.size < plan.coins.size || s.txid != null) return
         val tx = checkedSignedTransaction(plan) ?: return
+        // Storage failure is not a broadcast failure; keep the signed round locked for retry.
+        save()
         val ok = runCatching { env.broadcast(tx.rawHex) }
         // Another member may have broadcast it already: the same txid is just as good.
         if (ok.isFailure && runCatching { env.confirmations(tx.txid) }.getOrNull() == null) {
@@ -1527,6 +1575,7 @@ class PoolSession(private val env: Env, private val s: State, private val socket
 
     /** Back from a round called off before anyone signed: the pool's state, ready for another vote. Our blinding stays. */
     private fun clearRound() {
+        s.mixDisclosed = s.mixDisclosed || s.postedOutput || s.handedIn.isNotEmpty()
         s.round.clear(); s.outputs.clear(); s.handedIn.clear(); s.postedOutput = false; s.regOutputs.clear()
         s.payOutputs.clear(); s.roundId = null; s.phaseDeadline = 0; s.closedVote = null
         outputScheduled.clear()
@@ -1656,10 +1705,13 @@ class PoolSession(private val env: Env, private val s: State, private val socket
 
     /** v6: our signatures on the channel; [State.postedSig] once the relay took every one. */
     private suspend fun postOwnSigs() {
+        if (!signedAll()) return
         lastSigSent = env.now()
         var all = true
         for (c in s.seat.coins) {
             val sig = s.sigs[c.outpoint] ?: continue
+            // A failed earlier checkpoint can leave signatures in memory. Recheck before every post.
+            save()
             if (!channel(J.obj("type" to "sig", "outpoint" to c.outpoint, "sig" to sig))) all = false
         }
         s.postedSig = all; save()
@@ -1672,16 +1724,22 @@ class PoolSession(private val env: Env, private val s: State, private val socket
     private suspend fun handInV6(i: Int) {
         // What to hand in, read under the session's lock; the wait for the acknowledgment happens outside it,
         // so the session goes on reading the channel meanwhile.
+        var seq = 0
         val job = lock.withLock {
             if (s.phase != Phase.CLOSING || s.postedOutput || i in s.handedIn) { outputScheduled -= i; return }
+            seq = s.closeSeq
             val sig = s.outSigs.getOrNull(i); val round = s.roundId; val prefix = s.blindPrefixes.getOrNull(i)
             if (sig == null || round == null || prefix == null) { outputScheduled -= i; return }
+            if (!checkpointMixDisclosure()) { outputScheduled -= i; return }
             listOf(round, s.mixScripts[i].toHex(), prefix, sig)
         }
         val ok = handInOutputV6(job[0], job[1], job[2], job[3])
         lock.withLock {
             outputScheduled -= i
-            if (ok && s.phase == Phase.CLOSING && s.roundId == job[0] && i !in s.handedIn) {
+            // The creator's acknowledgment can come after the round went on to SIGNING (every output in): it is
+            // still this round's output, handed in and seen, so it counts (and its address stays reserved).
+            if (ok && (s.phase == Phase.CLOSING || s.phase == Phase.SIGNING) && s.roundId == job[0] && s.closeSeq == seq &&
+                i !in s.handedIn) {
                 s.handedIn += i
                 if (s.handedIn.size == s.mixScripts.size) s.postedOutput = true
                 save()
@@ -1736,9 +1794,11 @@ class PoolSession(private val env: Env, private val s: State, private val socket
             s.phase = Phase.ABORTED
             s.reason = "a coin of the round was spent elsewhere: its transaction can never confirm, and your coins are free"
             save(); env.event(Event.Aborted(s.poolId, s.reason)); finish()
-        } else if (s.sigs.size == plan.coins.size &&
-            runCatching { env.broadcast((checkedSignedTransaction(plan) ?: return).rawHex) }.isSuccess)
-            sent(txid)
+        } else if (s.sigs.size == plan.coins.size) {
+            val tx = checkedSignedTransaction(plan) ?: return
+            save()
+            if (runCatching { env.broadcast(tx.rawHex) }.isSuccess) sent(txid)
+        }
     }
 
     /**
@@ -1850,9 +1910,12 @@ class PoolSession(private val env: Env, private val s: State, private val socket
             if (conflictBuried(plan, txid)) {
                 s.phase = Phase.ABORTED; s.reason = "the transaction never appeared: a coin of the round was spent elsewhere"
                 save(); env.event(Event.Aborted(s.poolId, s.reason)); finish()
-            } else if (s.sigs.size == plan.coins.size &&
-                runCatching { env.broadcast((checkedSignedTransaction(plan) ?: return).rawHex) }.isSuccess &&
-                s.reason.startsWith(NOT_SENT)) sent(txid) // the first time it went out: everyone is told now
+            } else if (s.sigs.size == plan.coins.size) {
+                val tx = checkedSignedTransaction(plan) ?: return
+                save()
+                if (runCatching { env.broadcast(tx.rawHex) }.isSuccess && s.reason.startsWith(NOT_SENT))
+                    sent(txid) // the first time it went out: everyone is told now
+            }
         }
     }
 

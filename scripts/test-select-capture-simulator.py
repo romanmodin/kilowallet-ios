@@ -31,5 +31,23 @@ class CaptureSelectionTest(unittest.TestCase):
     def test_legacy_selection_for_manual_use(self):
         self.assertEqual(select(self.devices),(NEXT,MODEL,"wrong-runtime"))
 
+    def test_created_uuid_disambiguates_same_name(self):
+        typ = "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus"
+        uid = "11111111-2222-4333-8444-555555555555"
+        self.devices[RT].append(dict(row(MODEL,uid),deviceTypeIdentifier=typ))
+        self.assertEqual(select(self.devices,RT,MODEL,typ,uid),(RT,MODEL,uid))
+    def test_created_uuid_mismatch_rejected(self):
+        typ = "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus"
+        uid = "11111111-2222-4333-8444-555555555555"
+        cases=[dict(row(MODEL,uid),deviceTypeIdentifier="wrong"),
+               dict(row("iPhone 16e",uid),deviceTypeIdentifier=typ),
+               dict(row(MODEL,uid,False),deviceTypeIdentifier=typ)]
+        for entry in cases:
+            with self.subTest(entry=entry):
+                with self.assertRaises(ValueError): select({RT:[entry]},RT,MODEL,typ,uid)
+        with self.assertRaises(ValueError): select({NEXT:[dict(row(MODEL,uid),deviceTypeIdentifier=typ)]},RT,MODEL,typ,uid)
+        with self.assertRaises(ValueError): select(self.devices,RT,MODEL,typ,"not-a-uuid")
+        with self.assertRaises(ValueError): select(self.devices,RT,MODEL,typ,None)
+
 if __name__ == "__main__":
     unittest.main()

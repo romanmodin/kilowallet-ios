@@ -203,12 +203,18 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     private var receiveSession: Pair<String, Int>? = null
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
-    fun close() { cancelAction(); joinBlaket.close(); pools.detach(); scope.cancel() }
+    fun close() { backupRequestEpoch++; cancelAction(); joinBlaket.close(); pools.detach(); scope.cancel() }
 
     private var scanJob: Job? = null
     private var sendJob: Job? = null
     private var actionEpoch = 0L
     private var walletEpoch = 0L
+    private var backupRequestEpoch = 0L
+    private data class BackupRequest(val serial: Long, val wallet: Long, val action: Long, val screen: Screen)
+    private fun beginBackupRequest() = BackupRequest(++backupRequestEpoch, walletEpoch, actionEpoch, state.value.screen)
+    private fun backupRequestCurrent(request: BackupRequest): Boolean =
+        request.serial == backupRequestEpoch && request.wallet == walletEpoch &&
+            request.action == actionEpoch && state.value.screen === request.screen && !state.value.locked
     private var setupBusy = false
     private var catalog: WalletCatalog? = null
 
@@ -548,7 +554,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         refreshPrice()
     }
 
-    private fun showCatalog(scanSelected: Boolean = true) {
+    private fun showCatalog(scanSelected: Boolean = true, preserveLock: Boolean = false) {
         val saved = catalog?.value ?: return
         pools.detach()
         cancelAction(); scanJob?.cancel(); walletEpoch++; receiveSession = null
@@ -556,6 +562,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         val previous = state.value
         _state.value = UiState(screen = if (active == null) Screen.Welcome else Screen.Home,
             wallets = saved.wallets, walletId = active?.id, kind = active?.kind, zpub = active?.zpub,
+                locked = preserveLock && previous.locked,
                 watchType = active?.let { prefs.get(K_WATCH_TYPE + it.id) }?.let(ScriptType::valueOf),
                 taprootXpub = active?.let { prefs.get(K_TPUB + it.id) },
                 receiveTaproot = active?.let { prefs.get(K_RECV_TR + it.id) } == "1",
@@ -835,7 +842,11 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     }
 
     /** ⏻: the wallet is locked on screen until it is unlocked again (iOS apps do not quit themselves). */
-    fun lock() = _state.update { it.copy(locked = true, hidden = it.streetMode || it.hidden) }
+    fun lock() {
+        backupRequestEpoch++
+        pools.invalidatePoolAction()
+        _state.update { it.copy(locked = true, hidden = it.streetMode || it.hidden) }
+    }
 
     fun unlock() {
         if (_state.value.kind != WalletKind.HOT || platform.demoScreen != null) { _state.update { it.copy(locked = false) }; return }
@@ -881,7 +892,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         storeHot(clean, passphrase)
     }
 
-    private fun storeHot(words: List<String>, passphrase: String, then: () -> Unit = {}) {
+    private fun storeHot(words: List<String>, passphrase: String, approvalCurrent: (() -> Boolean)? = null,
+                         then: () -> Unit = {}) {
         if (setupBusy || state.value.send is SendPhase.Signing) return
         val saved = catalog ?: run { say("Wallet storage is unavailable. Restart the app."); return }
         val name = runCatching { WalletCatalog.cleanName(state.value.newWalletName) }
@@ -894,7 +906,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             var staged = false
             try {
                 val zpub = withContext(cryptoDispatcher) { Signer.accountZpub(words, passphrase) }
-                if (epoch != walletEpoch) return@launch
+                if (epoch != walletEpoch || approvalCurrent?.invoke() == false) return@launch
                 val candidate = saved.candidate(name, WalletKind.HOT, zpub)
                 // Journal the public identity before saving words. A restart can finish the
                 // commit without copying, replacing or revealing any existing seed.
@@ -904,9 +916,13 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                 }
                 if (err != null) { saved.abort(); staged = false; say("Could not store the words: $err"); return@launch }
                 seedStored = true
-                saved.finish(select = epoch == walletEpoch); staged = false
-                showCatalog(scanSelected = epoch == walletEpoch)
-                if (state.value.walletId == candidate.id) then()
+                // A seed write already handed to Keychain must finish its journal even if
+                // the restore approval expired. Keep any previously selected wallet and
+                // do not apply engine settings then (a first wallet is the catalog fallback).
+                val select = epoch == walletEpoch && approvalCurrent?.invoke() != false
+                saved.finish(select = select); staged = false
+                showCatalog(scanSelected = select, preserveLock = approvalCurrent != null && !select)
+                if (select && state.value.walletId == candidate.id) then()
             } catch (e: CancellationException) { throw e }
               catch (e: Exception) {
                 if (staged && !seedStored) runCatching { saved.abort() }
@@ -1583,6 +1599,9 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
             s.zpub?.let { key -> walletJoinBlaketCommitments(prefs, key).export() }?.let {
                 put("joinblaket_commitments", kotlinx.serialization.json.Json.parseToJsonElement(it))
             }
+            if (s.kind == WalletKind.HOT) s.zpub?.let { key ->
+                put("ios_wallet_privacy", pools.exportPrivacyBackup(key, s.activeTaproot))
+            }
         }
     }
 
@@ -1648,40 +1667,71 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     /** Pick a backup file to restore a wallet from. */
     fun pickBackupFile() {
+        if (setupBusy || state.value.locked || state.value.send is SendPhase.Signing || poolActionBlocked()) return
+        val request = beginBackupRequest()
         platform.openFile { bytes ->
+            if (!backupRequestCurrent(request)) return@openFile
+            backupRequestEpoch++ // Consume the picker result once, including cancellation.
             if (bytes == null) return@openFile
             if (!com.kilombino.kilowallet.core.backup.Kab.isBackup(bytes)) { say("That is not a Kilowallet backup file (.kab)."); return@openFile }
-            go(Screen.RestoreFile(bytes))
+            go(Screen.RestoreFile(bytes.copyOf()))
         }
     }
 
     /** Open [bytes] with [password]: the words become the hot wallet, and the settings come back. */
     fun restoreBackup(bytes: ByteArray, password: String) {
+        val screen = state.value.screen as? Screen.RestoreFile ?: return
+        if (bytes !== screen.bytes || setupBusy || state.value.locked ||
+            state.value.send is SendPhase.Signing || poolActionBlocked()) return
+        val request = beginBackupRequest()
+        val file = bytes.copyOf()
         scope.launch {
-            runCatching { withContext(Dispatchers.Default) { com.kilombino.kilowallet.core.backup.Kab.decode(bytes, password) } }
-                .onSuccess { snap ->
-                    if (!Bip39.isValid(snap.words)) { say("The words in this file are not a valid backup."); return@onSuccess }
-                    val restoredKey = withContext(cryptoDispatcher) { Signer.accountZpub(snap.words, snap.passphrase) }
-                    val id = WalletCatalog.idFor(restoredKey)
-                    if ((snap.hasArk || snap.app?.get("lightning") != null) && !nativeEngineLease.permits(id)) {
-                        say("Close and reopen the app without another active node before restoring this backup."); return@onSuccess
-                    }
-                    // Validate and persist the union for the restored account BEFORE changing any wallet/seed.
-                    try {
-                        mergeJoinBlaketBackup(prefs, restoredKey, snap.app?.get("joinblaket_commitments"))
-                    } catch (e: Exception) {
-                        say("Could not restore JoinBlaket history. Existing wallets were kept. " + (e.message ?: ""))
-                        return@onSuccess
-                    }
-                    storeHot(snap.words, snap.passphrase) {
-                        applySettings(snap.app)
-                        if (snap.hasArk) ark.restoreFromBackup(snap)
-                        else if (lightning.hasStagedChannels()) say("Wallet restored. The file has a channel backup: turning Lightning on hands it to the node, which asks each peer to close.")
-                    }
+            try {
+                if (!backupRequestCurrent(request)) return@launch
+                val snap = withContext(cryptoDispatcher) { com.kilombino.kilowallet.core.backup.Kab.decode(file, password) }
+                if (!backupRequestCurrent(request)) return@launch
+                if (!Bip39.isValid(snap.words)) { say("The words in this file are not a valid backup."); return@launch }
+                val privacy = snap.app?.get("ios_wallet_privacy")
+                if (privacy != null && !com.kilombino.kilowallet.core.backup.Kab.isEncryptedBackup(file)) {
+                    say("Wallet address history requires a password-protected backup. Existing wallets were kept.")
+                    return@launch
                 }
-                .onFailure { e ->
-                    say(if (e is com.kilombino.kilowallet.core.backup.Kab.WrongPassword) "Wrong password." else e.message ?: "Could not read the file.")
+                val (restoredKey, restoredTaproot) = withContext(cryptoDispatcher) {
+                    Signer.accountZpub(snap.words, snap.passphrase) to
+                        (if (privacy != null) Signer.accountTpub(snap.words, snap.passphrase) else null)
                 }
+                // Decode and key derivation suspend. No state or preference writes from an
+                // old file, old wallet, canceled screen or a superseded password submission.
+                if (!backupRequestCurrent(request) || setupBusy ||
+                    state.value.send is SendPhase.Signing || poolActionBlocked()) return@launch
+                val id = WalletCatalog.idFor(restoredKey)
+                if ((snap.hasArk || snap.app?.get("lightning") != null) && !nativeEngineLease.permits(id)) {
+                    say("Close and reopen the app without another active node before restoring this backup."); return@launch
+                }
+                try {
+                    if (privacy != null) pools.mergePrivacyBackup(restoredKey, restoredTaproot, privacy)
+                } catch (e: CancellationException) { throw e }
+                  catch (e: Exception) {
+                    say("Could not restore wallet address history. Existing wallets were kept. " + (e.message ?: ""))
+                    return@launch
+                }
+                try {
+                    mergeJoinBlaketBackup(prefs, restoredKey, snap.app?.get("joinblaket_commitments"))
+                } catch (e: CancellationException) { throw e }
+                  catch (e: Exception) {
+                    say("Could not restore JoinBlaket history. Existing wallets were kept. " + (e.message ?: ""))
+                    return@launch
+                }
+                storeHot(snap.words, snap.passphrase, approvalCurrent = { backupRequestCurrent(request) }) {
+                    applySettings(snap.app)
+                    if (snap.hasArk) ark.restoreFromBackup(snap)
+                    else if (lightning.hasStagedChannels()) say("Wallet restored. The file has a channel backup: turning Lightning on hands it to the node, which asks each peer to close.")
+                }
+            } catch (e: CancellationException) { throw e }
+              catch (e: Exception) {
+                if (backupRequestCurrent(request)) say(if (e is com.kilombino.kilowallet.core.backup.Kab.WrongPassword)
+                    "Wrong password." else e.message ?: "Could not read the file.")
+            }
         }
     }
 
