@@ -1,0 +1,73 @@
+{
+  "arkNamedInputsUnchangedFromPR125": {
+    ".github/workflows/ark-ios.yml": "a331ab202ad1ded692163fdddf1429062544e784",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ArkModel.kt": "2119623ba35f5979d7dbf5472aa5b50705faaee0",
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Ark.kt": "889e887a1b7ee417bf620fc6a15d50c26ebbfb68",
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ArkExportTest.kt": "95a417af412feaf0aa1557d4f4c98c0079a13e88",
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/ArkBackground.kt": "24145e4caf63c2f298a1b81bd75620cacd6798f5",
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosArk.kt": "ac699e6700085ca98ae973b15cef13793e526b2f",
+    "app/src/iosTest/kotlin/com/kilombino/kilowallet/app/ArkFileWriterTest.kt": "9d2be388af1351afc7eadd3b2b2aab3c76af1946",
+    "ark-engine/ENGINE": "f2a9238e873f886edf4afb8c6cce9055e2d72035",
+    "ark-engine/build-ios.sh": "44d50b25da36b6e80c77afce17f027471347828d",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/Ark.kt": "cf24bca11f9f4f09ab17ba9bc6a197915680e87b",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkDerive.kt": "d4add828e27b39b48f28a0564a27960841f2c064",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkEngine.kt": "68877b18a8931dfcf22a20d8ab1ffbbcbf884630",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkJson.kt": "f902333247205d05beb03f95057ab4984dce4ebe",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkRestoreConfig.kt": "317acda8ff55178cf3686de2a13dfc6187a89198",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Market.kt": "f2d92e5467a3595aee5d5785fcdcb905c30cbb40",
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/market/Fiat.kt": "dff74254dacffb9d62c9b43201c794f8819ab080",
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkRestoreConfigTest.kt": "ee2b57231bcb57177a6c88257391a78b9c487a7e",
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkTest.kt": "325ccc694040086070195b8db651f550bae02a3a",
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkVectors.kt": "b5f010ac4aba603e182a13dba2d3ef591b03aa8e",
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/JoinBlaketMarketTest.kt": "bc003548ad343eee8a6011f82321507626cf7f51",
+    "iosApp/iosApp/ArkEngine.swift": "1b902ec2fad85fbf51e4f4dde33f85bd5150fb4b",
+    "scripts/fetch-ark-engine.sh": "3e018f616e9f88c6e575cb8b44f9153d4d1a64e9",
+    "tools/android-vectors/src/main/kotlin/Ark.kt": "82e6d6e4cfa728f74ec2c223025684995ed183c6",
+    "tools/android-vectors/src/main/kotlin/com/kilombino/pyblockwatch/ark/ArkNative.kt": "d93f0e0ad5515f65082273b4ea2f88cd32aa0bac"
+  },
+  "candidate": "8214a0bb507942ea9c50ba45f15e9eef5eb0f150",
+  "engineDeviceSlices": {
+    "ark": {
+      "deviceBinarySha256": "d840df557725b10c2b0e32db717b1537402238776b9611e2b9f0b2ebb52bd148",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 71,
+        "(('legacy-ios', '10.0.0'),)": 373
+      },
+      "path": "KilombinoArk.xcframework/ios-arm64/libkilombino_ark.a",
+      "unclassifiedMembers": {}
+    },
+    "lnd": {
+      "deviceBinarySha256": "b9ffc2dc8938880f79cbbe38ee1300e45310679146d145a0d723cd27555618f9",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 23
+      },
+      "path": "Lndmobile.xcframework/ios-arm64/Lndmobile.framework/Lndmobile",
+      "unclassifiedMembers": {}
+    },
+    "tor": {
+      "deviceBinarySha256": "2f8839195109441fb183159f743317401c47888b118822952da67c1d3f8fef2e",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 1
+      },
+      "path": "KilombinoTor.xcframework/ios-arm64/KilombinoTor.framework/KilombinoTor",
+      "unclassifiedMembers": {}
+    }
+  },
+  "frameworkZipSha256": {
+    "ark": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+    "lnd": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a",
+    "tor": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea"
+  },
+  "lndArtifactID": 13926151586,
+  "lndArtifactRun": 43176758670,
+  "lndOuterSha256": "cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+  "nativeAttempt": 1,
+  "nativeJob": 162229429469,
+  "nativeRun": 52442697123,
+  "oldArkContinuityReceiptSha256": "743d957115e867af51d5144ecc3477188696bb9cbad4e089e03cd53d1f57ad80",
+  "scope": "Rehashed actual historical engine ZIP and arm64 device bytes; same pins in current native CI. Ark-named source continuity only, not proof of funded restoration.",
+  "signed": false,
+  "sourceManifestSha256": "f0b8bef90925675f750591b6e7a7e4473476145a419b1b99a58f4d29f0fb81f7",
+  "tree": "9442ef35ae4026d309830b805c3f62c1f0097ce4",
+  "uploaded": false
+}
