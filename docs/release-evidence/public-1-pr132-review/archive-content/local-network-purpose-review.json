@@ -1,0 +1,88 @@
+{
+  "observedAt": "2026-12-30T04:30:45.180715+00:00",
+  "publisherHead": "48ce9b9b7a2f56e6551a07cbb0832af125271e8d",
+  "publisherTree": "4447bb061aab23385c146a68251c965d83498b1a",
+  "upstreamReference": "7b2cec458f897db399eeb2052a3d41e5dc79995d",
+  "upstreamLocalNetworkPurpose": "Kilowallet connects to your own node on your home network when you give it an address there (192.168.x.x, umbrel.local).",
+  "upstreamPlistBlob": "677caff7a0ed657ca7daf2525d566f3ae5e73603",
+  "purpose": {
+    "en": "Connect to your node or Electrum server on your local network when you enter its address.",
+    "ca": "Connecta't al teu node o servidor Electrum de la xarxa local quan n'introdueixis l'adreça.",
+    "de": "Verbinde dich mit deinem Node oder Electrum-Server im lokalen Netzwerk, wenn du seine Adresse eingibst.",
+    "es": "Conéctate a tu nodo o servidor Electrum de la red local cuando introduzcas su dirección.",
+    "fr": "Connecte-toi à ton nœud ou serveur Electrum sur ton réseau local lorsque tu saisis son adresse.",
+    "it": "Connettiti al tuo nodo o server Electrum sulla rete locale quando ne inserisci l'indirizzo.",
+    "pt": "Conecta-te ao teu nó ou servidor Electrum na rede local quando introduzires o seu endereço.",
+    "zh-Hans": "输入节点或 Electrum 服务器的地址后，连接到你本地网络中的该节点或服务器。"
+  },
+  "files": {
+    "iosApp/iosApp/Info.plist": {
+      "oldBlob": "679c1c66607fcb9136a3e65ac5e6ab234884fb87",
+      "oldSha256": "7472c0673feb86feee465d8f7185a9949d3c79be6c0235b96cade426815c8367",
+      "newBlob": "4e3b88bd334e6a3b81b9842507c2d31d7310385e",
+      "newSha256": "1072de2956bc0858bdf4d1adb2d965e8e7bc4e5dc18c06280ba6a1ff89fe7e8a"
+    },
+    "iosApp/iosApp/ca.lproj/InfoPlist.strings": {
+      "oldBlob": "a47d94de75e2c9af3be731e59e6c86f19c86add3",
+      "oldSha256": "c1c3de38a6036f46dd95e7ceaa21d47c1dfb1e1830eab283053df31da3a434b6",
+      "newBlob": "efffdec547412c146fee82a97db832f6652d9703",
+      "newSha256": "bb799975b51eee43a8c8a701854fb84381bb83e427d1b5b1903e0b502520a26f"
+    },
+    "iosApp/iosApp/de.lproj/InfoPlist.strings": {
+      "oldBlob": "e9495f1bab589eda0769d89d6cc6d4b85ee37d62",
+      "oldSha256": "a388b9082da957f60498dbb29b65adde97779fba8635d5cc17348c68dc96ef72",
+      "newBlob": "7ce9f946e0b44d7fa6ad396240bc93f4dfa4aa84",
+      "newSha256": "da3471aef3111a69dc7a6e47159ff86ea885085812a68dd0a3ba4b50b2d4f044"
+    },
+    "iosApp/iosApp/es.lproj/InfoPlist.strings": {
+      "oldBlob": "4541f4853dfe6d6e9181b01885106fe889128aeb",
+      "oldSha256": "927d24ac7d6d70cdbb2b206795d2d20bebef77d27c8144971483b35acc18b7e8",
+      "newBlob": "bad31ae22460948c9d1187100804d839e6189c78",
+      "newSha256": "57fb777bf2964760bc1627ebe67a7d9c154c4a1fa1718d9220630148615f15a3"
+    },
+    "iosApp/iosApp/fr.lproj/InfoPlist.strings": {
+      "oldBlob": "172e24e1c996e035016d46effe86b1404d8c5795",
+      "oldSha256": "edafa865c105bb274cf28c612091f2a67d290d7af92fac35aed67dc6662a3e1e",
+      "newBlob": "b8d43605d6965607918ed51957f8fd81a1d39c5b",
+      "newSha256": "8ab15056cedb51e32ce62f6c7c459c066b6affecdd00b409eb81d8578380048e"
+    },
+    "iosApp/iosApp/it.lproj/InfoPlist.strings": {
+      "oldBlob": "4ce37f7690d41ceb8b3fb03bd2b8ddcbc22ee830",
+      "oldSha256": "4c24b24e7afbe3599f2409a6ba23c9bb59855c833d6121bf37c5010397b5dede",
+      "newBlob": "1ee91c2d7583ebd4959ee9807171a46c921117e5",
+      "newSha256": "842e077662e7c47799884b3581a75633731122253c77a6172d4e6b22224ce4bb"
+    },
+    "iosApp/iosApp/pt.lproj/InfoPlist.strings": {
+      "oldBlob": "73722b3467ac9f03d056af3d7900e162c179b67e",
+      "oldSha256": "9edda3a6a7ef663714c748162e98764b4302052345a8502278ae213e8820d4bd",
+      "newBlob": "e76ec2403844278df218874f77e969d71e06dd50",
+      "newSha256": "b71f713686528244aa1ba1bccd2787f0b4295511dac2480680083b61d1197bf2"
+    },
+    "iosApp/iosApp/zh-Hans.lproj/InfoPlist.strings": {
+      "oldBlob": "7112552836f3e0ce48dea2d36b38d751d6e3272b",
+      "oldSha256": "1d38ba3e4553fa8ff0b193755a430fde4d97b74ed522d5c874e861eef37d975e",
+      "newBlob": "23847ca15fb517299b9e88fe788edd68955c4632",
+      "newSha256": "32a3f24aad71867cf3450b99b6334c3fc8b03bab4cdef151162a1d56d16a873e"
+    }
+  },
+  "controls": [
+    "exact scoped proposal matches original + one key",
+    "missing base permission",
+    "empty base permission",
+    "camera purpose regressed",
+    "Face ID purpose changed",
+    "unrelated ATS permission added",
+    "duplicate plist key",
+    "missing Spanish permission",
+    "changed localized camera text",
+    "unexpected extra file",
+    "duplicate localized key"
+  ],
+  "patchSha256": "ab1fa2036bcfe401f61c5ca6d69aa2a5cd3aa5be32c235eab16fc494ed379fb6",
+  "patchForwardReverseCheck": true,
+  "status": "REVIEW_ONLY; no active PR changes; requires independent review, native packaging and synthetic permission prompt test",
+  "bundleVersionAssigned": false,
+  "actualNetworkAccess": false,
+  "actualFunds": false,
+  "appleWrites": false
+}
