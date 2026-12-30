@@ -658,6 +658,106 @@ class WalletModelTest {
         } }
     }
 
+
+    // Synthetic server and wallet only: exercise the actual Electrum response and catalog path.
+    @Test fun watchRegistrationDisableReenableRejectsSameBytes() = watchRegistrationRace("disable")
+    @Test fun watchRegistrationSameBytesReplacementRejectsOldReply() = watchRegistrationRace("remember")
+    @Test fun watchRegistrationRemovedAndReimportedRejectsOldReply() = watchRegistrationRace("remove")
+
+    private fun watchRegistrationRace(action: String) {
+        val p = FakePlatform()
+        val c = WalletCatalog(p.prefs)
+        val zpub = Signer.accountZpub(words, "watch registration fixture")
+        val w = c.candidate("Test watch", WalletKind.WATCH, zpub)
+        c.addWatch(w)
+        val row = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture", "fixture", "ab".repeat(32), confirmed = 25)
+        val rows = listOf(row)
+        val key = "watch.list." + w.id
+        p.values["pending.fixture"] = "pending"
+        p.values["frozen.fixture"] = "frozen"
+        p.values["engine.fixture.ark"] = "ark"
+        p.values["engine.fixture.lnd"] = "lnd"
+        BalanceWatch.setEnabled(p.prefs, true, w.id, rows, listOf(w.id))
+        val original = assertNotNull(p.values[key])
+        val before = p.values.filterKeys { it.startsWith("pending.") || it.startsWith("frozen.") || it.startsWith("engine.") }
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        var calls = 0
+        p.reply = { q ->
+            if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") {
+                calls++
+                when (action) {
+                    "disable" -> {
+                        BalanceWatch.setEnabled(p.prefs, false, w.id, rows, listOf(w.id))
+                        BalanceWatch.setEnabled(p.prefs, true, w.id, rows, listOf(w.id))
+                    }
+                    "remember" -> BalanceWatch.remember(p.prefs, w.id, rows)
+                    "remove" -> {
+                        BalanceWatch.removeWallet(p.prefs, w.id) { c.remove(w.id) }
+                        val back = c.candidate("Test watch", WalletKind.WATCH, zpub)
+                        assertEquals(w.id, back.id)
+                        c.addWatch(back)
+                        BalanceWatch.remember(p.prefs, back.id, rows)
+                    }
+                    else -> error("Unknown test case")
+                }
+                assertEquals(original, p.values[key])
+                JsonArray(emptyList())
+            } else fallback(q)
+        }
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            val notifications = mutableListOf<String>()
+            BalanceWatch.check(p) { notifications += it }
+            assertEquals(1, calls)
+            assertTrue(notifications.isEmpty())
+            assertEquals(original, p.values[key])
+            assertEquals(before, p.values.filterKeys { it.startsWith("pending.") || it.startsWith("frozen.") || it.startsWith("engine.") })
+            assertEquals(emptyList(), p.sent)
+            assertEquals(0, p.broadcastAttempts)
+            assertEquals(0, p.saveCalls)
+            assertEquals(w.id, WalletCatalog(p.prefs).value.wallets.single().id)
+            // Genuine subsequent empty response still sends one alert and updates exactly this registration.
+            p.reply = { q ->
+                if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") JsonArray(emptyList())
+                else fallback(q)
+            }
+            BalanceWatch.check(p) { notifications += it }
+            assertTrue(notifications.single().startsWith("Sent:"))
+            assertEquals(row.scriptHash + ",0,0", p.values[key])
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
+    @Test fun watchRegistrationLegacyReadDoesNotMigrateCatalog() {
+        val p = FakePlatform()
+        val key = Signer.accountZpub(words, "legacy watch fixture")
+        p.values["wallet.kind"] = "HOT"
+        p.values["wallet.zpub"] = key
+        p.values[BalanceWatch.KEY_ON] = "1"
+        val watchKey = "watch.list.wallet-0"
+        p.values[watchKey] = "ab".repeat(32) + ",25,0"
+        p.values["address.fixture"] = "42"
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        p.reply = { q -> if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") JsonArray(emptyList()) else fallback(q) }
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            val notifications = mutableListOf<String>()
+            BalanceWatch.check(p) { notifications += it }
+            assertTrue(notifications.single().startsWith("Sent:"))
+            assertNull(p.values[WalletCatalog.KEY])
+            assertEquals("42", p.values["address.fixture"])
+            assertEquals(key, p.values["wallet.zpub"])
+            assertEquals(0, p.saveCalls)
+            assertTrue(p.deletedIds.isEmpty())
+            assertEquals(0, p.broadcastAttempts)
+            assertEquals("wallet-0", WalletCatalog(p.prefs).value.wallets.single().id)
+            assertNotNull(p.values[WalletCatalog.KEY])
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
     @Test fun journalFlushFailurePreventsBroadcastAndRetry() = checkJournalFailure(false)
     @Test fun journalDroppedWritePreventsBroadcastAndRetry() = checkJournalFailure(true)
     @Test fun journalDroppedChangePreventsBroadcast() = checkJournalFailure(false, true)

@@ -966,8 +966,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         // Watch-only removal must never touch a hot wallet's Keychain item.
         if (s.kind == WalletKind.HOT) platform.seeds.delete(id)?.let { say("Could not remove the wallet: $it"); return }
         runCatching {
-            requireNotNull(catalog).remove(id)
-            BalanceWatch.forget(prefs, id)
+            BalanceWatch.removeWallet(prefs, id) { requireNotNull(catalog).remove(id) }
             val cleared = runCatching { s.zpub?.let { transactionNotes.clear(it); frozenStore.clear(it); recipientsStore.clear(it); prefs.put(backupKey(it), null) } }
             showCatalog()
             if (cleared.isFailure) say("Wallet removed, but some local annotations or settings could not be cleared.")
@@ -1141,9 +1140,8 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
      * scan, and iOS's background refresh checks them (BalanceWatch). Asks for permission to notify.
      */
     fun setWatchNotify(on: Boolean) {
-        prefs.put(BalanceWatch.KEY_ON, if (on) "1" else null)
-        if (on) _state.value.kind?.let { state.value.walletId?.let { id -> BalanceWatch.remember(prefs, id, _state.value.rows) } }
-        else state.value.wallets.forEach { BalanceWatch.forget(prefs, it.id) }
+        val s = state.value
+        BalanceWatch.setEnabled(prefs, on, s.walletId, s.rows, s.wallets.map { it.id })
         platform.scheduleBalanceWatch(on)
     }
     fun watchNotify(): Boolean = BalanceWatch.enabled(prefs)
@@ -1865,7 +1863,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
                         selectTab(Tab.LIGHTNING); platform.markReady(screen)
                     }
                     "ln-move" -> { selectTab(Tab.LIGHTNING); platform.markReady(screen) }
-                    "settings-notify" -> { prefs.put(BalanceWatch.KEY_ON, "1"); go(Screen.Settings); platform.markReady(screen) }
+                    "settings-notify" -> { BalanceWatch.setEnabled(prefs, true, null, emptyList(), emptyList()); go(Screen.Settings); platform.markReady(screen) }
                     "ln-starting", "ln-running", "ln-failed" -> {
                         lightning.chainTip = 979_937
                         lightning.setDemo(demoLightning(screen))

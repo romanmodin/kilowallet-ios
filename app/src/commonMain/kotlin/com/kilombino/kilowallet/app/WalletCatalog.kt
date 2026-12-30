@@ -10,7 +10,7 @@ internal data class CatalogState(val wallets: List<WalletInfo> = emptyList(), va
     val pending: WalletInfo? = null)
 
 /** Public metadata only. A single versioned value commits the list and selection together. */
-internal class WalletCatalog(private val prefs: Prefs) {
+internal class WalletCatalog(private val prefs: Prefs, private val migrateLegacy: Boolean = true) {
     var value: CatalogState = read()
         private set
 
@@ -24,7 +24,7 @@ internal class WalletCatalog(private val prefs: Prefs) {
             Bip32.parseExtendedPubKey(zpub)
             // Keep the original Keychain account; migration never reads or rewrites words.
             val legacy = WalletInfo(LEGACY_ID, "Wallet 1", WalletKind.valueOf(kind), zpub)
-            return CatalogState(listOf(legacy), legacy.id).also { prefs.put(KEY, encode(it)) }
+            return CatalogState(listOf(legacy), legacy.id).also { if (migrateLegacy) prefs.put(KEY, encode(it)) }
         }
         val json = Json.parseToJsonElement(raw).jsonObject
         require(json["version"]!!.jsonPrimitive.int == 1) { "Unsupported wallet list version." }
