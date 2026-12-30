@@ -1,0 +1,2466 @@
+{
+  "assignedReplacementBuild": null,
+  "base": "48ce9b9b7a2f56e6551a07cbb0832af125271e8d",
+  "bundle": "com.kilombino.kilowallet",
+  "candidateSha256": "2ed0c067f9bf1ff3941541c4a86b2c86fcdb671e7b85a5ce2c9c62d15ef7ee16",
+  "files": {
+    ".github/workflows/ark-ios.yml": {
+      "bytes": 1113,
+      "gitBlob": "a331ab202ad1ded692163fdddf1429062544e784",
+      "mode": "100644",
+      "sha256": "ea5908afa652599819445054ac6e72d49a4fe4bc9b3af0829eb14007af9aac6f"
+    },
+    ".github/workflows/ios-release.yml": {
+      "bytes": 4030,
+      "gitBlob": "f1e7799851385f7064c2e1ca0dcf6a63c35bd6b9",
+      "mode": "100644",
+      "sha256": "aeea459eacc3c57dddf88e2c9b26bd91cb261ac5bbae90b8247afedf19706978"
+    },
+    ".github/workflows/ios.yml": {
+      "bytes": 9805,
+      "gitBlob": "6cceb57d40636f16292c1e577ef615b2d3b152e7",
+      "mode": "100644",
+      "sha256": "06c6a1180f5b079ec097bf6a689c0a4cb41df3c6ec06b3ed0579203b1d7fb35a"
+    },
+    ".github/workflows/lnd-ios.yml": {
+      "bytes": 1220,
+      "gitBlob": "efa60f24aaaa933221c099c9a51a7beaa5187ba9",
+      "mode": "100644",
+      "sha256": "aab6f6975b357be6c0c2d847898c5e336b31b7358d0c9f9e7d475f63636443b0"
+    },
+    ".github/workflows/screenshot-check.yml": {
+      "bytes": 3141,
+      "gitBlob": "55155ac926c91d5d8fce92d6a3225d1bd53a8f44",
+      "mode": "100644",
+      "sha256": "58b574be849460cb2f0028c60f08b2fcb7469e1a7e246935aec73b6cbd140d6f"
+    },
+    ".github/workflows/source-audit.yml": {
+      "bytes": 4093,
+      "gitBlob": "66679a161f8e939b90f27a2b70f4b809d6dd4295",
+      "mode": "100644",
+      "sha256": "3ce35a5e3abc3a0fc6afa361f5f64ffee2616db0a67905338b9578c3fa3a0143"
+    },
+    ".github/workflows/tor-ios.yml": {
+      "bytes": 1044,
+      "gitBlob": "c28307c3806b62f03a2afe9a6dbe34db5744a41d",
+      "mode": "100644",
+      "sha256": "1e3b3a6628843ba73c3e5fdf6ebc0042884a9de4e85dcffaf63426ccd4e42c85"
+    },
+    ".gitignore": {
+      "bytes": 286,
+      "gitBlob": "379d5e137752a7d51436de117e8d548db4d23a20",
+      "mode": "100644",
+      "sha256": "a865384cdb5632369e7b6e2ee6dd93ca80f4324193641bbff16a9105507d5427"
+    },
+    "LICENSE": {
+      "bytes": 11358,
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "NOTICE": {
+      "bytes": 861,
+      "gitBlob": "7fdb1cb0c7a1c28957430321ce3532398fb1f034",
+      "mode": "100644",
+      "sha256": "05dadad7edd198c6d5b9dd4a2dd4bc1fc56f8c2aaec9f50cc9fa48db775920c7"
+    },
+    "PRIVACY.md": {
+      "bytes": 7418,
+      "gitBlob": "f4e3a87cf482e2f0b4eac53e983832c7ed19d9ba",
+      "mode": "100644",
+      "sha256": "e77252e469745cb09957147323c2b1ef09cf6c2d4cc44171e9b6f846135bd38b"
+    },
+    "README.md": {
+      "bytes": 30094,
+      "gitBlob": "505090de17ba945b2439dcf420d71b0f38b683ee",
+      "mode": "100644",
+      "sha256": "2204a22a79568d541f70188b485a8bded94ea03fde8b866da4f0046e1086dc3d"
+    },
+    "app/build.gradle.kts": {
+      "bytes": 2172,
+      "gitBlob": "70706819817bd0e98b1169509fe82f08e479e820",
+      "mode": "100644",
+      "sha256": "151f16cf4f3cc80b4b741cb986bf3f035b9cf6e8a4e9a1481cf3279bd59d835a"
+    },
+    "app/src/commonMain/composeResources/drawable/logo.png": {
+      "bytes": 68690,
+      "gitBlob": "04f3610e8bc50e975311e430c8a3bc3ae6d9031c",
+      "mode": "100644",
+      "sha256": "05216a546a0482953689087475a286d0311a620452b7d3a222e1c0fd9a648719"
+    },
+    "app/src/commonMain/composeResources/files/i18n/ca.json": {
+      "bytes": 338297,
+      "gitBlob": "e5cb9abdd64afd56357d56535d187ad8dadbe141",
+      "mode": "100644",
+      "sha256": "284d915e6d78c9f8643c8c668a15f120fe92d6b0b568b4ff36aa938ccb683a8c"
+    },
+    "app/src/commonMain/composeResources/files/i18n/de.json": {
+      "bytes": 346329,
+      "gitBlob": "a2165872fad617be8bc8a9a661777d05af36a044",
+      "mode": "100644",
+      "sha256": "024ccdf3971ddebc1fc7f40abe64590fd996615db0a705bdde21e28e1a3ce110"
+    },
+    "app/src/commonMain/composeResources/files/i18n/es.json": {
+      "bytes": 366001,
+      "gitBlob": "d2b405098ff07a81c9db9dc0d15c928a92215a14",
+      "mode": "100644",
+      "sha256": "e3c8505a2a6d8d1243488650ad10a96af3b562572eef1b2cfe81877d0bac5a9e"
+    },
+    "app/src/commonMain/composeResources/files/i18n/fr.json": {
+      "bytes": 347495,
+      "gitBlob": "44d4c2322ad5acf1211787031d314c9d6eda3468",
+      "mode": "100644",
+      "sha256": "c4dbdff444f70147adb79779a7a0648ecb4463693d998159b1bfb6a22197daec"
+    },
+    "app/src/commonMain/composeResources/files/i18n/it.json": {
+      "bytes": 336880,
+      "gitBlob": "c35a01f6d227cd7501ef51a4fa29bc259c9dc830",
+      "mode": "100644",
+      "sha256": "6be97485eb721c53d4a3a118dbc3a7bdfe1f6e972cdf0d389a2473dd377c5716"
+    },
+    "app/src/commonMain/composeResources/files/i18n/pt.json": {
+      "bytes": 334623,
+      "gitBlob": "ad999198c07501fc09a15c80d405ec2974607382",
+      "mode": "100644",
+      "sha256": "9625ce8f1058b780a23a0a92205302e33c0bba773049986aae5787fed3d13b8c"
+    },
+    "app/src/commonMain/composeResources/files/i18n/zh.json": {
+      "bytes": 316277,
+      "gitBlob": "64cdac9a8c26f45a7a4654a5f954b423614acd7c",
+      "mode": "100644",
+      "sha256": "90828c69e07271bd84fa960c676cd9ee75e2a0e0f2ec52a49ebe790fba147cef"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/AddressBook.kt": {
+      "bytes": 5381,
+      "gitBlob": "2e9d7815c3ee129dce5b2d8652e9fea598600513",
+      "mode": "100644",
+      "sha256": "b469e16ac93daf94485783889c99ae3037c69e1311941539324b56efe9b1376b"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ArkModel.kt": {
+      "bytes": 12146,
+      "gitBlob": "2119623ba35f5979d7dbf5472aa5b50705faaee0",
+      "mode": "100644",
+      "sha256": "0c4869e465db526ea420c3220194d2d94a538c5c1a23931f5b3a4ff00e976bf8"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/BalanceWatch.kt": {
+      "bytes": 7514,
+      "gitBlob": "7c69863687e0e66d14b0435b33ce5005d0dc1bad",
+      "mode": "100644",
+      "sha256": "6d27e6956fae4b95404135aced59928519aab3166c94909119c3cadeb8773193"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/CoinControl.kt": {
+      "bytes": 3955,
+      "gitBlob": "aa8d6c4bb408c96e77834679e706987e07e12ef4",
+      "mode": "100644",
+      "sha256": "217e72aa0e3830f4523decf5e1f0a8d7f6da88cac96c42935b51d7ead75e5054"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/EverydayTools.kt": {
+      "bytes": 3481,
+      "gitBlob": "d9bed32ba44a374999ec62995ca1584054dc1847",
+      "mode": "100644",
+      "sha256": "161908b53f3a939e1fc6917ac83bd450db2b31a3b93885e36d41744c90474f5d"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/JoinBlaket.kt": {
+      "bytes": 24861,
+      "gitBlob": "fff1f00932a4d62f123cda7c764e7c6b7eceee6e",
+      "mode": "100644",
+      "sha256": "c9da2385ce4a637224fd6007d9ea4b8718c764dc697694afad7416695f31030b"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/JoinBlaketCommitments.kt": {
+      "bytes": 1188,
+      "gitBlob": "53047227a3baa46bb00e538a76dcf27953a61342",
+      "mode": "100644",
+      "sha256": "cbc273b68fbb2bfd227b856cdbeea72261e9320b604bc5740585504f611067fc"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/Lightning.kt": {
+      "bytes": 30552,
+      "gitBlob": "9813d04fa554a770e9b5a16fda070b9300e1b2f1",
+      "mode": "100644",
+      "sha256": "a60461e1933d2a1f28d291a3fd878b9288892e40f8c6ba698217a4c9ee0d3096"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/MoveFileReceipt.kt": {
+      "bytes": 805,
+      "gitBlob": "7d002ca3e285bc53442e4a4bf89fa0b344348dd8",
+      "mode": "100644",
+      "sha256": "bfc00890a1122ce641b9588b4689e00f6351a58b3ac139de1e62e9464c24f581"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/Platform.kt": {
+      "bytes": 8694,
+      "gitBlob": "5b38076f3e7ed75bc077d59dc7e2757235f5ed75",
+      "mode": "100644",
+      "sha256": "fa34d91cbc75eddf50e20a807ff3d6e2310bb21ddca834fb6f4cee4408222147"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/Pools.kt": {
+      "bytes": 49941,
+      "gitBlob": "da33f4fbcd8f7e2b375d115d5e5d9531a88178d5",
+      "mode": "100644",
+      "sha256": "71dcaea760bbf772974014bb1136dd749416e058e51a3f2430515197399a8114"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/RelayRoute.kt": {
+      "bytes": 2308,
+      "gitBlob": "fc7bf58e3642e44747c1109c26e9783500000be4",
+      "mode": "100644",
+      "sha256": "ad40f12aa9f280212a40409aad6a7f2698a4b7625885b2c6dd53559d109f2d1f"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ScreenshotPoolFixture.kt": {
+      "bytes": 1305,
+      "gitBlob": "f1999f48238dd2b320dcbeb1f21f63a55218b628",
+      "mode": "100644",
+      "sha256": "aba6213b187b262f322e63b8f49faf032015ff8f56c9f6fcf6040959e757ebc0"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletCatalog.kt": {
+      "bytes": 6434,
+      "gitBlob": "cf654ef77b55e0ab906fcf9f7674dbc997c43473",
+      "mode": "100644",
+      "sha256": "4cb0bdaaa54418383542ce0196ea4981a31c4d0d6d8ba472f9d2f4f27f5da510"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletModel.kt": {
+      "bytes": 123309,
+      "gitBlob": "e5cdd3358454ff9b6ec5e0346a4b971bd65e1f39",
+      "mode": "100644",
+      "sha256": "1951fae8e2b617b70d4d145c766f7181fbf48a53abc4ecd94f8cc394aad08bdf"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletPrivacyBackup.kt": {
+      "bytes": 4702,
+      "gitBlob": "a53c748e78118db179ca04bae68e3bcff61ffe98",
+      "mode": "100644",
+      "sha256": "5340b73f99689d9e21f0d5b8b12811ec7d8718dbe890bf0c9a21952ed94840e6"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WalletUtilities.kt": {
+      "bytes": 3717,
+      "gitBlob": "4a67c12245460d6d571324124f92eca0ff9ed413",
+      "mode": "100644",
+      "sha256": "4a7b0db490d7016e67a3f19cfff7ab4e427be43e788660b636ee7e593a6562e1"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/WatchRegistrationLock.kt": {
+      "bytes": 215,
+      "gitBlob": "cda71f0278a03a9ca372c31ef30c92991d9b1430",
+      "mode": "100644",
+      "sha256": "61f1fc533778a4a1f4ab55954cf221222383d28356b98a16ab35bb2f392602ec"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/i18n/I18n.kt": {
+      "bytes": 9085,
+      "gitBlob": "0be9ffaac90132b039eeb4682e65fcf19d59ccf7",
+      "mode": "100644",
+      "sha256": "dc3533cedecd85a2abbb9495b9f3a7219ebccc7cb6ee8820f00e0c52d38f4aea"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/i18n/PhoneLanguages.kt": {
+      "bytes": 186,
+      "gitBlob": "6000599940001d25910713eb956ab02907871e62",
+      "mode": "100644",
+      "sha256": "2ac8bfa47c2a32bba06e7d82a55107e797ecf5cb8de7c9a6ceeb3e5d5356e8f7"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/i18n/Text.kt": {
+      "bytes": 3673,
+      "gitBlob": "207637354827c2b27f75818bd86fb11f7256ca9d",
+      "mode": "100644",
+      "sha256": "ee66f25088b067271a85a94cd989979e2a87f272ebd934180db0ac0822f91558"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Amount.kt": {
+      "bytes": 1922,
+      "gitBlob": "3c19b0c0d9d793cfc40f5d946a7145d1aa6c63e1",
+      "mode": "100644",
+      "sha256": "2059a6dbb6a0cdbf32ba4683ccc1b13c21d3850086c47887763c5dd814b27e8c"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/App.kt": {
+      "bytes": 6779,
+      "gitBlob": "ed3abf726fb327dc2f5c211aab5f5b930efadced",
+      "mode": "100644",
+      "sha256": "36b3dc39eaeaca009768b244ad955940c0aa83c757f2ea81cfc9109221f765f0"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Ark.kt": {
+      "bytes": 57377,
+      "gitBlob": "889e887a1b7ee417bf620fc6a15d50c26ebbfb68",
+      "mode": "100644",
+      "sha256": "b4c6d8429140c343a605587cabb2e91e0356ad26e67f889b2f19da788acd0237"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Components.kt": {
+      "bytes": 8120,
+      "gitBlob": "0e2cfac183f9f96620b520d2fbb5cc60498f86c1",
+      "mode": "100644",
+      "sha256": "fd35c48c6ed1f22cbb5068388d12a8d460f4ac9f223bbb7057d47cb05db3bd08"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/EverydayTools.kt": {
+      "bytes": 3514,
+      "gitBlob": "c1d1bb637f67f106d3225b87dd329a59a670a6cc",
+      "mode": "100644",
+      "sha256": "66e17900734deca66a3476bac88a87bccf3551497590b299879c59e8e50b9b87"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Home.kt": {
+      "bytes": 31287,
+      "gitBlob": "8f67c56cf5d8e0de8c5259a756aa692cd4c566de",
+      "mode": "100644",
+      "sha256": "d5f6bc24333acbddc4e491b05e471afde708ca59aee5b691d2351fe114016ce2"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/JoinBlaket.kt": {
+      "bytes": 13577,
+      "gitBlob": "c2413da2ea6b227c84c8afecd13bac0b4d3291e5",
+      "mode": "100644",
+      "sha256": "0547f5561959b5dc9b57c3bd85b9f91fd5091ef09fc1e9e3fcc2b9894c2412b4"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Lightning.kt": {
+      "bytes": 48190,
+      "gitBlob": "eae7e530c43c95bd7f7b3cd248c3e2c9e1bc7408",
+      "mode": "100644",
+      "sha256": "21c33da44b9cfb68d16a8f59267bbd11d6390ef1e7c1a3a6a72e5157b6d6bd65"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/LightningTools.kt": {
+      "bytes": 38619,
+      "gitBlob": "a1521c90cac8469c4334412490432acd8df3d389",
+      "mode": "100644",
+      "sha256": "392a469ecc8a0d8fa15752fdd4ec277f0e64051d40a2ba5fd19132462d01710c"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Main.kt": {
+      "bytes": 8570,
+      "gitBlob": "24619371a186f33505d3bbd8989319642641ae58",
+      "mode": "100644",
+      "sha256": "ad5140ba933c06d77cf66361861cd7c16a5f23fe687762d2e8fd545bdf1239ef"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/NodeRpcPanel.kt": {
+      "bytes": 8955,
+      "gitBlob": "7e0ea7605a11554ec5be90967d2ac299f51791d7",
+      "mode": "100644",
+      "sha256": "7477c2d35ec888bd0805ee1ec23f2a9deadf7e710a1fa812590b47c9483ca414"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Onboarding.kt": {
+      "bytes": 19018,
+      "gitBlob": "410c7f8d2345980d2ffd1669f34ed5c177289f1e",
+      "mode": "100644",
+      "sha256": "25686a6a8a61d6495eb60788f462aaaf8e41d030df160584970efc09f56913da"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Pools.kt": {
+      "bytes": 53999,
+      "gitBlob": "538b13e15059763f62b2178cfe9998eac5d41558",
+      "mode": "100644",
+      "sha256": "00f7298008f03762f5b434881ebeafaf5a1f331ca1f5145ea93cf0770d9027ff"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Send.kt": {
+      "bytes": 22241,
+      "gitBlob": "c970a0dc6f11b09b467ae494fa9015e95d9f2bf1",
+      "mode": "100644",
+      "sha256": "0283db1b95d8551248b9de7a270b76c5b037168904930010ae188f1e73a078d7"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Settings.kt": {
+      "bytes": 22438,
+      "gitBlob": "773ab83917368a640649a1eba72ed9c826d5848f",
+      "mode": "100644",
+      "sha256": "1ba99948d80c81cb08f3d79442ba3e547efc63c5645b6edd4e5d4a0d2bccab30"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Theme.kt": {
+      "bytes": 2606,
+      "gitBlob": "a36e52b0d16d09043d107e6138ef5833e4ebe77c",
+      "mode": "100644",
+      "sha256": "f86add0c1d431af646bfd768cf0dc4c83b96eec2b2c2c08d9abdb12d62fa9709"
+    },
+    "app/src/commonMain/kotlin/com/kilombino/kilowallet/app/ui/Wallets.kt": {
+      "bytes": 2495,
+      "gitBlob": "93cbbaf8af184f07d52164f5e5e02e8b97e899c5",
+      "mode": "100644",
+      "sha256": "cf746caf11f00d64ab677aae3aa789e6f301265cfa7d2338c752da5c7af17faf"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/AddressBookTest.kt": {
+      "bytes": 4461,
+      "gitBlob": "4ea38db632cf9c62072756aba79ab6272f0ada75",
+      "mode": "100644",
+      "sha256": "c776e21e146decebd04857fa58d8a31602388cd7844139912eaa620d00cf32eb"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ArkExportTest.kt": {
+      "bytes": 12053,
+      "gitBlob": "95a417af412feaf0aa1557d4f4c98c0079a13e88",
+      "mode": "100644",
+      "sha256": "edfcdde07ce48ae44a54b986a0dfa03525b10ef37945451b83ed35c61e0d0a65"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/CoinControlTest.kt": {
+      "bytes": 6711,
+      "gitBlob": "885220cd0089efa13f28da2f75959ca34f61b08e",
+      "mode": "100644",
+      "sha256": "db5b02fb0827c7163cd3b7fd343a92ee03aff3cfa696fa5fe752e4cf1583a73e"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/EngineIsolationTest.kt": {
+      "bytes": 1172,
+      "gitBlob": "3daf04cea33ce24c518267288c535853834b8d1b",
+      "mode": "100644",
+      "sha256": "f74290cc291f858717e4d1aeaba366ccbb03f060a3b7c83cb44b2c8aecaed5ae"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/EverydayToolsTest.kt": {
+      "bytes": 3587,
+      "gitBlob": "e5c9aafbacb7484d9712e04fc5bcd2074e9f02c1",
+      "mode": "100644",
+      "sha256": "bcf0cb3828eb21ac3a50d0a5cef528f63b4d4da8109c28e062819febb9f0a856"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/JoinBlaketCommitmentsTest.kt": {
+      "bytes": 3431,
+      "gitBlob": "0100a71ac2d15e4586b0b855d076311264967bf1",
+      "mode": "100644",
+      "sha256": "39c19174a907b1d02793776c6edc5cfc57c66a5bc8861e6764768a891264fdf1"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/JoinBlaketModelTest.kt": {
+      "bytes": 7307,
+      "gitBlob": "60dad691dc783a088354dd673dc017a9916dbeb4",
+      "mode": "100644",
+      "sha256": "75793295b4726f451e7ba869555ac3869ebdaf8a6116bab10d03664bb340cb31"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/MoveFileReceiptTest.kt": {
+      "bytes": 771,
+      "gitBlob": "51838f8033ab4953f0acbd4cd82e15de3038fd4f",
+      "mode": "100644",
+      "sha256": "27b38578d1d9d7d81af7f94e20b930316ed6fef95d391a5163c2ac2e932ebde4"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/MoveGuardPersistenceTest.kt": {
+      "bytes": 2164,
+      "gitBlob": "85532ac76d7fb474d023da70f3b4e881c78fbb99",
+      "mode": "100644",
+      "sha256": "5ca73b46ddaacf9aaa38f81b6879962e26677f8d6a44d0d49da3091462dd8c87"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/ScreenshotPoolFixtureTest.kt": {
+      "bytes": 801,
+      "gitBlob": "d6607c54d222962a0034ba979743f51c6c13c684",
+      "mode": "100644",
+      "sha256": "60401fe4d3ca3bf3fd2bdeeb3f3ffb11fdf4cb0da5e69d653e4572b6511c7625"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/TowerRegistrationTest.kt": {
+      "bytes": 4323,
+      "gitBlob": "2a031992a92d3e0feb8e831226e85b68c6e9bc81",
+      "mode": "100644",
+      "sha256": "418b0d7d7753b32d6e8ad22f33f40b092b9cc6b0649ce30d40770734f20074e6"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletModelTest.kt": {
+      "bytes": 71769,
+      "gitBlob": "a67aed9a1a6fc36cd5343243e3a6cfb57551fae6",
+      "mode": "100644",
+      "sha256": "b64068ee08088e7fcd96ba5b25121b8e7270de2d1e518921a421dc8a6c24023e"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletPrivacyBackupTest.kt": {
+      "bytes": 7180,
+      "gitBlob": "4d0c79db993be52d3e64e79877c6a4c49b6d115b",
+      "mode": "100644",
+      "sha256": "12eb02718a180dde7d69acbc834c8b604bda8483c58cf08e5b4a1d13c0350022"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletPrivacyKabTest.kt": {
+      "bytes": 2418,
+      "gitBlob": "bd5974d01e843dc5bfd8d2cd5284d8828ef8e73f",
+      "mode": "100644",
+      "sha256": "0456d7890e273d6e1f96aa69cebccad9e19b05e4eac2be37e5c410deb73aa46e"
+    },
+    "app/src/commonTest/kotlin/com/kilombino/kilowallet/app/WalletUtilitiesTest.kt": {
+      "bytes": 3655,
+      "gitBlob": "4e264b2aca95316f273d93cc1fb19abd7c67aa53",
+      "mode": "100644",
+      "sha256": "cc09a7bce5b193ed5872b2bf468aa0ef92f089551e858df6a2926018008fdba5"
+    },
+    "app/src/desktopMain/kotlin/com/kilombino/kilowallet/app/DesktopMain.kt": {
+      "bytes": 2927,
+      "gitBlob": "04da95b66e41530c12d224b67964711747aca686",
+      "mode": "100644",
+      "sha256": "96ddc846ca540e8c54c067c9a852036739187d3eedf88ec6b9a324a7b243186e"
+    },
+    "app/src/desktopMain/kotlin/com/kilombino/kilowallet/app/WatchRegistrationLock.kt": {
+      "bytes": 209,
+      "gitBlob": "3e70f6b0641c2bc857d2e8f3f7bc5b6f71af9006",
+      "mode": "100644",
+      "sha256": "3461676891d3733a27b6f41d5be139c2ed8b9a53d7a107998f7550d946a1570a"
+    },
+    "app/src/desktopMain/kotlin/com/kilombino/kilowallet/app/i18n/PhoneLanguages.desktop.kt": {
+      "bytes": 192,
+      "gitBlob": "7e8c815e8ac820f4ed13862c3435b307a870446d",
+      "mode": "100644",
+      "sha256": "e10c929651f7fb96ec60c37ffc9425991f6ec45e195b229d4979dda9ab8f5cc5"
+    },
+    "app/src/desktopTest/kotlin/com/kilombino/kilowallet/app/BalanceWatchTest.kt": {
+      "bytes": 1320,
+      "gitBlob": "17019d9c3dc9a748b942d0bcb3d18e1fa118e0e1",
+      "mode": "100644",
+      "sha256": "4ce17087e6b147030301a49c0f75a1cec0c159bbfd103d28508426b5c1306934"
+    },
+    "app/src/desktopTest/kotlin/com/kilombino/kilowallet/app/JoinBlaketTextTest.kt": {
+      "bytes": 1951,
+      "gitBlob": "581c3a550c1d5beca962912d4da169ff1d964e04",
+      "mode": "100644",
+      "sha256": "20747b7d418077ba6c8068b590c033869370025e7d326ba13f393e27c9a1eba9"
+    },
+    "app/src/desktopTest/kotlin/com/kilombino/kilowallet/app/PoolsModelTest.kt": {
+      "bytes": 24709,
+      "gitBlob": "c8cb6d4e774a57c01e011d8e500c52193ac9c973",
+      "mode": "100644",
+      "sha256": "69a28c90e957b4b162961ff350a0ba586a93d681583cdac0876af724fa3de3fa"
+    },
+    "app/src/desktopTest/kotlin/com/kilombino/kilowallet/app/RelayRouteTest.kt": {
+      "bytes": 3942,
+      "gitBlob": "7dc7ddb7b4dc12771d85defd66d4338ebcd3978d",
+      "mode": "100644",
+      "sha256": "597498c3a1069313e2c457fb75b37e3eafb08eb3be0f87d7bed6ee775618fc44"
+    },
+    "app/src/desktopTest/kotlin/com/kilombino/kilowallet/app/i18n/I18nTest.kt": {
+      "bytes": 20447,
+      "gitBlob": "7cf438035e08b35671d8e9c21456da64308d9bae",
+      "mode": "100644",
+      "sha256": "4ad869fd411864568ba8d3ad13f466cdb93d7e740b299f4a5cfaa400da76da3f"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/ArkBackground.kt": {
+      "bytes": 2169,
+      "gitBlob": "24145e4caf63c2f298a1b81bd75620cacd6798f5",
+      "mode": "100644",
+      "sha256": "0e892296c88446c64d23399c9f600722db0e73fecf6d439e5a00905fa9fca1d1"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosArk.kt": {
+      "bytes": 4717,
+      "gitBlob": "ac699e6700085ca98ae973b15cef13793e526b2f",
+      "mode": "100644",
+      "sha256": "96a47193fb6f6ab6a8389da4c556790417b5c8c64fd1c5be6e6159b920b0d60f"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosBridge.kt": {
+      "bytes": 9996,
+      "gitBlob": "9db1a70341004a357c81d18a8bda6d1d91694470",
+      "mode": "100644",
+      "sha256": "94b0dd2116f81b7100f70b2d53a48fec21e6653bfa82fa6c1dd9a86dec0b9aba"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosLightning.kt": {
+      "bytes": 6147,
+      "gitBlob": "1add3aac4c06454aedc2a08a8438acc61eb26d08",
+      "mode": "100644",
+      "sha256": "cfe94c5a821f20b96f5b1bb83fe593d893d0e4b0f611df6f37f062e68319eb74"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosPlatform.kt": {
+      "bytes": 12302,
+      "gitBlob": "f97f03dd93b5ca8248a8fdac91238264500eb1da",
+      "mode": "100644",
+      "sha256": "f95e4573eca17db6db21f956d91d9b62fce9946b859f956f412582ec07a7e102"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/IosTor.kt": {
+      "bytes": 2411,
+      "gitBlob": "1e0dc34290ee9a760be92519da585cdea060eb41",
+      "mode": "100644",
+      "sha256": "0b6c7c42e7c732d1de6f15de431bcc9b6d56c72dc669ccbbad0cda674435d93a"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/MainViewController.kt": {
+      "bytes": 650,
+      "gitBlob": "b5248670d6349f0d099b1a01d40893bbeb40e935",
+      "mode": "100644",
+      "sha256": "8c2f0e0f975fe590b6f455ed43bf85a1f8a916442fc86a6ba6521484214df4c6"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/WatchBackground.kt": {
+      "bytes": 1212,
+      "gitBlob": "662446bcc72526662b34752813785659309b78da",
+      "mode": "100644",
+      "sha256": "17a713c1250ce59bef2339cc2f347bf570367f8ddc651e0d9a081569c7702084"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/WatchRegistrationLock.kt": {
+      "bytes": 304,
+      "gitBlob": "837ec87700f06f40a358fc6c8db06d1bd2f6fc9e",
+      "mode": "100644",
+      "sha256": "bfdfd816af3f8217ac560a76337bd557ce1f00e95b1cd9e340766d5de14c1dae"
+    },
+    "app/src/iosMain/kotlin/com/kilombino/kilowallet/app/i18n/PhoneLanguages.ios.kt": {
+      "bytes": 432,
+      "gitBlob": "48f145309af3e23a618f336e194646270e9737fa",
+      "mode": "100644",
+      "sha256": "2711e09ad305feae4c6fb6ac980c16518a2e1677f574a84ada627cb58dceedb4"
+    },
+    "app/src/iosTest/kotlin/com/kilombino/kilowallet/app/ArkFileWriterTest.kt": {
+      "bytes": 1651,
+      "gitBlob": "9d2be388af1351afc7eadd3b2b2aab3c76af1946",
+      "mode": "100644",
+      "sha256": "d162b064d2e6feed45b36147fe6ae0c204ff97648fbdfa92c5930b0bb868b85b"
+    },
+    "ark-engine/ENGINE": {
+      "bytes": 902,
+      "gitBlob": "f2a9238e873f886edf4afb8c6cce9055e2d72035",
+      "mode": "100644",
+      "sha256": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79"
+    },
+    "ark-engine/build-ios.sh": {
+      "bytes": 760,
+      "gitBlob": "44d50b25da36b6e80c77afce17f027471347828d",
+      "mode": "100755",
+      "sha256": "20e7bb2e88180df338cf2adaeb99d4cf2ae6cfa8834a2d186ed9109d1c03b9fc"
+    },
+    "audit/RELEASE_READINESS.md": {
+      "bytes": 10333,
+      "gitBlob": "c1dc437f8cb1e9d8a347c43944c1cf204a399db2",
+      "mode": "100644",
+      "sha256": "b255e94cb224b187a7d2d1829d4535b90dac4fb6021eeb88985fe0305acf8fd9"
+    },
+    "audit/SECURITY_REVIEW_2026-10-11.md": {
+      "bytes": 16554,
+      "gitBlob": "31edee3b80dff5c495267426efe8b28009668a47",
+      "mode": "100644",
+      "sha256": "9b8b9efe6a93a88c0f5e6f46c4eefb589b1a9a8fb38509bbd8a4f0bfc165838a"
+    },
+    "audit/evidence/apple-preflight-20261011.json": {
+      "bytes": 152,
+      "gitBlob": "c566084bd0109f0b3679f3a33433fef97aa6dc44",
+      "mode": "100644",
+      "sha256": "1c7abdbd44b8a4051d286a50c4158c457c9cc8a8c89ccee0c95a7513877ed33d"
+    },
+    "audit/evidence/approved-ui-20261012.json": {
+      "bytes": 5775,
+      "gitBlob": "9cce2481b786b9facbe6c3ccf95205a8e1cd6890",
+      "mode": "100644",
+      "sha256": "997b231431e26423967539d5b86c4c0a926de5613022bd5bed0288b446e0d874"
+    },
+    "audit/evidence/direct-dependency-advisories.json": {
+      "bytes": 2417,
+      "gitBlob": "e3d7d43b5d27c5a746c681baa7ba3d0795cc2c9c",
+      "mode": "100644",
+      "sha256": "7e128460365c5c25c1a90379b0212bbf3d0c31d8567a02db501e4e278259141c"
+    },
+    "audit/evidence/final-test-suites.json": {
+      "bytes": 3564,
+      "gitBlob": "6df6c8f423818e950f70a0dd8331db360a0f8c68",
+      "mode": "100644",
+      "sha256": "0d0914060048bb1fa0bdd6297032d5554cf5dfcb66e5693ec670fee1022835ac"
+    },
+    "audit/evidence/simulator-screens.json": {
+      "bytes": 1847,
+      "gitBlob": "e927a98a4048d3460915e46021cb76288728bff5",
+      "mode": "100644",
+      "sha256": "014c7b6e59144fd7bcb8176174125c61e73fa8bb5b42aeb728b8ad28bb973e7d"
+    },
+    "audit/evidence/source-inventory.json": {
+      "bytes": 17203,
+      "gitBlob": "e140dfbc07b3be39508d5f53d07d7ad4ce668d29",
+      "mode": "100644",
+      "sha256": "f38b62cb2f76bded2af955f91d72df4cabfebda1e09673df3141914f18890c0b"
+    },
+    "audit/evidence/validation.json": {
+      "bytes": 2814,
+      "gitBlob": "1ed066411ec0afe74ff8d230bd88bafdea5710df",
+      "mode": "100644",
+      "sha256": "4eb7e92d39bc0c812be5bd36768e5e4d39b21339defbb0b758211c0608deba0e"
+    },
+    "audit/repro/AuditCharacterizationTest.kt": {
+      "bytes": 4287,
+      "gitBlob": "95128d66c21dfc1cccff2e22c9c26d77eb83ea44",
+      "mode": "100644",
+      "sha256": "b5404d5f035b3a6732c21caba3a2cc64027169b072c6b86201c98e1047efcae1"
+    },
+    "build.gradle.kts": {
+      "bytes": 164,
+      "gitBlob": "2e084a81ed1857c6e96093502e8361885469a331",
+      "mode": "100644",
+      "sha256": "3dbf489defbd762a8999719d24131b04616f84a6f6bf0d03998886da5e38d69c"
+    },
+    "core/build.gradle.kts": {
+      "bytes": 1131,
+      "gitBlob": "70f21388fee5d3a71d2e2d353ee748bd61885395",
+      "mode": "100644",
+      "sha256": "e8f7549975844cabbdb54e07299f28b820484129b83c0f8b082dfd62d62e3515"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/Ark.kt": {
+      "bytes": 55228,
+      "gitBlob": "cf24bca11f9f4f09ab17ba9bc6a197915680e87b",
+      "mode": "100644",
+      "sha256": "77e4439d6c58fea5357331f1f4373160d8366ca84de8a9d08eafd6eb5387a55b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkDerive.kt": {
+      "bytes": 929,
+      "gitBlob": "d4add828e27b39b48f28a0564a27960841f2c064",
+      "mode": "100644",
+      "sha256": "ef42aad704ddb68535833a263c7b26d59ebc911a1cd5ba74b7b39df62a56a520"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkEngine.kt": {
+      "bytes": 2268,
+      "gitBlob": "68877b18a8931dfcf22a20d8ab1ffbbcbf884630",
+      "mode": "100644",
+      "sha256": "be732b62c15db5e9df16a75004cc320d90cdb4d3b891a063dc57554a213e60db"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkJson.kt": {
+      "bytes": 2511,
+      "gitBlob": "f902333247205d05beb03f95057ab4984dce4ebe",
+      "mode": "100644",
+      "sha256": "00a2747042dbadcda575fd751396b4450e52985d6d38bfe4e7314e43a64ee2b9"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ark/ArkRestoreConfig.kt": {
+      "bytes": 9344,
+      "gitBlob": "317acda8ff55178cf3686de2a13dfc6187a89198",
+      "mode": "100644",
+      "sha256": "b8919d0e81e380651f18656f948083aa6967d0d4f3f8d081be10030c0935bd21"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/backup/AesGcm.kt": {
+      "bytes": 7302,
+      "gitBlob": "640a4237aa6c3e2fe892471ff9f5d604f134c5bf",
+      "mode": "100644",
+      "sha256": "3a8deed16d8046934f5f1304773490f728721aef4eb93a9b9c54307c546c5ab3"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/backup/Gzip.kt": {
+      "bytes": 9005,
+      "gitBlob": "e312b5539144d31ea5e4d699080d6fac542cfc85",
+      "mode": "100644",
+      "sha256": "9221231a9751b03e2b47633cf246b9cfc051f42c0be71cf41ea1b9c5dadd8b01"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/backup/Kab.kt": {
+      "bytes": 8078,
+      "gitBlob": "bd5850b12d51eff3395c02ac82dd93f4f68a1bbe",
+      "mode": "100644",
+      "sha256": "8cf4113764d784f3f83b945304e3788480a7befa0fa62eeeec17141c9ade930b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/backup/Zip.kt": {
+      "bytes": 3741,
+      "gitBlob": "321193c238a4cf062067e48378f05c8a20c6f418",
+      "mode": "100644",
+      "sha256": "541f3197573138fef648585b5ea1949eb8bc972c1cf11c9f0b81cf32a7498f6b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/chain/Chain.kt": {
+      "bytes": 1461,
+      "gitBlob": "edea8b3e3b50766f30965f815c64cefaf74450c3",
+      "mode": "100644",
+      "sha256": "46f45f6af735b927b4a8e482caf765da85b93895ecbf7ecff0b0a6e884915315"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/chain/ElectrumClient.kt": {
+      "bytes": 17403,
+      "gitBlob": "8d67bed4d3d36257844125650807ac0a560dcd3f",
+      "mode": "100644",
+      "sha256": "8eb61b3713d2c1f40b563e4afdf347a7dd3012d6e32944e3e9a93ee0c971db76"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/chain/NodeRpc.kt": {
+      "bytes": 31135,
+      "gitBlob": "57a3be24be70cfdfa75609da2c0df38868209ae9",
+      "mode": "100644",
+      "sha256": "54416ad1a4c54923b214771c021f436054e2eee737d256dcf12d030fbfd25dcd"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/chain/Transport.kt": {
+      "bytes": 1892,
+      "gitBlob": "d1d4992997a73373a73ab8bb439e7ae3fa9ef1a7",
+      "mode": "100644",
+      "sha256": "1a57be3582f31d71050a187c812549d512ebec8eadf3ef6a706c44b1d6186dc0"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Address.kt": {
+      "bytes": 6079,
+      "gitBlob": "a0ebb4699a64a8f516afbb34c93e97ea6c1b7945",
+      "mode": "100644",
+      "sha256": "5eb19405bff4d909a4928a1e32592cd4ed87c070988991a34b78d640ccb50250"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Base58.kt": {
+      "bytes": 3075,
+      "gitBlob": "128ea7f2b1a08f679724537d645e04003c632860",
+      "mode": "100644",
+      "sha256": "4f6c3395cc8129c2d1514daa96fb6deb30f132d63c19776c6d415d5eb81bf3b0"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Bech32.kt": {
+      "bytes": 5530,
+      "gitBlob": "0e2c6b4114c1280515a82f1f647b4125e79cf48a",
+      "mode": "100644",
+      "sha256": "ec9a4b8e47f3590aa28a4e427624017a9050700a989635d613d493cb5ceba6ec"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Bip32.kt": {
+      "bytes": 4998,
+      "gitBlob": "e0c0491a3a66a0c98a1945898305390690d4e5fc",
+      "mode": "100644",
+      "sha256": "2674c42688a8cffaefde0b35590f927293d1f1143c75c0d3f17c20a8f1ca6ba3"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Bip32Priv.kt": {
+      "bytes": 4390,
+      "gitBlob": "80555b05049fca9f0a0f35c7531c842c612c447e",
+      "mode": "100644",
+      "sha256": "9b9b23ecf7cb83fa390d02988dc3b171a12118ff0116537a1d72c6841151c77f"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Bip39.kt": {
+      "bytes": 4506,
+      "gitBlob": "afa4cc2309e9417fff83a27b23f2f2a0f1e248d5",
+      "mode": "100644",
+      "sha256": "00d8e5480b34477155b52d32cef0e267cf5f4733b55944b6f601cfa6ff8589e1"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Bip39Wordlist.kt": {
+      "bytes": 14892,
+      "gitBlob": "02f6bc74353881d4a88618bacff19811bd3ec4d3",
+      "mode": "100644",
+      "sha256": "0aff5a05c5e0d12cbde0f0ac2f214eef7cf89171697ace3ed331c4f40e659998"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Blake2b.kt": {
+      "bytes": 3324,
+      "gitBlob": "184e9e57e1c48c9f7e0c6afac70983c4af84af0e",
+      "mode": "100644",
+      "sha256": "aa32419bb2415568063425546d502281ca1d72b119f8a468e46f0fa81d0c0320"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/BlockHeader.kt": {
+      "bytes": 6103,
+      "gitBlob": "e3f29962e5370e3420f7d027092a039ea1a34b58",
+      "mode": "100644",
+      "sha256": "ee662a3328d86723bdf78102ee65980fd17bdc52d00008be6a1fc56dd81db908"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/ByteWriter.kt": {
+      "bytes": 702,
+      "gitBlob": "69288650629c2f482f79aeae1a7edf4306fc4755",
+      "mode": "100644",
+      "sha256": "c55053b8efad194832acb50ee7018888814b7e0331900018b4aab58340a4a022"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/DiceCheck.kt": {
+      "bytes": 3066,
+      "gitBlob": "b2e353190a3009e78615e751dfed47e3cac0809e",
+      "mode": "100644",
+      "sha256": "6b116761bb2d2f5e19b6fa38cdc691621d0cf0bd89ba0a4ccbac221d22206f70"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Ec.kt": {
+      "bytes": 6516,
+      "gitBlob": "5c8ad18d759116ab4b47fd67cbd0d9f035cb8b81",
+      "mode": "100644",
+      "sha256": "ea052ffc0c0be21b15c9b90ffbb39f0a64bb1f0540e50c9e61ecbcedef2c8250"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Hashes.kt": {
+      "bytes": 2602,
+      "gitBlob": "cf528ae55721a956dfee13ba710f606f067c52ff",
+      "mode": "100644",
+      "sha256": "440929f222933a7ca0f8b8128835b72c2245fe397c818cbb38235a128d7ddf9b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Psbt.kt": {
+      "bytes": 15544,
+      "gitBlob": "973b356f4aa208bb8218ecf8b651d0aa7e8953c4",
+      "mode": "100644",
+      "sha256": "cd50f2d331e42f0b2e0c63ce39b11692f26cc84d3b5029e875afbb6b5e693df6"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Ripemd160.kt": {
+      "bytes": 5000,
+      "gitBlob": "ffba4ebb135a48cd5dd7f325121f78f866229606",
+      "mode": "100644",
+      "sha256": "fd55aba455462d83328a6aae05e85705e881ea2fb7fab860e66cf4cbd4a2c747"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Scrypt.kt": {
+      "bytes": 4514,
+      "gitBlob": "f739daf4bb8e34d12c4f037c4edcd9d861ecee4c",
+      "mode": "100644",
+      "sha256": "2c38390e7977b5c8bb6b1b43fb71c7fe7b1e49ee732e0d68937df0cb6cac55e0"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/TxBuilder.kt": {
+      "bytes": 16799,
+      "gitBlob": "acb7a34e8398a97134e331a96b2614b2d68ddf58",
+      "mode": "100644",
+      "sha256": "8d45a1b78194dae45954d81d1a12ad0748ca8386fc5df496e07f5c479109741a"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/TxParse.kt": {
+      "bytes": 5492,
+      "gitBlob": "15a98465e98d5da20d4d6f602ae6ae8d02918fc2",
+      "mode": "100644",
+      "sha256": "455d84b1e79c8968b67d9d27413e590605c151ff3ff2752802c05d427098d4f6"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/Ur.kt": {
+      "bytes": 13882,
+      "gitBlob": "d5860c279e7c5e29e09b456a033359c454b12f67",
+      "mode": "100644",
+      "sha256": "bbf65be91586bb3b8f5af6c82e6aa030565b48f4381368cd29e21226c30d6021"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/crypto/XChaCha20Poly1305.kt": {
+      "bytes": 7349,
+      "gitBlob": "b27b6ff95080a2561eeead7c38d7a337d1b6e059",
+      "mode": "100644",
+      "sha256": "fbe0e2fcc778f459ee2b45f1191a4bb88f287a7fd84d819e33906acf3ac73b00"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/ChainLookup.kt": {
+      "bytes": 4204,
+      "gitBlob": "740dad84ce0b42659b2b9778360cb7c236bd2bc1",
+      "mode": "100644",
+      "sha256": "6e31c48e5ab0c6bd34ee8d80871d2606608daa5d32af9ac0704a9c0aa07cd0ec"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Commitments.kt": {
+      "bytes": 3384,
+      "gitBlob": "0270bcc8e8e7dbf8877bfb8ef253515dc86db600",
+      "mode": "100644",
+      "sha256": "6d0cb336520076c5eb3e9580f7383928b25541443053f023ed1345ddca1188ee"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/DirectoryClient.kt": {
+      "bytes": 19715,
+      "gitBlob": "1105d4e01b6599f9e467d3292f0ea01ec090e132",
+      "mode": "100644",
+      "sha256": "d7daa9fee86c1d316d801aa39f9123bd22ac2584c0fc026e01dc8bdbca608597"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Fees.kt": {
+      "bytes": 7550,
+      "gitBlob": "dbb32a150191f35a5f9edbb7969d1b8c5a858135",
+      "mode": "100644",
+      "sha256": "e959b7eacdf3f51550e325b3445eb95876c7134ce9f97214fb46a18a9e4d5aa7"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/JmSig.kt": {
+      "bytes": 4377,
+      "gitBlob": "841ba04a82f54b7d33cb45a449ea749b89cab011",
+      "mode": "100644",
+      "sha256": "2576aee3c901bb71bb48f4bd668f7106a9205b611728aeac662c4bc939d57097"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/LiveCheck.kt": {
+      "bytes": 2179,
+      "gitBlob": "384f51b60f54aa3b28b69277df7ebd7170beb225",
+      "mode": "100644",
+      "sha256": "91adb3d74fce727cd1d653c860d9d9adaed244a1e09d7d21a2709803a77c7770"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Market.kt": {
+      "bytes": 4327,
+      "gitBlob": "f2d92e5467a3595aee5d5785fcdcb905c30cbb40",
+      "mode": "100644",
+      "sha256": "f6ca0b73f036539f753a16c7d9c452e83582b9db5e8850016f4c5950b3a61930"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Nacl.kt": {
+      "bytes": 9852,
+      "gitBlob": "a522bb4d6702b0129bf25d651173d269ec8f62ed",
+      "mode": "100644",
+      "sha256": "c3639712a4bd2d7262ce7382256b36b8594fa782b57fb1e7c2950ed52b112664"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Network.kt": {
+      "bytes": 1981,
+      "gitBlob": "1cca317197f32352e15085e58022b66a8b1d9d28",
+      "mode": "100644",
+      "sha256": "2320f6d8913b3ec61ea99658f8ca55e633765b5981a6c75746617b547a1a0614"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Nick.kt": {
+      "bytes": 8090,
+      "gitBlob": "6af278c3f6ec7e8b275e49897326270fdcdc4930",
+      "mode": "100644",
+      "sha256": "a9e4ab4d103964190cd3168f8f116dc07cb4cb90d9cb49b72659003b30a2375a"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Offers.kt": {
+      "bytes": 8672,
+      "gitBlob": "cae620c7915fdc62827a7dc08dde918271abf9ab",
+      "mode": "100644",
+      "sha256": "bc133d4618737ee6edc7933ab89b5a2d1a976c0172390da911977d484ef9bdd3"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Orderbook.kt": {
+      "bytes": 4931,
+      "gitBlob": "31529e5b142186bdf1e47be89699aa6991cab9c4",
+      "mode": "100644",
+      "sha256": "68750b6f4dea27521c6af9d36a5fb83ab9b1fdf9d301a7eebf02b5a3d77b2012"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Podle.kt": {
+      "bytes": 10139,
+      "gitBlob": "cccea844880980e27ed37ed3cfae7318920f2d0f",
+      "mode": "100644",
+      "sha256": "2a5e8281d55b3002e534c69f358fe0c5b14396572162da38c355bcc43dbd8d52"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Selection.kt": {
+      "bytes": 5776,
+      "gitBlob": "df0580274d9efbb012d7bf11b09cf7d697734e70",
+      "mode": "100644",
+      "sha256": "1a137d3362faf503719beab982164e35d256758fcd073c2e4d3581dd2bb15190"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Session.kt": {
+      "bytes": 8348,
+      "gitBlob": "42d55b7c89f7556c9e051390115e2d767d81da09",
+      "mode": "100644",
+      "sha256": "efac6efc86b1b1081edaf573bca411b08add4f420f931f18d6bfaa733e337c8b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Taker.kt": {
+      "bytes": 36398,
+      "gitBlob": "dfeac5072888ef8c22e642477e8e5abf732d26cd",
+      "mode": "100644",
+      "sha256": "458f86022b8bfb550eca3d30caebb1c49daa7dc6e57a1077729d91af2d01f343"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/TakerTx.kt": {
+      "bytes": 10095,
+      "gitBlob": "410c29ecd06394b6c91722283a13c6010e176a94",
+      "mode": "100644",
+      "sha256": "2ae0692a5882ff164d44fc7b097cd0733a6af3491ba1d1b063fc504bf108a35f"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Util.kt": {
+      "bytes": 8185,
+      "gitBlob": "7cd262ca34eec9db020140e8f58e0f10753efaeb",
+      "mode": "100644",
+      "sha256": "2403f47a9e6546c39018bf8ea278f77e2f28e8686feabc9897cefe3fe5c240b3"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/joinblaket/Wire.kt": {
+      "bytes": 3344,
+      "gitBlob": "541eb5c284aea31b314e80125bd45dd409169753",
+      "mode": "100644",
+      "sha256": "4a1f5723c1c5589fec46a3039a73bc99d2f4953db5f19a5faaf61d7a6da32585"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/BigNat.kt": {
+      "bytes": 16660,
+      "gitBlob": "f44c07a1ac617ba1cd4de074caecca0784f35b95",
+      "mode": "100644",
+      "sha256": "2d5d4b0565297a12d137e4d7554faffb86974d57829b7857df7860a3397d842e"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/BlindRsa.kt": {
+      "bytes": 7244,
+      "gitBlob": "1cdff8bde80cd90be918ff674f4402c69eff302d",
+      "mode": "100644",
+      "sha256": "29aa901607a664170c7eeaf5b6c2d97253642ab7c39534c55c2306ff55d99f5e"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/Json.kt": {
+      "bytes": 3765,
+      "gitBlob": "643a4cf69085fdafc570dcca2ac8a597bfe9b764",
+      "mode": "100644",
+      "sha256": "d0edd10f645a100016d55bc9b6b874cd6436bf465cfaa8771951b23c10387683"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/Nip44.kt": {
+      "bytes": 5319,
+      "gitBlob": "1a0db42fae2668387a138fb50c7fcdbed22fc765",
+      "mode": "100644",
+      "sha256": "170708fc64a4b36ecbcbe7ff054a72a389db2504557afbad826815b082a7efb1"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/NostrEvent.kt": {
+      "bytes": 4464,
+      "gitBlob": "101d890fdf730d4f6c04624c6231b7754d23e0d9",
+      "mode": "100644",
+      "sha256": "8c1dc93578037a374a7e59904aa48d15cf4c68f416cda22e4771b1b963279125"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/PoolPayment.kt": {
+      "bytes": 7694,
+      "gitBlob": "c4975a2dae3127daf8510d9daadc81d60d60b276",
+      "mode": "100644",
+      "sha256": "4043ca24153b8486cd2497a429115251a87ac92eb92fadaaf1c4d40a25d35b92"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/PoolSession.kt": {
+      "bytes": 127542,
+      "gitBlob": "4388215f1aece20c6a4227c7d94ae0847862244c",
+      "mode": "100644",
+      "sha256": "539519f7cb61468e87956a1d062325c57527cbc3bd0da41160111848ec36774b"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/PoolTx.kt": {
+      "bytes": 15276,
+      "gitBlob": "95f178ced610faaebb9e6d5978729d03a59de79d",
+      "mode": "100644",
+      "sha256": "85d17517ab2e1d19dc9f448c3aab38c70cc7bc6c13d7babdb60bb9cf7ba60fad"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/Protocol.kt": {
+      "bytes": 18317,
+      "gitBlob": "288016b111d2fdd38655e0274cd9234acfb116db",
+      "mode": "100644",
+      "sha256": "f0902769f844f6afe710bba18a7e1911ea3080521082f1c18956476cabd2eb1a"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/kilojoin/Relay.kt": {
+      "bytes": 7243,
+      "gitBlob": "71fa9544051ac54ad7fd78987d599e3b35344aa4",
+      "mode": "100644",
+      "sha256": "f902cc5a854d0598134d884de0e4ac1e951e93f32a87e72d05c67be0fab1b513"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/Bridge.kt": {
+      "bytes": 11962,
+      "gitBlob": "9d83483a5dc1a864b9532af2aaec52b5156aba9e",
+      "mode": "100644",
+      "sha256": "6f0fe76e923e5820709c253383d42365bb91f98cd69798a9a12313e9d37ab1f8"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/Inbound.kt": {
+      "bytes": 5224,
+      "gitBlob": "c33af47df88f51c85ff24f25c02c78fe2db1891b",
+      "mode": "100644",
+      "sha256": "ae259622341ea1a727e38981d596c1b35d29a2d66b7efd2db2f4529456fba9c6"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/InstallMovedNode.kt": {
+      "bytes": 1923,
+      "gitBlob": "922fbefc7d289db55930c1a00f67ec4e3dde95cb",
+      "mode": "100644",
+      "sha256": "be2fbce1506711d48c737f41a119d4540396b1f25f62b6eecde8fe771b10277c"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/LnMove.kt": {
+      "bytes": 6054,
+      "gitBlob": "33eb66515aace4c13f3c2cd93f66dbbd9d0c02af",
+      "mode": "100644",
+      "sha256": "45084e1a8e6ff7b26dd641562fa3912fc33f28e3c776b393841b1f7706f19634"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/LnSeed.kt": {
+      "bytes": 2639,
+      "gitBlob": "da1fd601e8376b4591cbf124541e799d50b6cf77",
+      "mode": "100644",
+      "sha256": "aea560fe996f92d2100953b1978503736e5b26ebb7619fc805da5810c4ecb6d1"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/Lnd.kt": {
+      "bytes": 46369,
+      "gitBlob": "0149fe871f7b343511683e60866f8fd13146ea74",
+      "mode": "100644",
+      "sha256": "e8e81d9a41372b1791150deed584260dbb3191376c7dd7afbbbec7a22a10a5b8"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/LndEngine.kt": {
+      "bytes": 1864,
+      "gitBlob": "713a72739737c1aa8e1d86fd1cc132b9ee4bafa9",
+      "mode": "100644",
+      "sha256": "aa095acb44fb54d57f2f2f91a08530927b35c070b10d69625c8e14602b64d11a"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/NodeMoveOwnership.kt": {
+      "bytes": 1453,
+      "gitBlob": "df87ac1969ca7e87f213c38f92b52537684d88d2",
+      "mode": "100644",
+      "sha256": "6c6146ca324e6f076c9906fc74864781ce6576162b86194772c09c19516ce956"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/Proto.kt": {
+      "bytes": 3655,
+      "gitBlob": "44ad32c8e029ea10cd99ceec78f10beb89bafbd3",
+      "mode": "100644",
+      "sha256": "040b7beaf68121edc3c3716b64a533444aa61adc47bcc3632768e88189b7463e"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/Scb.kt": {
+      "bytes": 4668,
+      "gitBlob": "27b16d8bc59f5ea8f28a723aa2e69bb8b09c04e2",
+      "mode": "100644",
+      "sha256": "fbbd79934de1bebdc48d569ccd57ebd2d544523c0960fb7804270a98ca85b911"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/StartedNode.kt": {
+      "bytes": 1346,
+      "gitBlob": "b6a569d5ca1d82d3db54d7e4d2206727517a06f7",
+      "mode": "100644",
+      "sha256": "33f1b41448c37ade958fd61dcb2699cf96e0c51c23c79e047c3ea0a49e058152"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/ln/TxSize.kt": {
+      "bytes": 2073,
+      "gitBlob": "dfc5c7abd485bcd4765092108656957741ddc7c5",
+      "mode": "100644",
+      "sha256": "b086ea733d5b0e55e250bf9bc64dd2577988caa66836dd0eb744acb2fdf2fd15"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/market/Fiat.kt": {
+      "bytes": 7109,
+      "gitBlob": "dff74254dacffb9d62c9b43201c794f8819ab080",
+      "mode": "100644",
+      "sha256": "48dc794d836c6263edecffa829f3e34c1665be508ef914ee20fbc233aeee0da9"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/platform/Platform.kt": {
+      "bytes": 469,
+      "gitBlob": "46b60e763f38b99b00fcc790401d9f1f57955fd9",
+      "mode": "100644",
+      "sha256": "5b36ced2ef1d8f6ada692b0b0894d66e1daf5a7afa7b5cb4c2f29e3157884f89"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/tor/Tor.kt": {
+      "bytes": 11789,
+      "gitBlob": "d188ca04ab37431844bf4a77a1f4e99052c09bc9",
+      "mode": "100644",
+      "sha256": "f73b5695b2a6a0a01212c4efa2aa85db6f121a7d0e681d6d6aea781c7efc9da1"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/wallet/Cpfp.kt": {
+      "bytes": 3389,
+      "gitBlob": "4ef51ccf44f5fefbbaa64e956656805f94cc7ce6",
+      "mode": "100644",
+      "sha256": "d3ac3779217591845496b45ceace23e3670460485d0061343e63cd5f594587ad"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/wallet/PaymentRequest.kt": {
+      "bytes": 2552,
+      "gitBlob": "e938d70032090ea6d2ee5c7f15c84598c4c1fc24",
+      "mode": "100644",
+      "sha256": "52d514e877e03fd18e27fbaa33b091dc0280084bff0974547844c108f6f668f8"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/wallet/Replace.kt": {
+      "bytes": 3849,
+      "gitBlob": "6a80c341032c341b5b7c55d4421ec12aa6428534",
+      "mode": "100644",
+      "sha256": "057bfa9e3285a874fa9f8cf580f7caf579b546e456091a5701ce8979e39df826"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/wallet/Scanner.kt": {
+      "bytes": 27500,
+      "gitBlob": "538a61c59a7e89815ea9c3c30c9bb039580e35a0",
+      "mode": "100644",
+      "sha256": "3d2c99f19dfea7722895b377c736b4d42525c7efb53a696e2a3ad7058a4f8d4e"
+    },
+    "core/src/commonMain/kotlin/com/kilombino/kilowallet/core/wallet/Send.kt": {
+      "bytes": 13037,
+      "gitBlob": "207adfa513dc0ca5d50883eb900c4537434ac83f",
+      "mode": "100644",
+      "sha256": "ad22954a0378055b47f1bacb85c4ae1cf6fbe4635711a57a64fcb8b5b9474ffb"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/AndroidVectors.kt": {
+      "bytes": 85164,
+      "gitBlob": "b44d666dfdcc8602d4375cfae315a1b77fd2449d",
+      "mode": "100644",
+      "sha256": "612e3a6abb7814beb45055cd10b491ba9032d31e758630de95399dffaa25c4f1"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/AndroidVectorsTest.kt": {
+      "bytes": 5927,
+      "gitBlob": "bbc2386f9c79dabc7579e194377f21f3a0e4741d",
+      "mode": "100644",
+      "sha256": "f9834fe543e8e79066ef33850192704e608a2303ab9a54661813d1348b0a3ce3"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkRestoreConfigTest.kt": {
+      "bytes": 4818,
+      "gitBlob": "ee2b57231bcb57177a6c88257391a78b9c487a7e",
+      "mode": "100644",
+      "sha256": "e9bddf1bbc7a94f3f2117416c94490181eeab466e6b809b17db0eeacf145235f"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkTest.kt": {
+      "bytes": 1787,
+      "gitBlob": "325ccc694040086070195b8db651f550bae02a3a",
+      "mode": "100644",
+      "sha256": "2848421802ff151662790105e97d7a984eab0e7a5324aa4667dbc0ee5c738e07"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ArkVectors.kt": {
+      "bytes": 1778,
+      "gitBlob": "b5f010ac4aba603e182a13dba2d3ef591b03aa8e",
+      "mode": "100644",
+      "sha256": "e43864467ef65ad6239326be181be4ea871ff41bd264075beed9a5a7024f03d8"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/BoundaryPropertyTest.kt": {
+      "bytes": 5474,
+      "gitBlob": "8f309ec316b324e12462d5f4f1ad74907121e456",
+      "mode": "100644",
+      "sha256": "24fc05fac2354cccff1f518fbb6dd54f09e9173c9f9ccd54d52e640fc1a09e90"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/BridgeTest.kt": {
+      "bytes": 3750,
+      "gitBlob": "d4c17fd93593a48e9573dd8904441ed1151b9e69",
+      "mode": "100644",
+      "sha256": "a0deefd845e833c45689f84fd458e24fb56c29a83957f0fba5fee75d9894e4f4"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/CommitmentIntegrityTest.kt": {
+      "bytes": 2635,
+      "gitBlob": "ef0201cfb827f24ec007eff5adea6fd51caa8269",
+      "mode": "100644",
+      "sha256": "df10eb694bda598a7a70c05272ff1ef28f58a2443a7e884da3140696780c156c"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/CoreTest.kt": {
+      "bytes": 4310,
+      "gitBlob": "1c4b3de134857b3325a04ecd75e9f0d44d118a45",
+      "mode": "100644",
+      "sha256": "0c5abef52d72960dd6655a456ae30e545a4da911e7d5f3efdd1d738aacc9ba04"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/DustTest.kt": {
+      "bytes": 2403,
+      "gitBlob": "a4ffe87bf0bdef41d48d48e0f1530696ab0f616f",
+      "mode": "100644",
+      "sha256": "37c30bd2bbde965b6e9b246cacef08e87e5d74de1aa63added2808d74a2cdc06"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ElectrumClientTest.kt": {
+      "bytes": 7372,
+      "gitBlob": "a2f2c26ea8ee07ea5c8d098cf90dfc11fc952933",
+      "mode": "100644",
+      "sha256": "7eb3a774d0d577b424c31596a09fad21d733e6e20e21d0338f426703542733bf"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ExistingNodeExportTest.kt": {
+      "bytes": 2361,
+      "gitBlob": "38d1bb2d67cf6ea79dc30de2e092214ec17f327e",
+      "mode": "100644",
+      "sha256": "9611ac2b65cc1ba7dc15e04864098fc827ad4fe7ed5594dba2c2291e923e5fe0"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/FiatTest.kt": {
+      "bytes": 3774,
+      "gitBlob": "c49450f85163ccb6c638ebf7b04f92568c7dbb94",
+      "mode": "100644",
+      "sha256": "da0fe2f4ddc0246399e0a112c8891c866106c3628b0e852a98353eabc58b3586"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/HeaderVectors.kt": {
+      "bytes": 2196,
+      "gitBlob": "03c34071d574ce74df42383a31ff27b98fe73ba4",
+      "mode": "100644",
+      "sha256": "0efd41072a8f54d3153b9cafc2967927388ba3ca255d3e7382965061d6cefe42"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/InstallMovedNodeTest.kt": {
+      "bytes": 2645,
+      "gitBlob": "b0029a2f7ca6a796441d05e84d232ce6cdab95a9",
+      "mode": "100644",
+      "sha256": "dec8deb2de3b73556cd9b39f15f4cc56863d1a8589a1775d82caa6873bdd0605"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/KilojoinTest.kt": {
+      "bytes": 10735,
+      "gitBlob": "6bc6f34a3cf34edd72bcb1d194d58c9b8e7d96e1",
+      "mode": "100644",
+      "sha256": "195ca73b7689a77a27a056333e048e9c1ad4115d96f15d59eaab2c709915f9e8"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/KilojoinVectors.kt": {
+      "bytes": 96204,
+      "gitBlob": "791f4f8bd0fa7059ec9e644efb9cb620c2b1b49f",
+      "mode": "100644",
+      "sha256": "feb86ca6f68f65d3b9ee90bd157cd84e64daac1808eec4161162d0a1f0afd62b"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/KilojoinVectorsTest.kt": {
+      "bytes": 14967,
+      "gitBlob": "972574e174b44e484b8fe8de376528f3c6d8cc33",
+      "mode": "100644",
+      "sha256": "ef90f6072f04863ae6f25874e0ef8ce86fd3e15255116020eade319abd04a4c6"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/KnotsUnifiedVectors.kt": {
+      "bytes": 55935,
+      "gitBlob": "d3b40e33492776e1d8326c8c026542b3e608dd1d",
+      "mode": "100644",
+      "sha256": "b4fb9e5da16d792904bc1f7125431eaed2dc84e676c8c45f703035b291cd640e"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/LnTest.kt": {
+      "bytes": 7617,
+      "gitBlob": "71dca8de9550d4f2e21d0ba2dcfff23b41deacb1",
+      "mode": "100644",
+      "sha256": "cbaed9f02fb4a982eee678cdd69fe5daa22e7b389d27f2f83da4833d2c7727d7"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/LnVectors.kt": {
+      "bytes": 16696,
+      "gitBlob": "18cfdd341b62f707e14a97d06ef05b3eda8aecfc",
+      "mode": "100644",
+      "sha256": "ba90c2bab4ee7eb3a5882e94a9e1a33c29a5abd58851f23bb7e23504da940cd0"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/MaturityTest.kt": {
+      "bytes": 1267,
+      "gitBlob": "1ab577db6a83a22daed7e0dcffcda7a42962f3c1",
+      "mode": "100644",
+      "sha256": "9b99b001807332a4679eb3230c038729762b946cf5da82b16636268bf230cc64"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/MaturityVectors.kt": {
+      "bytes": 4664,
+      "gitBlob": "b47c3d14333954b81f968964d2bf9bdd24d85679",
+      "mode": "100644",
+      "sha256": "fe71c8625f33ffb47dd81e23b74a5aee2be0c9571507c73dd6244b0a1bd97efc"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/NodeMoveOwnershipTest.kt": {
+      "bytes": 1621,
+      "gitBlob": "a4b62c0b7453ba7c9e975e5c399766fe3f134f6b",
+      "mode": "100644",
+      "sha256": "3015f67232e686afb5557aa5d10866bb3cc257ebcdb5899987b2b2fabe032b30"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/OnchainTest.kt": {
+      "bytes": 15146,
+      "gitBlob": "886026d53e5656f8f20e963a11ee1920fe202eaf",
+      "mode": "100644",
+      "sha256": "4fc1e3e151bb44b6cc4372da6caa5c3d79d491ffc91a43ccfd4d1c96ac3984e9"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/OnchainVectors.kt": {
+      "bytes": 81869,
+      "gitBlob": "c9724911703b3ecff6cc79c5aa54e9b3b03a27df",
+      "mode": "100644",
+      "sha256": "b825365b14ee2d8fccb5ec0ff6637f6c6fbcfb713079aa002f4b4a561002d57e"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ReceiveRequestTest.kt": {
+      "bytes": 1202,
+      "gitBlob": "a14379fa6a0b9134243affd46e85119e0e0d8704",
+      "mode": "100644",
+      "sha256": "e4c54260b61bb75ac4159b1dea42023196a642bb2fd1462d98dc0d52cc6b0aa1"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ReplaceTest.kt": {
+      "bytes": 5080,
+      "gitBlob": "7de4fe2f7eca5dcc3fbebf7a18bc204eb4948a6d",
+      "mode": "100644",
+      "sha256": "b0154f5615dc6eec8e5e798c9bfe7df627afa74298fd6d9eb609b9198e388aaf"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/Rfc9474.kt": {
+      "bytes": 7966,
+      "gitBlob": "24ab31e402c9045de3153cd22fe44c5ba6eac99a",
+      "mode": "100644",
+      "sha256": "d39934aaf5f473aff8ba78f2868a1ea829447fcefd4a378fdf966b46d8da9fef"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/ScbTest.kt": {
+      "bytes": 2918,
+      "gitBlob": "515de3e5491011bbc3d5e8c4d065e2b4b9ae5f58",
+      "mode": "100644",
+      "sha256": "879a2ad326efd7a4f9d1d97691d8baceeb64646ac73ab71083314d243ca7d1e6"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/SeatsTest.kt": {
+      "bytes": 6101,
+      "gitBlob": "f148092e79610405e488604a5270049513f968a0",
+      "mode": "100644",
+      "sha256": "a04d386470653baf137569e375d6b4524ac08969d950ba812855b49bb556aaa4"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/SecurityRegressionTest.kt": {
+      "bytes": 7609,
+      "gitBlob": "6afedf74d52a2a388ee0d975ad27082e87a1ddb8",
+      "mode": "100644",
+      "sha256": "e5a77d414f82194969981b46d3721327e04162e1dcaada116372a6343e30acf6"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/StartedNodeTest.kt": {
+      "bytes": 4276,
+      "gitBlob": "12f0ab16789b934172805ef243fafa5c78862ba4",
+      "mode": "100644",
+      "sha256": "244ad15fb0830369fe57b70e5dd8c8b22dcc4a16ced7cae3accf428640f2e329"
+    },
+    "core/src/commonTest/kotlin/com/kilombino/kilowallet/core/UnifiedSighashTest.kt": {
+      "bytes": 2518,
+      "gitBlob": "040cb490779a4c4b6896217cbcac62bf2e96d18f",
+      "mode": "100644",
+      "sha256": "8f6e3152ed97ff64576a312cee5fab3438fcf8d3c200c03c40d7b7f4f32e2218"
+    },
+    "core/src/iosMain/kotlin/com/kilombino/kilowallet/core/platform/Platform.ios.kt": {
+      "bytes": 1105,
+      "gitBlob": "7c3f217e520b83dfec268d4eafc166e249f0bfd0",
+      "mode": "100644",
+      "sha256": "0c799212f0f8db3d745622f9b3023333be232808b7cc0c70e9731e6c46237339"
+    },
+    "core/src/jvmMain/kotlin/com/kilombino/kilowallet/core/chain/JvmTransport.kt": {
+      "bytes": 4709,
+      "gitBlob": "aefa16c8b217e2db20031dfa945a159b218fc35d",
+      "mode": "100644",
+      "sha256": "6c964a249675aed49084cbaec16cf7b4ef0826f3e7bb8075ae8647abe8e9114b"
+    },
+    "core/src/jvmMain/kotlin/com/kilombino/kilowallet/core/kilojoin/JvmWebSocket.kt": {
+      "bytes": 2287,
+      "gitBlob": "7fb71af09d34138d2ac4b417fe876151ebc3cfd6",
+      "mode": "100644",
+      "sha256": "3b95c0444f86063b17c0efe67fd1ea38ce58822ac5e46e5b54294bd96079a940"
+    },
+    "core/src/jvmMain/kotlin/com/kilombino/kilowallet/core/platform/Platform.jvm.kt": {
+      "bytes": 472,
+      "gitBlob": "6a9eb1c3279469770a03f7132b7885c7782d14c4",
+      "mode": "100644",
+      "sha256": "71c87bf3c0798ff461002a5b6fc1ec5e7b0de16ab3da7aeff35eed056868991e"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/BigNatTest.kt": {
+      "bytes": 3009,
+      "gitBlob": "10019e7640a2fa88f9d3791a31ef5ffd6a9a65c2",
+      "mode": "100644",
+      "sha256": "0f2e794a24f9090bf9fd2a0c26896b377a367c70c7a55bb51569d5220c4f6ad9"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/LiveRelayTest.kt": {
+      "bytes": 1212,
+      "gitBlob": "cbff3a030ea0a0f750f4a7b904dac366c245a92b",
+      "mode": "100644",
+      "sha256": "310b1428206c8d917cf20fa5eeafd6b8d8bcb2e1d305672ae6c2f9e854c89c43"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/LiveServerTest.kt": {
+      "bytes": 1770,
+      "gitBlob": "93a99f1425c0bbb1c2e6360ee7e12c8439994803",
+      "mode": "100644",
+      "sha256": "c283a1133233089322f89a24c73df8ea0b5f648007e2fdb50f12c655c5354cb0"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/LnMoveTest.kt": {
+      "bytes": 5471,
+      "gitBlob": "f78c23ca57dcc9971b6c1aafc7a0949edb32b72c",
+      "mode": "100644",
+      "sha256": "d4e89874fa84419f89f1dfbdcde0db5a391c6c6235684f5c075ef025b7d316c2"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/PoolSessionTest.kt": {
+      "bytes": 20354,
+      "gitBlob": "f9562a65b301aceee5a8663a8ff19abc8fd1b9ee",
+      "mode": "100644",
+      "sha256": "b31f099cc277cef2ceb882461b65e841d4d914ac2beeb0b13039c5842b827b50"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/SignedRoundRetentionTest.kt": {
+      "bytes": 5216,
+      "gitBlob": "523f56903e5b17e90fe714b907d60bbffb85becc",
+      "mode": "100644",
+      "sha256": "396748cc2d5a5b90fb492359bed7506d401472137c3ad80a229897535af8d167"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/TorStateTest.kt": {
+      "bytes": 7754,
+      "gitBlob": "e03b6e4d60cfcfdda76c6a1d42a85111db1e862d",
+      "mode": "100644",
+      "sha256": "d1b16c4e7ddd1b29439d151305cac8c6727f91a74c8bfd0540cfef8867fcf142"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/chain/NodeRpcTest.kt": {
+      "bytes": 9466,
+      "gitBlob": "a12635120765a1e00b4f271047643caac098b9d7",
+      "mode": "100644",
+      "sha256": "35c7583b82e2677e6d762ec2f568d8ca2dc1060a8edc1478b93f48a1a7fda21b"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/ChainLookupTest.kt": {
+      "bytes": 5786,
+      "gitBlob": "4bb1826d28e8f945c192fa7132e6e41dc0bd64b2",
+      "mode": "100644",
+      "sha256": "fadc52e428b970b9909d7b2b6f1942a1747e57b45bf5476a42f2d265237696d9"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/CommitmentBackupTest.kt": {
+      "bytes": 1154,
+      "gitBlob": "340be67cedff064dfc1408f0d69a5db5d88498de",
+      "mode": "100644",
+      "sha256": "4fdcffd08dbce97a8d6b41a4f07ad4d6746b5fd0689662cf0e1858d5401aaf76"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/DecTest.kt": {
+      "bytes": 1899,
+      "gitBlob": "74f89b4e0eaf1fada8015cfe541434da187d8800",
+      "mode": "100644",
+      "sha256": "96cc68bff4d9bb5359e0eb55cff5df6e21f005014937ff8c637cdeceace3f9a3"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/DirectoryClientTest.kt": {
+      "bytes": 11297,
+      "gitBlob": "93c334d998b5656ae64a8eb1b70de84f6b636464",
+      "mode": "100644",
+      "sha256": "8a5462ef22cf22a30cc671c1004bc3819003cd48f9e4882ab4a13edbd74f6763"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/FakeDirectory.kt": {
+      "bytes": 3295,
+      "gitBlob": "5ce1b9c3fe217b9f37975019e80c32ee027dd158",
+      "mode": "100644",
+      "sha256": "8747cf366fef34fae72682cbf3930f3afa24c76e21dd583a64f100f3744e1b71"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/FeesTest.kt": {
+      "bytes": 4980,
+      "gitBlob": "4fe5d3a779ae39f1dd750aa81a705fddaf993bd4",
+      "mode": "100644",
+      "sha256": "349c0641279d132b877fe9dd5e56f590e36da138fe52db7e2887124db0fc2318"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/JbTestSupport.kt": {
+      "bytes": 2406,
+      "gitBlob": "c46fa0ba44e7517e4476d623fe7970764e9ef52d",
+      "mode": "100644",
+      "sha256": "b1e82773c6d909bb1bfa2efe245b60ca0d3912209442911690c7d0b8c11ee103"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/JoinBlaketLiveTest.kt": {
+      "bytes": 4514,
+      "gitBlob": "90d6632fea09bc47ed12b859cfb4a09e0104c699",
+      "mode": "100644",
+      "sha256": "8e49539242672a36f03c0601b5e0b124fdc39fb5b6d3d8a56447c0f2b9c83aa2"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/JoinBlaketMarketTest.kt": {
+      "bytes": 2085,
+      "gitBlob": "bc003548ad343eee8a6011f82321507626cf7f51",
+      "mode": "100644",
+      "sha256": "b4e033cc37e5758410d39732b5a211fe833c4be6c7e38c179f7f00739f30be49"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/NaclTest.kt": {
+      "bytes": 4330,
+      "gitBlob": "f32450adef31677e855feda4be1940cfaec7a0bc",
+      "mode": "100644",
+      "sha256": "2580ccf0c32936c1791385a51106726be73351a4ababe0e90773ba165b07b576"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/NickTest.kt": {
+      "bytes": 5638,
+      "gitBlob": "1b6e30fd54393eb8b3a4ac334e0802090f239fdd",
+      "mode": "100644",
+      "sha256": "90c5d4ec4194f4d4ba4d718a1e571646bd9b86d60e9cadb5aa62047ae48f6e22"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/OfferTest.kt": {
+      "bytes": 7783,
+      "gitBlob": "12dd5e5858359f602acde0ff8325ccb3bdadf865",
+      "mode": "100644",
+      "sha256": "01274f43167c02de0d0c99c55d828b97f2f83e3b9672215405bb0eaf5880fa25"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/PodleTest.kt": {
+      "bytes": 3918,
+      "gitBlob": "140847906e2c421d8449e4db6d1274e4c8e6554d",
+      "mode": "100644",
+      "sha256": "c52fd78f20f785640380908604f52ed0fe2bf34dc534b89a110198331c683505"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/SelectionTest.kt": {
+      "bytes": 6511,
+      "gitBlob": "af34cacc60dce41faf6d2c9d29bda13830c09d21",
+      "mode": "100644",
+      "sha256": "edbea1c6f2b787ba1c5a80781462e5e821fd4a91d059233170c1073c12abda16"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/SessionTest.kt": {
+      "bytes": 10691,
+      "gitBlob": "82cbe6ab3be003e61a2fe5f66f9888ea6bf37bce",
+      "mode": "100644",
+      "sha256": "974f522b6017fe449a14fd8a77e070fe8e4f8961b0c8c67729e86e0adf6fe985"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/TakerSessionTest.kt": {
+      "bytes": 18632,
+      "gitBlob": "f7a51322070d6797ce9ec57beeefa5f83625dc8d",
+      "mode": "100644",
+      "sha256": "fbfd2239f93735d2d128a2a30fb635a8abe505542e6d9166a8429710d387dddd"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/TakerTxTest.kt": {
+      "bytes": 11584,
+      "gitBlob": "f136900bac1b80dc53cabb37b79a33fcbb1da5ba",
+      "mode": "100644",
+      "sha256": "67f75572ef1404371f1f0fd0bd4bd17eff8410d622379562b816bc51b534abc1"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/joinblaket/Vectors.kt": {
+      "bytes": 1455,
+      "gitBlob": "b0a672915075a944676d33c0499eea72f9b5c822",
+      "mode": "100644",
+      "sha256": "80c780ce744358d2a3bed930f3a69e1d23b94bc0bbfdb95a62920e3b2e955946"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/kilojoin/AsyncRoundsE2ETest.kt": {
+      "bytes": 48199,
+      "gitBlob": "79068de3c058bbc6c9553929c89464222b3fe8d3",
+      "mode": "100644",
+      "sha256": "8e0fb50534dc355b0df7bc3f16d8184c435069fe1a7e8a3049c9c2422eb1eb34"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/kilojoin/AsyncRoundsTest.kt": {
+      "bytes": 9866,
+      "gitBlob": "26712069f9057402678d9d059a8fa12bdd784961",
+      "mode": "100644",
+      "sha256": "632271f69977a24c4a42e86ce63c8ea908fac66074c067d08f46651054340426"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/kilojoin/KjLabInteropTest.kt": {
+      "bytes": 11433,
+      "gitBlob": "59f7d8a4d53576eaa3b9e16a0720f91e161fd6ca",
+      "mode": "100644",
+      "sha256": "ce7e71999fabcfafc5ef6697c49eb8da1de11d8c9998a36d8bffc595e444ae0d"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/kilojoin/TestChain.kt": {
+      "bytes": 4339,
+      "gitBlob": "61043661ab139c48d82c088cb7c08ba425715867",
+      "mode": "100644",
+      "sha256": "1ec0c7a8c785d6ed68594f4ba7dad8fc97ec42bf429ac55047e69ebf0ba50b55"
+    },
+    "core/src/jvmTest/kotlin/com/kilombino/kilowallet/core/kilojoin/TestRelay.kt": {
+      "bytes": 6692,
+      "gitBlob": "d9593b9da4400d77fc18c7f83f1242c98104c080",
+      "mode": "100644",
+      "sha256": "21d9f90b9349685364b456f71e7a2a1b2949d0304fcf4fa9309835d31fffe736"
+    },
+    "core/src/jvmTest/resources/joinblaket/nacl-kat.json": {
+      "bytes": 30247,
+      "gitBlob": "c7318d79e0aa41b0f75d64693786c3475804bedb",
+      "mode": "100644",
+      "sha256": "c69bfc55a5e0812f716866a14a394c6aa7dd96ec077b1f5661ea0d7e9805857e"
+    },
+    "core/src/jvmTest/resources/joinblaket/xbt-taker-vectors.json": {
+      "bytes": 46774,
+      "gitBlob": "7fc4e4f442f73e68ab1271f15824e1460cd3d09b",
+      "mode": "100644",
+      "sha256": "6169b476983d93d045d176bc195bc87e4a4a64065fdc9b610efe2f50802aa611"
+    },
+    "distribution/SIGNING.md": {
+      "bytes": 3289,
+      "gitBlob": "f94270eb7322493c03e82105ccb20fc3262682c5",
+      "mode": "100644",
+      "sha256": "3496d8fca01bb7496c1eb38cf6182c08b13c65c6c4654795d5bb71ba631b52db"
+    },
+    "distribution/app-store-metadata.json": {
+      "bytes": 2351,
+      "gitBlob": "785fa34289ed2bb0babc8058295bfd6d8c3daa42",
+      "mode": "100644",
+      "sha256": "b3981b6e26055104583feffae989c5396d247a123edc25798c7485c5ec9cc217"
+    },
+    "docs/APP_REVIEW_NOTES.md": {
+      "bytes": 2767,
+      "gitBlob": "81feb40c8fefdde2ce568f5a9a3c11d4158ee9e9",
+      "mode": "100644",
+      "sha256": "bf4384e74e2a70befa272d20e7160a3686721be02526a20fd20d52fe4c7260be"
+    },
+    "docs/APP_REVIEW_NOTES_0_4_1.md": {
+      "bytes": 10800,
+      "gitBlob": "711bab68e714da1d1a27d5644c7848b602ef7c7b",
+      "mode": "100644",
+      "sha256": "2638605742fb3ec558ac4b7dba9c9fca3f3eb2b04e6715997d80e82fb0e76ddc"
+    },
+    "docs/EXPORT_COMPLIANCE.md": {
+      "bytes": 2561,
+      "gitBlob": "3c6ae48ae2618a00fcd36854bd9717160212cbed",
+      "mode": "100644",
+      "sha256": "a8a63158200e0aad2a9e7dccba20a6ae1cf9a928060b9fa2935d0aa07f580fda"
+    },
+    "docs/IOS_RENDERING_QUALIFICATION.md": {
+      "bytes": 2073,
+      "gitBlob": "d6789582ea9737975c33fa83e75ea8a927a1ca48",
+      "mode": "100644",
+      "sha256": "b698365b96d1046322b6537ebae33cabaa1f2dd8daab17b33f90e0a2b159abab"
+    },
+    "docs/PARITY_1.4.4.md": {
+      "bytes": 57300,
+      "gitBlob": "fdf867685bc4f574f7c55a42b6dbb4942011a391",
+      "mode": "100644",
+      "sha256": "5fc8fd3162ad584a207a8e8437f8c7b452ec24ca116ed8d1c22389b96a37ff7a"
+    },
+    "docs/PUBLISHER_RC4_INTEGRATION.md": {
+      "bytes": 1984,
+      "gitBlob": "5338afd391e5b7a21ce2a715f52378f588efc717",
+      "mode": "100644",
+      "sha256": "dc94c490e948c73e4ae0e0ed95cacecce9d603997b464288564e623233b2ce10"
+    },
+    "docs/RC2_SERVICE_PRIVACY.md": {
+      "bytes": 2396,
+      "gitBlob": "c9c0093085e010168d5daf342d1f9bbc039ee89b",
+      "mode": "100644",
+      "sha256": "c21d49236047d376ffde4378c4ec00a77d77623b713f0e058003e279ee8efb0f"
+    },
+    "docs/RC3_QUALIFICATION.md": {
+      "bytes": 3275,
+      "gitBlob": "3f62462af0169828c8c55956593371f6dc2007ac",
+      "mode": "100644",
+      "sha256": "56221c2aee2cca5b778e5e77c03d27278b9fc8794746e4d50dcd32e350d6982e"
+    },
+    "docs/RC6-PUBLISHER-INTEGRATION.md": {
+      "bytes": 1515,
+      "gitBlob": "15ae586d6c76a4dd70597d83a491ce581ff8db04",
+      "mode": "100644",
+      "sha256": "2f6a829781acb8ec2b783d561106f66b4314bafa3626ac436e13d22e3ee4f88d"
+    },
+    "docs/RC6_PUBLISHER_INTEGRATION.md": {
+      "bytes": 2130,
+      "gitBlob": "ea579db26ce8873ceca56c683f9b98d4e24472cb",
+      "mode": "100644",
+      "sha256": "73b0f9b5538fbfd629a6612564512858c797d5aec664c81b4c46ad38758b78ae"
+    },
+    "docs/SIGNED_ROUND_SAFETY.md": {
+      "bytes": 2471,
+      "gitBlob": "9067c322a9618c2a80b0f33a808a92fe961ff7a0",
+      "mode": "100644",
+      "sha256": "917371a2da56f59b474495e476ea83882047113abb25cbede1b470358b4de622"
+    },
+    "docs/release-evidence/lnd-recovery-engine.json": {
+      "bytes": 1374,
+      "gitBlob": "c8a5bfb63ba98c7d5b2a9843bc572214ee74175f",
+      "mode": "100644",
+      "sha256": "2c8c300069ebf9bfb6bd34ccf8130f9ec623dbe5165c582acd91141c1bc88220"
+    },
+    "docs/release-evidence/public-1-backup-review/README.md": {
+      "bytes": 1012,
+      "gitBlob": "516205071ec6db22b19044b1be8599c6402ef6d0",
+      "mode": "100644",
+      "sha256": "0cbda71b8351a21fe3097ab1a31c1ad1a34b1f3b73ef34ea53992b9453ac22bd"
+    },
+    "docs/release-evidence/public-1-backup-review/ark-continuity.json": {
+      "bytes": 824,
+      "gitBlob": "be44129b615d490e63873c1892da8b7f30ac08b3",
+      "mode": "100644",
+      "sha256": "743d957115e867af51d5144ecc3477188696bb9cbad4e089e03cd53d1f57ad80"
+    },
+    "docs/release-evidence/public-1-backup-review/candidate.json": {
+      "bytes": 3013,
+      "gitBlob": "c997d20c75813e6f6a55e21ecb2228c7939a576b",
+      "mode": "100644",
+      "sha256": "6b5f0c008bd315fefdc80ab38f520f89de27feb32bd3f7739825786442218059"
+    },
+    "docs/release-evidence/public-1-backup-review/check-app-cases.py": {
+      "bytes": 2191,
+      "gitBlob": "772364fd654e4123fbc1721f57503268efeba255",
+      "mode": "100644",
+      "sha256": "13d245035d4c56ae94325256406ea7593f2ddc11ad913b1a05086a529b112a65"
+    },
+    "docs/release-evidence/public-1-backup-review/check-archive-handoff.py": {
+      "bytes": 5956,
+      "gitBlob": "4db5db1b930133811ec364bfdd5fe4640a24fe99",
+      "mode": "100644",
+      "sha256": "d479c87a03ae3646221c72c068e5e847a508d274d79e2c8e41db17e57a57e7e0"
+    },
+    "docs/release-evidence/public-1-backup-review/check-checkout.py": {
+      "bytes": 3379,
+      "gitBlob": "fc04d4c023a9b0a2cf9a2e08ba913b9ed5d4cbc5",
+      "mode": "100644",
+      "sha256": "c9e4f2744d0273cc7c26423a668616ca7c82fa09d130e9a2e78f7fc0bcc989af"
+    },
+    "docs/release-evidence/public-1-backup-review/check-embedded-tor.py": {
+      "bytes": 2527,
+      "gitBlob": "fc938c44b222004eec5848f261f9bb9fee4be356",
+      "mode": "100644",
+      "sha256": "23ce55a0e150f9e01e4f015b06522b70ba329c6725e0304f7052d7891a0d02e8"
+    },
+    "docs/release-evidence/public-1-backup-review/check-final-artifacts.py": {
+      "bytes": 2865,
+      "gitBlob": "a74711bb00d459d9f2bde99b23079aaa1192ef66",
+      "mode": "100644",
+      "sha256": "dda04f7ac40518176957d7538569344a4cbeb66693ad8feb96db30f905e0e97c"
+    },
+    "docs/release-evidence/public-1-backup-review/check-native-cases.py": {
+      "bytes": 4104,
+      "gitBlob": "7db4aca797280bfb0c6e447da4a3f090b00e4531",
+      "mode": "100644",
+      "sha256": "cf98367ee3970c782fcacb036029e60860953c8fc7a95e842061a97c7bd39a31"
+    },
+    "docs/release-evidence/public-1-backup-review/check-package.py": {
+      "bytes": 2057,
+      "gitBlob": "c21deb7c9c3b02e49fe0bae2f3840ae419f2ecc9",
+      "mode": "100644",
+      "sha256": "fec0c10cb161fa9b99da3e9c97f8b4342f19cb349fcc615f72b93c3584f11b95"
+    },
+    "docs/release-evidence/public-1-backup-review/check-packaged-camera.py": {
+      "bytes": 2713,
+      "gitBlob": "248f9b3ac303d9f09616252596bde86db9715d66",
+      "mode": "100644",
+      "sha256": "0489b6ae37f0f803a4dd9487d500402b5d1376e20de0c3f54317d998b0de63f3"
+    },
+    "docs/release-evidence/public-1-backup-review/check-product-receipt.py": {
+      "bytes": 4417,
+      "gitBlob": "7215c9fe54a93c22f9bb71d0aa6b9c261729b4bf",
+      "mode": "100644",
+      "sha256": "ca9e52fd475ebb0e8dfa0ea990c26d793642e22871291ab08bad8350067a2805"
+    },
+    "docs/release-evidence/public-1-backup-review/check-screen-index.py": {
+      "bytes": 2235,
+      "gitBlob": "f809ee60a7a55da90010c0ff65d8b4129ec3cce9",
+      "mode": "100644",
+      "sha256": "264c75601f6c8ad549e4b5eab76acb16e8ae114402d2afbe1a8b654a04324dba"
+    },
+    "docs/release-evidence/public-1-backup-review/check-source-inputs.py": {
+      "bytes": 2052,
+      "gitBlob": "9125c4619d5290eb44e459577a3f00d8f6430748",
+      "mode": "100644",
+      "sha256": "1343f09fcb1c59f4c2398ec5df58ad5812321527f7de4414bf6de7413c09fd9e"
+    },
+    "docs/release-evidence/public-1-backup-review/check-unsigned-bundle.py": {
+      "bytes": 1025,
+      "gitBlob": "333c96ec7c6d321901e24f9ba0fa31510177d84c",
+      "mode": "100644",
+      "sha256": "41f7b05f4570d51dbc210939b3b477562c8876dc83ac3c01d3be1a6449755c28"
+    },
+    "docs/release-evidence/public-1-backup-review/compiler-receipt.json": {
+      "bytes": 751,
+      "gitBlob": "430082579dbe65dba9b5061d4000566dfbb9b5ea",
+      "mode": "100644",
+      "sha256": "21a41e8b4fd1760b117fd55eb961ca8735c4653064d9bfca89188871f4ce5c3b"
+    },
+    "docs/release-evidence/public-1-backup-review/engine-device-slices.json": {
+      "bytes": 1562,
+      "gitBlob": "06ac24874465c6c09abe4c941bf626d461e428a1",
+      "mode": "100644",
+      "sha256": "14511fad3c9a2b1106babd97a79cc6fa1afdee5b4df2f7149eb733be46a75f73"
+    },
+    "docs/release-evidence/public-1-backup-review/engine-inputs.json": {
+      "bytes": 1374,
+      "gitBlob": "122ddb4099098d0222bbce9b022bf41a0828a76f",
+      "mode": "100644",
+      "sha256": "9836ca66478ac9fb20d9b2e40ad8dbc39ff323a000b5be2b9cac4c6a882a81e5"
+    },
+    "docs/release-evidence/public-1-backup-review/expected-app-cases.json": {
+      "bytes": 20654,
+      "gitBlob": "73092652554bd99b60ea18f37f2fc44fe3cee9e4",
+      "mode": "100644",
+      "sha256": "380230ae2cb50c96bc0e49240ecd0ef0537472d1410166e30b5e32edca0d9ea9"
+    },
+    "docs/release-evidence/public-1-backup-review/migration-125.json": {
+      "bytes": 2770,
+      "gitBlob": "bc93b958241deca4d20ca49a153e1ba611564e42",
+      "mode": "100644",
+      "sha256": "ec1f833407f5faf6350a27ebb0685a10a0bcd5b71519fa1ef243411dd9a3af3d"
+    },
+    "docs/release-evidence/public-1-backup-review/native-receipt.json": {
+      "bytes": 4764,
+      "gitBlob": "74efd145171410eea0f111f96359593f12734f6c",
+      "mode": "100644",
+      "sha256": "ea6ac78de49c7fae7c653786818c8dba0f8a9251671ac67a53d1914c7a509af6"
+    },
+    "docs/release-evidence/public-1-backup-review/package-inputs.json": {
+      "bytes": 11744,
+      "gitBlob": "f8a1a19e66150641699c93a020d622ac42d58443",
+      "mode": "100644",
+      "sha256": "cffb1e5a0379c0f39c7f461bcd4f92549e26e195e23d0969393a2a07ef4c8af9"
+    },
+    "docs/release-evidence/public-1-backup-review/produce-unsigned.sh": {
+      "bytes": 4546,
+      "gitBlob": "d4ded08d8aa8cf1cd1370f9adcd23bf5e422da4c",
+      "mode": "100755",
+      "sha256": "534c4424b352ce728b147708921837742ae8f5cc43c20ba605aed74ecb442cc7"
+    },
+    "docs/release-evidence/public-1-backup-review/run-qualification-tests.py": {
+      "bytes": 880,
+      "gitBlob": "258ba40fd2b2427575ff1034cb084166009f2566",
+      "mode": "100644",
+      "sha256": "4d8e1092cb4f5cb75d1c910f7a0b1e0d6124c96470c126c0cb91a9312e1acee9"
+    },
+    "docs/release-evidence/public-1-backup-review/screen-index.json": {
+      "bytes": 10290,
+      "gitBlob": "f5637e3c451561c8f72b92d53a748cbfea61ed32",
+      "mode": "100644",
+      "sha256": "09247d63965787919038f79f09f1769795e414421ad614e07611bc74f74897f2"
+    },
+    "docs/release-evidence/public-1-backup-review/simulator-launches.json": {
+      "bytes": 898,
+      "gitBlob": "2c2a86fbc7b9ffc8bd3aac8181844a923056110b",
+      "mode": "100644",
+      "sha256": "f7cae6605052233f24c81989a50aaefe6529e2d15f22791b2cec42d2923f680e"
+    },
+    "docs/release-evidence/public-1-backup-review/simulator.json": {
+      "bytes": 3346,
+      "gitBlob": "7cda5c1bb00b811f26db17053a086d6a1c4e3c53",
+      "mode": "100644",
+      "sha256": "9b20389a4285a26b9e48d26e18b2131fca81bf976c53f7cff5549eb5b9effb30"
+    },
+    "docs/release-evidence/public-1-backup-review/test-app-cases.py": {
+      "bytes": 2478,
+      "gitBlob": "462ad5dcbe7e6fc9b1d025b5e0aafb6a046cce94",
+      "mode": "100644",
+      "sha256": "89037a2ff034f7a080773d40cbb5a4d822882996ff8f6f7940e571cee021523a"
+    },
+    "docs/release-evidence/public-1-backup-review/test-archive-handoff.py": {
+      "bytes": 2617,
+      "gitBlob": "5dd3afc12acb6b984dfd566c7c46d3f8ff9866a6",
+      "mode": "100644",
+      "sha256": "a271149ec537e73105ca926133fe2566b478ba90f2b144b23547338e2b19abe8"
+    },
+    "docs/release-evidence/public-1-backup-review/test-checkout.py": {
+      "bytes": 2878,
+      "gitBlob": "eafa0afb29c487957edc841f13e12797faf7a6bf",
+      "mode": "100644",
+      "sha256": "c4cfab1a221507bc255f936ae6e6781c343b30ae3537eac23ff639fd015c0f72"
+    },
+    "docs/release-evidence/public-1-backup-review/test-package.py": {
+      "bytes": 2124,
+      "gitBlob": "76bbd1f682ed212f6b1004f4b4830e4fc0adc042",
+      "mode": "100644",
+      "sha256": "e91d957189336a80f150ad70d82b90bd266ed13fa0267482ea30092d3051da46"
+    },
+    "docs/release-evidence/public-1-backup-review/test-packaged-camera.py": {
+      "bytes": 1919,
+      "gitBlob": "94f01194d9022698fd70b63a9d0ae96e392dd996",
+      "mode": "100644",
+      "sha256": "bb61611524863661d50f996599133d4208e289e7f08e0f99fe834904b565aacf"
+    },
+    "docs/release-evidence/public-1-backup-review/test-product-receipt.py": {
+      "bytes": 1123,
+      "gitBlob": "50fd9c552b1d97db8ade5fb3474e86d7d66970c7",
+      "mode": "100644",
+      "sha256": "1f3270e65c9cc88a03ae29a3a75e82ccd5e612c2064db9e95966332bc7ab8100"
+    },
+    "docs/release-evidence/public-1-backup-review/test-unsigned-bundle.py": {
+      "bytes": 1536,
+      "gitBlob": "3fd97f80542ae1a26685411c0f70541e823ed776",
+      "mode": "100644",
+      "sha256": "28cdfb281147adf539f7f2ad6f3f49baa1e3f30139f727a6601c78bb0f47ecd2"
+    },
+    "docs/release-evidence/public-1-backup-review/test-welcome-locales.py": {
+      "bytes": 2201,
+      "gitBlob": "c8565181e8c763cebfb3e9c20d88603c726c122b",
+      "mode": "100644",
+      "sha256": "8c46e230b9761c1389d63ed29901fbb18ca10dc167aa36573e28feb89a6910dc"
+    },
+    "gradle.properties": {
+      "bytes": 360,
+      "gitBlob": "34295d3ecce059e73698791aca8518a6f883a5d7",
+      "mode": "100644",
+      "sha256": "31efe4c4add0859a5f1b4d189ea163149fb90901d7459a198e2d29bb3f93d488"
+    },
+    "gradle/libs.versions.toml": {
+      "bytes": 1507,
+      "gitBlob": "0c4bcaf00224b4cdc661e979767a507372a07370",
+      "mode": "100644",
+      "sha256": "f329e3cdfa82fec1c179e2b3b9ca33b32b3526a4b9a0e547e04c023bab3cde63"
+    },
+    "gradle/wrapper/gradle-wrapper.jar": {
+      "bytes": 45457,
+      "gitBlob": "8bdaf60c75ab801e22807dde59e12a8735a34077",
+      "mode": "100644",
+      "sha256": "76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3"
+    },
+    "gradle/wrapper/gradle-wrapper.properties": {
+      "bytes": 252,
+      "gitBlob": "2e1113280ef142e60ad69ba98918fc408d759137",
+      "mode": "100644",
+      "sha256": "6009cea91ce8dbcc62cb2ea6dec6ddd4c87b65fc326872f5abfc7e77fd24aa36"
+    },
+    "gradlew": {
+      "bytes": 8618,
+      "gitBlob": "adff685a0348c64b2b64f0b302f1f82b28eeaaea",
+      "mode": "100755",
+      "sha256": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92"
+    },
+    "gradlew.bat": {
+      "bytes": 2896,
+      "gitBlob": "e509b2dd8fe5579a5954a2c28633ad914cd1c225",
+      "mode": "100644",
+      "sha256": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234"
+    },
+    "iosApp/Configuration/Config.xcconfig": {
+      "bytes": 258,
+      "gitBlob": "c56093a13872ab2bb11adc7442903255c247e6c4",
+      "mode": "100644",
+      "sha256": "5f9790d9926ed66583396c10a2cc88cf48547395e2e4f20ec477b34b32e4ecc6"
+    },
+    "iosApp/iosApp.xcodeproj/project.pbxproj": {
+      "bytes": 21559,
+      "gitBlob": "21be37b92a87b3ae3140fe7f1a72456653c8cc7c",
+      "mode": "100644",
+      "sha256": "6d0013bc21d976d850d9d005632d1a5d05819620d7fe9b8ec20ce4901b6fb101"
+    },
+    "iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme": {
+      "bytes": 2389,
+      "gitBlob": "c72bbc4392fb73e526f84466d443482132a692c3",
+      "mode": "100644",
+      "sha256": "dea8c3589416388a4af9757ef0e350088d446cc745fe7d35c57590a08c1a8553"
+    },
+    "iosApp/iosApp/ArkEngine.swift": {
+      "bytes": 5830,
+      "gitBlob": "1b902ec2fad85fbf51e4f4dde33f85bd5150fb4b",
+      "mode": "100644",
+      "sha256": "c85a28a7309258db62a0f2e431986ff35e2a54ea47a8a1642e2fb41c98695f18"
+    },
+    "iosApp/iosApp/ArtiEngine.swift": {
+      "bytes": 11187,
+      "gitBlob": "6788d48c677cb35c82d713313e82744e61cb6f12",
+      "mode": "100644",
+      "sha256": "9ea190e5c70ae78293bccbccc9167a7f4f9b28acace84946445ccf0b1e4714a6"
+    },
+    "iosApp/iosApp/Assets.xcassets/AccentColor.colorset/Contents.json": {
+      "bytes": 233,
+      "gitBlob": "bfafba912663486ba2ed4140ae94a379e918fb51",
+      "mode": "100644",
+      "sha256": "769d26b597b0ce34dfbf3773a9b9353311bcc3fb04dd5f3b5d967d93eb9994cf"
+    },
+    "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png": {
+      "bytes": 620886,
+      "gitBlob": "663b9e7d21ad5d6413bf0987840513d77c32f7a2",
+      "mode": "100644",
+      "sha256": "14b226acce96af4ab55a1ba9128c2824b47ff6f78a1f20557d38dc4d80993904"
+    },
+    "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "bytes": 178,
+      "gitBlob": "2db9931196a838c82e9dabbae94a1c42ebc999cb",
+      "mode": "100644",
+      "sha256": "5165fc5cab3210346985a40a2eb2bca639039dfa106808a3f869f5477c7241e0"
+    },
+    "iosApp/iosApp/Assets.xcassets/Contents.json": {
+      "bytes": 51,
+      "gitBlob": "46cba7dff03f1ab04c920fb8f00e73588f5e5aa2",
+      "mode": "100644",
+      "sha256": "80b0b2e5ce5f42d06c9cea0234147e7f2bea58ef205c47ce3a82f0abe4b64465"
+    },
+    "iosApp/iosApp/Assets.xcassets/LaunchBackground.colorset/Contents.json": {
+      "bytes": 233,
+      "gitBlob": "650e0d63c5b38a4e4523618dcfae36ae41e4c23f",
+      "mode": "100644",
+      "sha256": "e55361af8c329c74799964b1e0c9d137a0c91201838d95c0f649cffbf5741ff6"
+    },
+    "iosApp/iosApp/BalanceWatch.swift": {
+      "bytes": 2196,
+      "gitBlob": "3d92142407717809ad646a86ff890d74750991c9",
+      "mode": "100644",
+      "sha256": "fc7ddb358bcde137ff63de8241470b30072995662c6d8996c8f4bc45510c9615"
+    },
+    "iosApp/iosApp/Bridge.swift": {
+      "bytes": 24490,
+      "gitBlob": "3424a766efa5c9b00da6ad1d370dec4c0dfcf3a0",
+      "mode": "100644",
+      "sha256": "489694a013da1dcbb6c835fbd255c3d520fd25e9141330d0266ea8f6f39563d2"
+    },
+    "iosApp/iosApp/ContentView.swift": {
+      "bytes": 1929,
+      "gitBlob": "2aafdd172cb200253cb75de6761457ebe30630b8",
+      "mode": "100644",
+      "sha256": "c7756644d307b2a9ea25f198fe2f099d41016d6cbe2a89bc3d7ac2aa3d35d4b7"
+    },
+    "iosApp/iosApp/ElectrumConnection.swift": {
+      "bytes": 8603,
+      "gitBlob": "a6dd8ceabb92e33b5ea1c73757be6da9c2197ab8",
+      "mode": "100644",
+      "sha256": "0944a92bb9462796537ac344e94ac9cd53467618359690bf19c1d74b249a1ee7"
+    },
+    "iosApp/iosApp/FileBridge.swift": {
+      "bytes": 3061,
+      "gitBlob": "7119e75dcaa036449dfa6913b583ceaf86258a66",
+      "mode": "100644",
+      "sha256": "a6723fb80867b35703449793fff4ebc36ce6e39567740880e5a85cdedc97082e"
+    },
+    "iosApp/iosApp/Info.plist": {
+      "bytes": 2549,
+      "gitBlob": "4e3b88bd334e6a3b81b9842507c2d31d7310385e",
+      "mode": "100644",
+      "sha256": "1072de2956bc0858bdf4d1adb2d965e8e7bc4e5dc18c06280ba6a1ff89fe7e8a"
+    },
+    "iosApp/iosApp/Keychain.swift": {
+      "bytes": 7964,
+      "gitBlob": "8cd190b22737b82a5359399cfa8eebc957c3b50b",
+      "mode": "100644",
+      "sha256": "81a62a068f89c32a99d52d3f8a804c974e7f1b85c1e36e3c131b1958cd759962"
+    },
+    "iosApp/iosApp/LndmobileEngine.swift": {
+      "bytes": 5553,
+      "gitBlob": "3d6e83b4bbccd56ce4c7d01483400de180226174",
+      "mode": "100644",
+      "sha256": "342c58e6d7a4d8c1aec1bec22a6c16e35d95fc88efa34bfcba2ae21394bcaf37"
+    },
+    "iosApp/iosApp/MoveStages.swift": {
+      "bytes": 2249,
+      "gitBlob": "be988dfc17bb4b0504081c9540dfa7a630686047",
+      "mode": "100644",
+      "sha256": "e01a437d1b348e7790070f458511b6b240b8a44cedcba8602b1df589e37807c3"
+    },
+    "iosApp/iosApp/PrivacyInfo.xcprivacy": {
+      "bytes": 1033,
+      "gitBlob": "1eb4b2e038c65fada731116edfda67f854fc3f6f",
+      "mode": "100644",
+      "sha256": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4"
+    },
+    "iosApp/iosApp/QrCode.swift": {
+      "bytes": 647,
+      "gitBlob": "e00331a343fa879bef8377e0114d93c1278ece9b",
+      "mode": "100644",
+      "sha256": "32ad047d858ce5feb9cf16d6c12923612cdca63a1e8c553668cce1c2850b2d03"
+    },
+    "iosApp/iosApp/QrScannerViewController.swift": {
+      "bytes": 5695,
+      "gitBlob": "2de9dcf26257a38fcc0ef280cc8179e1bb62c690",
+      "mode": "100644",
+      "sha256": "eb28fdd8ba6a3f97e90e5f719c08a5d0c1c58d913ba57a4f3fcad5b5ad91ba1b"
+    },
+    "iosApp/iosApp/ca.lproj/InfoPlist.strings": {
+      "bytes": 483,
+      "gitBlob": "efffdec547412c146fee82a97db832f6652d9703",
+      "mode": "100644",
+      "sha256": "bb799975b51eee43a8c8a701854fb84381bb83e427d1b5b1903e0b502520a26f"
+    },
+    "iosApp/iosApp/de.lproj/InfoPlist.strings": {
+      "bytes": 507,
+      "gitBlob": "7ce9f946e0b44d7fa6ad396240bc93f4dfa4aa84",
+      "mode": "100644",
+      "sha256": "da3471aef3111a69dc7a6e47159ff86ea885085812a68dd0a3ba4b50b2d4f044"
+    },
+    "iosApp/iosApp/es.lproj/InfoPlist.strings": {
+      "bytes": 469,
+      "gitBlob": "bad31ae22460948c9d1187100804d839e6189c78",
+      "mode": "100644",
+      "sha256": "57fb777bf2964760bc1627ebe67a7d9c154c4a1fa1718d9220630148615f15a3"
+    },
+    "iosApp/iosApp/fr.lproj/InfoPlist.strings": {
+      "bytes": 515,
+      "gitBlob": "b8d43605d6965607918ed51957f8fd81a1d39c5b",
+      "mode": "100644",
+      "sha256": "8ab15056cedb51e32ce62f6c7c459c066b6affecdd00b409eb81d8578380048e"
+    },
+    "iosApp/iosApp/iOSApp.swift": {
+      "bytes": 355,
+      "gitBlob": "57a6d9dbe50fa82f84dfaee882f2dda4efb71d7f",
+      "mode": "100644",
+      "sha256": "f79e0bc321919307de75ea30cbb335b00ca820fe7149692e41c3b64a66283990"
+    },
+    "iosApp/iosApp/it.lproj/InfoPlist.strings": {
+      "bytes": 473,
+      "gitBlob": "1ee91c2d7583ebd4959ee9807171a46c921117e5",
+      "mode": "100644",
+      "sha256": "842e077662e7c47799884b3581a75633731122253c77a6172d4e6b22224ce4bb"
+    },
+    "iosApp/iosApp/pt.lproj/InfoPlist.strings": {
+      "bytes": 483,
+      "gitBlob": "e76ec2403844278df218874f77e969d71e06dd50",
+      "mode": "100644",
+      "sha256": "b71f713686528244aa1ba1bccd2787f0b4295511dac2480680083b61d1197bf2"
+    },
+    "iosApp/iosApp/zh-Hans.lproj/InfoPlist.strings": {
+      "bytes": 459,
+      "gitBlob": "23847ca15fb517299b9e88fe788edd68955c4632",
+      "mode": "100644",
+      "sha256": "32a3f24aad71867cf3450b99b6334c3fc8b03bab4cdef151162a1d56d16a873e"
+    },
+    "lnd-engine/ENGINE": {
+      "bytes": 1676,
+      "gitBlob": "f5aec06ce741f0d3e8735a4a0c752056476c9601",
+      "mode": "100644",
+      "sha256": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0"
+    },
+    "lnd-engine/build-ios.sh": {
+      "bytes": 1487,
+      "gitBlob": "9777dd3030563cb1aac07888b29d9b4b77c621bc",
+      "mode": "100755",
+      "sha256": "e596bf7400a797f10cad0ba3e0b02cbe6760af10dae81bfbfb96fac7902e33cf"
+    },
+    "scripts/archive-release.sh": {
+      "bytes": 3596,
+      "gitBlob": "532c4bb70aaff63ef3cff86fdfb64e7689413899",
+      "mode": "100755",
+      "sha256": "4da2a75216680e1e7423f7cca781dd3d36e6cfc99f66d5408be8b206c35646ec"
+    },
+    "scripts/bounded-diagnostic.py": {
+      "bytes": 925,
+      "gitBlob": "8b104f1416ebe93a47872e456836429cdb18b35b",
+      "mode": "100644",
+      "sha256": "f7624940f418a75d571008f14a56669f8ee7254df13ab4ba7b2729bf0e49442d"
+    },
+    "scripts/check-runtime.py": {
+      "bytes": 1787,
+      "gitBlob": "fb140020a3200ced4a7511d08cf07cc6f4aa76b1",
+      "mode": "100644",
+      "sha256": "747c93b4acaf4f3cf949e725a4d9ecf6bfb9a7c93b9bfdf30ef502c4493a413e"
+    },
+    "scripts/check-screen.swift": {
+      "bytes": 3076,
+      "gitBlob": "6d01066db3f8527eb201fcd70fbc4572793058ca",
+      "mode": "100644",
+      "sha256": "0f0fc8cb1c3d080e7f97a39bd1eb2e6bac5916a65250fab7ef6ee1d709a25cb8"
+    },
+    "scripts/ci-screenshots.sh": {
+      "bytes": 10627,
+      "gitBlob": "565f23cedea683504c2b6dfd93d12ef794f16661",
+      "mode": "100755",
+      "sha256": "8ca9814549d3b25336572bebeb870b3b4a66b941fca73a962e2d3ffc1901d6be"
+    },
+    "scripts/fetch-ark-engine.sh": {
+      "bytes": 153,
+      "gitBlob": "3e018f616e9f88c6e575cb8b44f9153d4d1a64e9",
+      "mode": "100755",
+      "sha256": "446d361b495ffff4284f07b5904669f2c495c0f938086918d015506b24677ca4"
+    },
+    "scripts/fetch-engine.sh": {
+      "bytes": 2662,
+      "gitBlob": "4a2ed815c26be49a62eac8dd7ee53e89c06ef4e5",
+      "mode": "100755",
+      "sha256": "e5bc63f482fe26861fc1a6e1741e372b988207272f272f40e1b1c0c1145d9a3a"
+    },
+    "scripts/fetch-lnd-engine.sh": {
+      "bytes": 153,
+      "gitBlob": "e743bc4dcba5fd288c859772401904a98a7ca45b",
+      "mode": "100755",
+      "sha256": "09629a0e495148665131729d8ce1e53f3e91020da8684802a7b1d4a4e42c4c45"
+    },
+    "scripts/fetch-tor-engine.sh": {
+      "bytes": 153,
+      "gitBlob": "052749f5d61451fa971f48c7c3546785b3436adb",
+      "mode": "100755",
+      "sha256": "e1df3252f52c657d3f2ea7d164787522cdb5aa399d8a08b4d5ba41f90b8cdaab"
+    },
+    "scripts/fixtures/README.md": {
+      "bytes": 438,
+      "gitBlob": "2b3893ae7ffa515fd2cf7c3240632a236f76e6f7",
+      "mode": "100644",
+      "sha256": "a081f452f370ca4cefef7f6af67274f5cad0fe996f9bdddfdf2256d4ce647c05"
+    },
+    "scripts/fixtures/ln-running-es.png": {
+      "bytes": 359720,
+      "gitBlob": "a02d9f782a4e224b2d789d1575872d93e0720c4b",
+      "mode": "100644",
+      "sha256": "ab1e29fd9cd59c84bed39a5a6f17c0ec64d65eb6e65c26cb8165402d1e766d3a"
+    },
+    "scripts/fixtures/ln-running-welcome.png": {
+      "bytes": 454009,
+      "gitBlob": "fccfaec12d2d528acf9219a0f725b481f28ff931",
+      "mode": "100644",
+      "sha256": "b63ad8a8f625f31bb82a3fe2c1a0666e79eaab03468aae76bd53a9c2b28952cd"
+    },
+    "scripts/fixtures/ln-startup-41792640577.txt": {
+      "bytes": 611,
+      "gitBlob": "8a29b32a7b42de4f05ec548abae5402ca0e29cea",
+      "mode": "100644",
+      "sha256": "0f480de0f412ac8a133d9e25e1eac15946fb610afd97f1b993d6498bd7567f46"
+    },
+    "scripts/fixtures/note-screen.png": {
+      "bytes": 274083,
+      "gitBlob": "6e979ebc27353c565438b26094e234dd1dd200d1",
+      "mode": "100644",
+      "sha256": "7d61effbdce775103df3b8353f0a547fac7d7d224345143f80ea5e609f396151"
+    },
+    "scripts/fixtures/restore-form-desktop.png": {
+      "bytes": 23959,
+      "gitBlob": "1ed91f006ce1aeeeb0ea842fda034de04c93e336",
+      "mode": "100644",
+      "sha256": "cc1fe4c623809a589d189922534c9eed66a73e9ebe4cc81f3bfe4ed5089aee3f"
+    },
+    "scripts/fixtures/restore-form-ios-556.png": {
+      "bytes": 173493,
+      "gitBlob": "2e7f997517e19bb650f1b03114febc193a10d326",
+      "mode": "100644",
+      "sha256": "b7cddd88ab878299fb1469f1d19cc37fb9d77da92e516fe935ffb30a9023e831"
+    },
+    "scripts/fixtures/restore-springboard.png": {
+      "bytes": 2802336,
+      "gitBlob": "37ec230304f7b6ded016d6b5f677d0ebdfb8d465",
+      "mode": "100644",
+      "sha256": "f443ae07822e066197984a753fbca5574d52046eb42b45cebc36ddd5d9f198b4"
+    },
+    "scripts/fixtures/restore-welcome.png": {
+      "bytes": 454009,
+      "gitBlob": "fccfaec12d2d528acf9219a0f725b481f28ff931",
+      "mode": "100644",
+      "sha256": "b63ad8a8f625f31bb82a3fe2c1a0666e79eaab03468aae76bd53a9c2b28952cd"
+    },
+    "scripts/fixtures/simple-blank.png": {
+      "bytes": 63172,
+      "gitBlob": "8e1f145dcda88df02b755625e5cdb75f5bcb9b15",
+      "mode": "100644",
+      "sha256": "aa1fbc055cb47f2bec1fbd9d620086ffa17896a8a52c227d5a3dc94723e7a295"
+    },
+    "scripts/fixtures/tor-live-blank.png": {
+      "bytes": 63172,
+      "gitBlob": "8e1f145dcda88df02b755625e5cdb75f5bcb9b15",
+      "mode": "100644",
+      "sha256": "aa1fbc055cb47f2bec1fbd9d620086ffa17896a8a52c227d5a3dc94723e7a295"
+    },
+    "scripts/i18n-ios/ca.json": {
+      "bytes": 75086,
+      "gitBlob": "d113a3599a4a8375e8a3fe5e81df0200d5feaaff",
+      "mode": "100644",
+      "sha256": "e28bde7dfa58c57fec2a182baa2a3743c8a6b634e549d181966b28ec85f71154"
+    },
+    "scripts/i18n-ios/de.json": {
+      "bytes": 76343,
+      "gitBlob": "cc9020c8dd748bb6b905888f69bd6b170f755632",
+      "mode": "100644",
+      "sha256": "f72bbb0831e726de004a5f1d1343bac574f39a2b4c4c68025b45f50b2fa65840"
+    },
+    "scripts/i18n-ios/es.json": {
+      "bytes": 104324,
+      "gitBlob": "532ad903290d828ba76e6bbc0fb6a67c6b946a9c",
+      "mode": "100644",
+      "sha256": "710702a8f7bfdbe90bf8b989aecefac2865ad38f79b9f35ea0d142786dc50f1d"
+    },
+    "scripts/i18n-ios/fr.json": {
+      "bytes": 76889,
+      "gitBlob": "6704a7e4b411cb4ae85c34a83d2da55f65d12a78",
+      "mode": "100644",
+      "sha256": "5c6a9c29b1575680da08db908f8e364f89b946264a445382a108c8c88ffbc6a6"
+    },
+    "scripts/i18n-ios/it.json": {
+      "bytes": 74398,
+      "gitBlob": "0f002d4f1d5a46892c32bb87a4a834d2293841e5",
+      "mode": "100644",
+      "sha256": "f21d0a1b1302972e693ade17a36f64012edcc7c94cf2ecfc330af4f5c7fdcea9"
+    },
+    "scripts/i18n-ios/pt.json": {
+      "bytes": 74175,
+      "gitBlob": "2dc83fb6d3b2d93a2a6ce292bb019feebadf9091",
+      "mode": "100644",
+      "sha256": "b7160803b8d0c18946c2af32f780c2e0b17bedbd934162482e584a91fa66ff0a"
+    },
+    "scripts/i18n-ios/zh.json": {
+      "bytes": 70296,
+      "gitBlob": "64cd131b0c13d2da892ddae2b4eeb3a0713e0285",
+      "mode": "100644",
+      "sha256": "602ec5baf35287798179578c3f1159714848dfac1222932063a8f3b4b8d9afe1"
+    },
+    "scripts/prepare-capture-simulator.sh": {
+      "bytes": 875,
+      "gitBlob": "06bc36e50b43cbae189957d684bbf187d4c83e7c",
+      "mode": "100644",
+      "sha256": "d81e9129f13b1260c4d6eb4bdc502b9ce5e8a9ab7230f2b262df71aef472ef28"
+    },
+    "scripts/select-capture-simulator.py": {
+      "bytes": 2078,
+      "gitBlob": "9967df26a7de5e0dbaa8a5c06e96e004c006eff5",
+      "mode": "100644",
+      "sha256": "81b951aedf5556ff462ef2ad19511b07f37100cf1b5bbedff291ebe5359c3aaa"
+    },
+    "scripts/sync-i18n.py": {
+      "bytes": 2749,
+      "gitBlob": "71061df4aa36050c8e8fcfa7527c486a44aec2ad",
+      "mode": "100755",
+      "sha256": "0ff7b129745400a158618557fd0e411d83687cfcfeedaa3175b372c1ee36c5b2"
+    },
+    "scripts/test-bounded-diagnostic.py": {
+      "bytes": 3012,
+      "gitBlob": "f383fdc3ae87f1126b7c0fdf41397beea5dfc2e7",
+      "mode": "100644",
+      "sha256": "b989b37c02d667410d5d68392f93e32374f6afb559d6fa77c50d17e83a58c9aa"
+    },
+    "scripts/test-move-stages.swift": {
+      "bytes": 3782,
+      "gitBlob": "7094c42ab04cfeaedbc253d740f9bf612f3801c9",
+      "mode": "100644",
+      "sha256": "2335f9af18e28cd2df8f539c39b4564cf6432eeb7654d1862b6cce6202c2986e"
+    },
+    "scripts/test-prepare-capture-simulator.py": {
+      "bytes": 2803,
+      "gitBlob": "bdc32aec77da26777ad61e5fa98249223466bf92",
+      "mode": "100644",
+      "sha256": "83a96aca47ae39008db43e9ee29398059598a161139cc13693741f34fcc98fbe"
+    },
+    "scripts/test-restore-capture.py": {
+      "bytes": 3222,
+      "gitBlob": "f4bda15a90583b6b45951ff481ecd0ce0f6e5f3b",
+      "mode": "100644",
+      "sha256": "9a436b1358d16b0879a445f244346c4504e6672077c895c6c63cb52040a8b0b0"
+    },
+    "scripts/test-runtime-check.py": {
+      "bytes": 4385,
+      "gitBlob": "575b0a95113212f68159e7ff80c5d403e2b53aa7",
+      "mode": "100644",
+      "sha256": "171a1e92510c71dcd034e63ed3c8ca69646f1569ae47903d6d8fb0622d441c50"
+    },
+    "scripts/test-select-capture-simulator.py": {
+      "bytes": 2885,
+      "gitBlob": "9031e6e4e9a8d470e53813cb563d4ff3d3c42566",
+      "mode": "100644",
+      "sha256": "bb0f9a44262449a9b3dbf0b8dd8fe3df80f343d5e1487480e8f112de593f5ffa"
+    },
+    "scripts/test-ui-startup.py": {
+      "bytes": 4207,
+      "gitBlob": "4e21f130d04e4934f487a92152b6b123a7c2f99e",
+      "mode": "100644",
+      "sha256": "f9cd89abff69a59dab77b9cc730dde6a17a47d68c59695ce0e60c614cb0213b7"
+    },
+    "settings.gradle.kts": {
+      "bytes": 231,
+      "gitBlob": "32102914339ae62176eed4fe8f1e7cbb70af365c",
+      "mode": "100644",
+      "sha256": "491abed9bff12debfa96360bf9d634b3aebab4e4cc0d967526b98e085142f3cd"
+    },
+    "tools/android-vectors/build.gradle.kts": {
+      "bytes": 8136,
+      "gitBlob": "ca19dc20a92b165fc9c12332e628f7b69fec03ac",
+      "mode": "100644",
+      "sha256": "c12afe6cea70b06f62ceac76c6860ee5500b46bca80c548bbbd744aee3fc62ce"
+    },
+    "tools/android-vectors/settings.gradle.kts": {
+      "bytes": 179,
+      "gitBlob": "3a36516d65d40c4029fb72af347d23d8c8028734",
+      "mode": "100644",
+      "sha256": "c1a617b92a44cecfe9d20a3f326bcccd3ac179e702eccf43bff965f034a7b3c7"
+    },
+    "tools/android-vectors/src/main/kotlin/Ark.kt": {
+      "bytes": 1436,
+      "gitBlob": "82e6d6e4cfa728f74ec2c223025684995ed183c6",
+      "mode": "100644",
+      "sha256": "9cafed5ef044275e945682e067615e0f92ba1d14bdc218920be5d94aa4557ea7"
+    },
+    "tools/android-vectors/src/main/kotlin/Generate.kt": {
+      "bytes": 10293,
+      "gitBlob": "395534109b5fcce9140eaf9c3364ac8d7f49ed70",
+      "mode": "100644",
+      "sha256": "78f6276c7a64f77001c36e5c2735385c58104b3a93a036eaf23251d00c23b15a"
+    },
+    "tools/android-vectors/src/main/kotlin/Interop.kt": {
+      "bytes": 21863,
+      "gitBlob": "e32304164e26328183370b4de8ff33839909227c",
+      "mode": "100644",
+      "sha256": "fc10415932bfae8211b5893c544447f35452d2c86ee939185cb189871b8f72ff"
+    },
+    "tools/android-vectors/src/main/kotlin/Kilojoin.kt": {
+      "bytes": 18552,
+      "gitBlob": "54acbd02f92089496b5998a3a31cfec21bb72386",
+      "mode": "100644",
+      "sha256": "b0e0cbdf42df49c552ad5502c900a9daecc74141cd4a7278887543829ac2e330"
+    },
+    "tools/android-vectors/src/main/kotlin/Ln.kt": {
+      "bytes": 8172,
+      "gitBlob": "09022d041ec8470d160bd64cdac3174d382c49cd",
+      "mode": "100644",
+      "sha256": "88ae38da644943199afef4bc9926cdea2f51a5f8668881977db402abb1b04883"
+    },
+    "tools/android-vectors/src/main/kotlin/Maturity.kt": {
+      "bytes": 1881,
+      "gitBlob": "7655d96e54b7f297b1ac021869af030831df1a9a",
+      "mode": "100644",
+      "sha256": "104c9bd4e2994af48df4246977e6c8c3e57666a9bd913e3af2a7a24fd2a08ef3"
+    },
+    "tools/android-vectors/src/main/kotlin/Onchain.kt": {
+      "bytes": 12926,
+      "gitBlob": "47289891117c3a0f981d998081ba72b3e596e479",
+      "mode": "100644",
+      "sha256": "df4450ed81d6aaea43da7c113657c4df26066e2c034f926d37ea0a876ef6709c"
+    },
+    "tools/android-vectors/src/main/kotlin/android/util/Base64.kt": {
+      "bytes": 359,
+      "gitBlob": "4cc1873d93b5af6bf4bfb84c3395eb5aad40cafb",
+      "mode": "100644",
+      "sha256": "bb68561d6dbf0bce6429c8f89406ad8085efd6e45336d59a8c4f66b4e045fd7b"
+    },
+    "tools/android-vectors/src/main/kotlin/com/kilombino/pyblockwatch/ark/ArkNative.kt": {
+      "bytes": 584,
+      "gitBlob": "d93f0e0ad5515f65082273b4ea2f88cd32aa0bac",
+      "mode": "100644",
+      "sha256": "1db12a6ba1d5a0898c83221f4fd9cc2675a0eb67147f33bea67e40203932b291"
+    },
+    "tools/android-vectors/src/main/kotlin/com/kilombino/pyblockwatch/chain/Tor.kt": {
+      "bytes": 253,
+      "gitBlob": "2598f20feab70f47a00b65a347e97c1b518f507a",
+      "mode": "100644",
+      "sha256": "edc62a05f8151d8318f716e349304b967be88a81c5ec6452db354d0580bcfdab"
+    },
+    "tools/android-vectors/src/main/kotlin/com/kilombino/pyblockwatch/data/Scanner.kt": {
+      "bytes": 227,
+      "gitBlob": "a78c9b401206d89389d62fc02524d86ffc07859a",
+      "mode": "100644",
+      "sha256": "cfd375d45211cfc205d03dd56fc4200f8697e709a02054d84700b2c54a4e6d31"
+    },
+    "tor-engine/.gitignore": {
+      "bytes": 5,
+      "gitBlob": "447ef77719b65458ec85dc4d29a1acd09fc9bcc3",
+      "mode": "100644",
+      "sha256": "cd1425099828fcc67134b5cfa8bdc2deefe78d5dda91233ce940b6caa15f71f1"
+    },
+    "tor-engine/ENGINE": {
+      "bytes": 1151,
+      "gitBlob": "097e09d3f1bc736fe17ffd682f06eb6fb1b3628e",
+      "mode": "100644",
+      "sha256": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
+    },
+    "tor-engine/build-ios.sh": {
+      "bytes": 5074,
+      "gitBlob": "79b6e4381460b10bac96fd354efacb7fee794525",
+      "mode": "100755",
+      "sha256": "33cfc06131332f457ef92840b2fdfad9588f41d49817f67a3fd8cc98b97fc06e"
+    },
+    "tor-engine/kilombino-tor/.gitignore": {
+      "bytes": 8,
+      "gitBlob": "2f7896d1d1365eafb0da03d9fe456fac81408487",
+      "mode": "100644",
+      "sha256": "b53ee26e6ff1da219b0563333a76d2c9ec19eec713d6ee54e11a1edacb0e9f3d"
+    },
+    "tor-engine/kilombino-tor/Cargo.lock": {
+      "bytes": 133779,
+      "gitBlob": "67ce1cc5e545e40591775db2b631e72c04d713a0",
+      "mode": "100644",
+      "sha256": "9e79b53ddbe09a9fdd122352d8f8a7eef9a402ba9fe573691c6264051cb7fd9e"
+    },
+    "tor-engine/kilombino-tor/Cargo.toml": {
+      "bytes": 2029,
+      "gitBlob": "0eb35b1f0c552ec8c5d527047441801eeba3c8e6",
+      "mode": "100644",
+      "sha256": "59ab5a44b587447dc88aa4dd347b03da68512573a94fc959a4e3d89534d26a4a"
+    },
+    "tor-engine/kilombino-tor/examples/live.rs": {
+      "bytes": 2751,
+      "gitBlob": "f42d5036ba8c7bfac0a912a8059e4c67c0666fd3",
+      "mode": "100644",
+      "sha256": "d4d15c9537daa1371f5cd4f9e2d1887c84fbfbab7b23539a1d6094bd157957b9"
+    },
+    "tor-engine/kilombino-tor/include/kilombino_tor.h": {
+      "bytes": 846,
+      "gitBlob": "71aa04ec145902aac9f18ea08e0015f40ab11fca",
+      "mode": "100644",
+      "sha256": "0785a942bb70eb3cba2338f030a4886bbdb22945f010bb4b66c64c8edda8c647"
+    },
+    "tor-engine/kilombino-tor/include/module.modulemap": {
+      "bytes": 66,
+      "gitBlob": "c168f4af6fdbf27cffcc9f08d36e01ede1102c7c",
+      "mode": "100644",
+      "sha256": "3fb6de0069e37ebc56b86126037c66c71d8cdfe9b5158e903db380bd0eea5284"
+    },
+    "tor-engine/kilombino-tor/src/lib.rs": {
+      "bytes": 11125,
+      "gitBlob": "c9979a0991d14429055e3a6306269160a309e644",
+      "mode": "100644",
+      "sha256": "3d2ccec9d4e135659b11b7824a93e3969a335656ee73fc6a953d4d00fdc64b3e"
+    }
+  },
+  "head": "c00f0d35fc2544db4c9302dc6075e8e64968ecd8",
+  "independentReview": false,
+  "nativeFullReceiptSha256": "445ef2d02485c11990e79e3231819b1dcefacf1494c7747c8c86d28067053b6d",
+  "nativeReceiptSha256": "ec81aa0f73d8ceadba17dc4c2493b9e57c7e59f9b1401ba70403b43b3cf93cc6",
+  "productPR": 132,
+  "schema": "kilowallet-source-pin-review/v1",
+  "signed": false,
+  "tree": "9f68145e7a065282f96c4adb2838b343a07acd73",
+  "uploaded": false,
+  "version": "1.0.0"
+}

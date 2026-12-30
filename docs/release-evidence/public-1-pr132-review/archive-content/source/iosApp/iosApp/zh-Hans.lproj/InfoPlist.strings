@@ -1,0 +1,4 @@
+/* Info.plist permission texts (zh-Hans); English is in Info.plist itself. */
+"NSCameraUsageDescription" = "扫描二维码以读取付款信息、钱包公钥、已签名的交易和节点连接信息。";
+"NSFaceIDUsageDescription" = "Face ID 用于解锁你的助记词，以便签名付款或显示助记词。";
+"NSLocalNetworkUsageDescription" = "输入节点或 Electrum 服务器的地址后，连接到你本地网络中的该节点或服务器。";
