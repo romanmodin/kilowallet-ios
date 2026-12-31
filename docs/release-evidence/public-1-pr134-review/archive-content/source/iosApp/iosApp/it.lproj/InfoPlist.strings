@@ -1,0 +1,4 @@
+/* Info.plist permission texts (it); English is in Info.plist itself. */
+"NSCameraUsageDescription" = "Scansiona i codici QR per pagamenti, chiavi pubbliche del portafoglio, transazioni firmate e dati di connessione al nodo.";
+"NSFaceIDUsageDescription" = "Face ID sblocca le tue parole di recupero per firmare un pagamento o per mostrarle.";
+"NSLocalNetworkUsageDescription" = "Connettiti al tuo nodo o server Electrum sulla rete locale quando ne inserisci l'indirizzo.";

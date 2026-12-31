@@ -1,0 +1,66 @@
+{
+  "artifacts": {
+    "release-build-log": {
+      "id": 18360842271,
+      "sha256": "d6d6e9a30ea57d69c6f245084870d129503564a24cbcae45186048b897d96be5",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18360842271"
+    },
+    "reports": {
+      "id": 18358991750,
+      "sha256": "751fac398564a290af8c1676a3276f84447f287d5546ac45c6e369a81a4686b6",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18358991750"
+    },
+    "screenshots": {
+      "id": 18358817082,
+      "sha256": "13b3b786831f94077b6d6c4a6a86186a7e43387b48e92ecd3bda61eeca7d6411",
+      "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18358817082"
+    }
+  },
+  "attempt": 1,
+  "commit": "9e604ebc7a9daea0aa6ffd10b3c7749f9f24292a",
+  "engineHashes": {
+    "KilombinoArk.xcframework": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+    "KilombinoTor.xcframework": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+    "Lndmobile.xcframework": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a"
+  },
+  "job": 164131658731,
+  "limitations": "Offline validation of supplied evidence only. Fetch metadata/logs/artifacts from authenticated GitHub pinned run/attempt; verify protected independent approval, old/new signed export parity, real upgrade and Apple records separately. Never authorizes signing or uploads.",
+  "logSha256": "19cb05f64cf25f86f9d952ac653172c3f5a65f2c7c85153ce73cfdcda38f0763",
+  "merge": "d7c6b1943e82d90b67fdf4b19a6a962fe7632ab5",
+  "reports": {
+    "bundle_launches": 76,
+    "electrum_result_count": 1,
+    "engine_markers": {
+      "arkBackupRestored": true,
+      "coinjoinRelayThroughTor": true,
+      "electrumEvidencePresent": true,
+      "emptyChannelBackupRpc": true,
+      "lightningUsesTor": true,
+      "onionPeerConnected": true,
+      "torStarted": true,
+      "watchtowerRegistered": true
+    },
+    "fundedChannelRestoreTested": false,
+    "note": "Review actual Electrum outcome separately; native smoke, empty backup RPC etc. are not funded recovery.",
+    "physicalPhoneTested": false,
+    "test_counts": {
+      "app-desktop": {
+        "pass": 202
+      },
+      "app-ios": {
+        "pass": 174
+      },
+      "core-ios": {
+        "pass": 134
+      },
+      "core-jvm": {
+        "pass": 278,
+        "skipped": 1
+      }
+    }
+  },
+  "result": "UNSIGNED_NATIVE_EVIDENCE_MATCHES",
+  "run": 53008360519,
+  "screenshots": 76,
+  "tree": "a7ec5c1ef6204808b29fefb8e86b7366bcad92f5"
+}
