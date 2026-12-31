@@ -1,0 +1,5 @@
+# PR134 replacement source and unsigned producer review
+
+Exact publisher 9e604ebc7a9daea0aa6ffd10b3c7749f9f24292a / tree a7ec5c1ef6204808b29fefb8e86b7366bcad92f5, native run 53008360519/a1/job 164131658731 verified actual artifacts: 788 passes, 1 historical skip, 23 migrations, 20 privacy/backup, 76 frames/launches, unsigned arm64 iOS16.0 Xcode 26.3 / SDK 26.2. The optional Electrum probe did not establish trust or send application data. No physical install, funded restore or signed export. All 408 files checked; 6 source differences relative to PR132 and no engine/workflow/resource changes. Retained three exact engine archives and arm64 slices rehashed. The archive and producer checkers are bound to PR134.
+
+Draft review only. This package neither reserves a build nor authorizes signing or uploads. Separate independent source/pin review, protected coordinator verification, build reservation and credential-isolated unsigned archive, signed export comparison, physical synthetic upgrade and Apple processing/group eligibility remain required. Existing submission remains untouched.

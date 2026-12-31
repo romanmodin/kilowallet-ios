@@ -1,0 +1,51 @@
+{
+  "assignedReplacementBuild": null,
+  "bundleId": "com.kilombino.kilowallet",
+  "engineManifests": {
+    "ark": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+    "lnd": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+    "tor": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009"
+  },
+  "locales": {
+    "ca.json": "284d915e6d78c9f8643c8c668a15f120fe92d6b0b568b4ff36aa938ccb683a8c",
+    "de.json": "024ccdf3971ddebc1fc7f40abe64590fd996615db0a705bdde21e28e1a3ce110",
+    "es.json": "e3c8505a2a6d8d1243488650ad10a96af3b562572eef1b2cfe81877d0bac5a9e",
+    "fr.json": "c4dbdff444f70147adb79779a7a0648ecb4463693d998159b1bfb6a22197daec",
+    "it.json": "6be97485eb721c53d4a3a118dbc3a7bdfe1f6e972cdf0d389a2473dd377c5716",
+    "pt.json": "9625ce8f1058b780a23a0a92205302e33c0bba773049986aae5787fed3d13b8c",
+    "zh.json": "90828c69e07271bd84fa960c676cd9ee75e2a0e0f2ec52a49ebe790fba147cef"
+  },
+  "nativeArtifacts": null,
+  "nativeAttempt": 1,
+  "nativeCheckout": "d7c6b1943e82d90b67fdf4b19a6a962fe7632ab5",
+  "nativeJob": 164131658731,
+  "nativeReceiptSha256": null,
+  "nativeRun": 53008360519,
+  "parent": "c00f0d35fc2544db4c9302dc6075e8e64968ecd8",
+  "privacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
+  "producer": null,
+  "productPR": 134,
+  "publisherSourceCommit": "9e604ebc7a9daea0aa6ffd10b3c7749f9f24292a",
+  "publisherTree": "a7ec5c1ef6204808b29fefb8e86b7366bcad92f5",
+  "scope": "Offline content validation only; not native evidence, producer authentication, reservation or signing approval",
+  "sourceFiles": {
+    "app/src/commonMain/composeResources/files/i18n/ca.json": "284d915e6d78c9f8643c8c668a15f120fe92d6b0b568b4ff36aa938ccb683a8c",
+    "app/src/commonMain/composeResources/files/i18n/de.json": "024ccdf3971ddebc1fc7f40abe64590fd996615db0a705bdde21e28e1a3ce110",
+    "app/src/commonMain/composeResources/files/i18n/es.json": "e3c8505a2a6d8d1243488650ad10a96af3b562572eef1b2cfe81877d0bac5a9e",
+    "app/src/commonMain/composeResources/files/i18n/fr.json": "c4dbdff444f70147adb79779a7a0648ecb4463693d998159b1bfb6a22197daec",
+    "app/src/commonMain/composeResources/files/i18n/it.json": "6be97485eb721c53d4a3a118dbc3a7bdfe1f6e972cdf0d389a2473dd377c5716",
+    "app/src/commonMain/composeResources/files/i18n/pt.json": "9625ce8f1058b780a23a0a92205302e33c0bba773049986aae5787fed3d13b8c",
+    "app/src/commonMain/composeResources/files/i18n/zh.json": "90828c69e07271bd84fa960c676cd9ee75e2a0e0f2ec52a49ebe790fba147cef",
+    "iosApp/iosApp/Info.plist": "1072de2956bc0858bdf4d1adb2d965e8e7bc4e5dc18c06280ba6a1ff89fe7e8a",
+    "iosApp/iosApp/PrivacyInfo.xcprivacy": "1f2b61b73d00d81cbc942ba97f465058e5c76697e1dbcc17df6e2d3b0fabb4c4",
+    "iosApp/iosApp/ca.lproj/InfoPlist.strings": "bb799975b51eee43a8c8a701854fb84381bb83e427d1b5b1903e0b502520a26f",
+    "iosApp/iosApp/de.lproj/InfoPlist.strings": "da3471aef3111a69dc7a6e47159ff86ea885085812a68dd0a3ba4b50b2d4f044",
+    "iosApp/iosApp/es.lproj/InfoPlist.strings": "57fb777bf2964760bc1627ebe67a7d9c154c4a1fa1718d9220630148615f15a3",
+    "iosApp/iosApp/fr.lproj/InfoPlist.strings": "8ab15056cedb51e32ce62f6c7c459c066b6affecdd00b409eb81d8578380048e",
+    "iosApp/iosApp/it.lproj/InfoPlist.strings": "842e077662e7c47799884b3581a75633731122253c77a6172d4e6b22224ce4bb",
+    "iosApp/iosApp/pt.lproj/InfoPlist.strings": "b71f713686528244aa1ba1bccd2787f0b4295511dac2480680083b61d1197bf2",
+    "iosApp/iosApp/zh-Hans.lproj/InfoPlist.strings": "32a3f24aad71867cf3450b99b6334c3fc8b03bab4cdef151162a1d56d16a873e"
+  },
+  "unchangedSubmittedBuild": "30",
+  "version": "1.0.0"
+}

@@ -1,0 +1,55 @@
+{
+  "engineDeviceSlices129Sha256": "14511fad3c9a2b1106babd97a79cc6fa1afdee5b4df2f7149eb733be46a75f73",
+  "engineReceipt129Sha256": "c8b4398c67ed49ca4b4b93a774649ba6caf606c6466b0b5d978923ec1d5325ea",
+  "engines": {
+    "ark": {
+      "archiveBytes": 40413235,
+      "deviceBinaryBytes": 39100736,
+      "deviceBinarySha256": "d840df557725b10c2b0e32db717b1537402238776b9611e2b9f0b2ebb52bd148",
+      "frameworkZipSha256": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 71,
+        "(('legacy-ios', '10.0.0'),)": 373
+      },
+      "manifestPath": "ark-engine/ENGINE",
+      "manifestSha256": "5d166ca0e2b8fe806b23727c471b55db22b043bc8a1434a25b22f785691a7c79",
+      "path": "KilombinoArk.xcframework/ios-arm64/libkilombino_ark.a",
+      "unclassifiedMembers": {}
+    },
+    "lnd": {
+      "archiveBytes": 76841095,
+      "deviceBinaryBytes": 99132904,
+      "deviceBinarySha256": "b9ffc2dc8938880f79cbbe38ee1300e45310679146d145a0d723cd27555618f9",
+      "frameworkZipSha256": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 23
+      },
+      "manifestPath": "lnd-engine/ENGINE",
+      "manifestSha256": "64f64b930e22e928c740502a405c55afce957931870d5e8552f7c1e1231da1b0",
+      "outerSha256": "sha256:cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+      "path": "Lndmobile.xcframework/ios-arm64/Lndmobile.framework/Lndmobile",
+      "publisherArtifactId": 13926151586,
+      "unclassifiedMembers": {}
+    },
+    "tor": {
+      "archiveBytes": 12383491,
+      "deviceBinaryBytes": 9581720,
+      "deviceBinarySha256": "2f8839195109441fb183159f743317401c47888b118822952da67c1d3f8fef2e",
+      "frameworkZipSha256": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+      "loadCommands": {
+        "(('2', '16.0.0'),)": 1
+      },
+      "manifestPath": "tor-engine/ENGINE",
+      "manifestSha256": "f09e998ee901904117487175e56d888f4223bbae318cbe5b803e27c3efd88009",
+      "path": "KilombinoTor.xcframework/ios-arm64/KilombinoTor.framework/KilombinoTor",
+      "unclassifiedMembers": {}
+    }
+  },
+  "lndOuterMember": "build/lnd/Lndmobile.xcframework.zip",
+  "lndOuterSha256": "cfbbb75ae1255c88bcd46d7e196f97bf2b8d90662b3aba8594c675482e660319",
+  "observedAt": "2026-12-31T22:27:57.234148+00:00",
+  "scope": "Retained exact three engine archives, unique members, CRC, device slice bytes and corresponding source manifest pins reverified for PR134; no production archive or funded restore.",
+  "sourceCommit": "9e604ebc7a9daea0aa6ffd10b3c7749f9f24292a",
+  "sourcePinsSha256": "6b3d0b5e514f7533bd8b89d79ad47824288ebce47559755fd42ae77469347890",
+  "tree": "a7ec5c1ef6204808b29fefb8e86b7366bcad92f5"
+}

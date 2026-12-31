@@ -1,0 +1,832 @@
+{
+  "appleAvailabilityVerified": false,
+  "assignedReplacementBuild": null,
+  "compiler": {
+    "compilerTarget": "arm64-apple-ios16.0",
+    "iphoneosSDK": "26.2",
+    "releaseLogSha256": "e3a9800f41b5a66e7e8ecfbd017ba3d559b86b8d8e9f8e4e1d95b002b6966902",
+    "sdkBuild": "23C57",
+    "unsigned": true,
+    "xcode": "26.3",
+    "xcodeBuild": "17C529"
+  },
+  "electrumResult": [
+    "Error(message=Check the TLS certificate fingerprint of fulcrum.kilombino.com:17717 before trusting it. No application data was sent.) (null: no answer in 3 min); height 0"
+  ],
+  "engineMarkers": {
+    "arkBackupRestored": true,
+    "coinjoinRelayThroughTor": true,
+    "electrumEvidencePresent": true,
+    "emptyChannelBackupRpc": true,
+    "lightningUsesTor": true,
+    "onionPeerConnected": true,
+    "torStarted": true,
+    "watchtowerRegistered": true
+  },
+  "fundedChannelRestore": false,
+  "manifestSha256": "5b0d3210e379e072171bc299968980bfa99e7608457c00ddd5dc9c3a1a7883ca",
+  "migrations": {
+    "inventorySha256": "070d9880dd5adeecbe08c636d335e969f8cce3c83bca6cdbdbde8eeae67305ea",
+    "legacyMigrationPassed": [
+      "com.kilombino.kilowallet.app.ArkExportTest.matchingAndDerivedWalletsKeepTheirJournal[iosX64]",
+      "com.kilombino.kilowallet.app.ArkExportTest.presentButUnreadableWalAborts[iosX64]",
+      "com.kilombino.kilowallet.app.ArkExportTest.reopenAndBackupRefusePartialArkEvenWithNoReadableWords[iosX64]",
+      "com.kilombino.kilowallet.app.ArkExportTest.unrelatedWalletIsNotIncluded[iosX64]",
+      "com.kilombino.kilowallet.app.CoinControlTest.freezePersistsByWalletAndCorruptionFailsClosed[iosX64]",
+      "com.kilombino.kilowallet.app.CoinControlTest.frozenCoinsExcludedFromAutomaticAndMaxWithoutMutatingBalance[iosX64]",
+      "com.kilombino.kilowallet.app.CoinControlTest.interruptedUnfreezePreservesBothListsAndRejectsCorruptRecovery[iosX64]",
+      "com.kilombino.kilowallet.app.CoinControlTest.peerFlushCannotCommitFailedUnfreezeOnRestart[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.damagedChannelBackupKeepsPreviouslyStagedRecovery[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.duplicateImportDoesNotReplaceExistingWordsOrAddAnotherEntry[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.encryptedReexportKeepsUnconsumedChannelRecoveryAfterRestart[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.frozenReviewCannotPromptUnlockAndStorageChangesCannotSlipPastUnlock[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.journalDroppedWritePreventsBroadcastAndRetry[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.legacyMigrationKeepsKeychainSlotAndAddressProgressWithoutUnlocking[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.pendingChangedWhileRetryQueuedAfterUpgrade[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.pendingCorruptAfterUpgradeKeepsDeletionGuard[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.pendingIsolationAfterUpgradeAndWalletSwitch[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.recoveryBackupRequiresTheSelectedWalletAndCompleteLocalFiles[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.savedSeedWithInterruptedMetadataCommitIsRecoveredOnRestart[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.separateHotWalletsKeepSecretsNamesAddressesAndSelectionAcrossRestart[iosX64]",
+      "com.kilombino.kilowallet.app.WalletModelTest.version04UpgradePreservesPublishedWalletCatalogKeysAndPolicies[iosX64]",
+      "com.kilombino.kilowallet.core.ScbTest.anotherSeedCannotOpenIt[iosX64]",
+      "com.kilombino.kilowallet.core.ScbTest.theBackupOpensAndListsItsChannelsAsTheAndroidApp[iosX64]"
+    ],
+    "passing": {
+      "app-desktop": 202,
+      "app-ios": 174,
+      "core-ios": 134,
+      "core-jvm": 278
+    },
+    "privacyBackupPassed": [
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.absentSectionDoesNotWriteAnything[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.corruptLocalProgressCannotBeSilentlyOverwritten[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.exportRequiresVerifiedLocalStorageAndKeepsOtherWalletUntouched[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.failedStorageStopsRestoreAndRetryConservativelyMerges[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.freshRestoreRetainsNativeAndTaprootProgressAndDisclosureAfterRestart[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.importedOlderIndexCannotOverrideLegacyReceiveProgress[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.invalidSectionRejectsEveryFieldBeforeAnyWrites[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.olderBackupMergesAndNeverRollsBackCountersOrDisclosures[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.wrongWalletOrTaprootFailsWithoutChangingAnySettings[desktop]"
+      ],
+      [
+        "app-desktop",
+        "com.kilombino.kilowallet.app.WalletPrivacyKabTest.encryptedBackupRebindsReservationsToItsOwnDerivedKeys[desktop]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.absentSectionDoesNotWriteAnything[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.corruptLocalProgressCannotBeSilentlyOverwritten[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.exportRequiresVerifiedLocalStorageAndKeepsOtherWalletUntouched[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.failedStorageStopsRestoreAndRetryConservativelyMerges[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.freshRestoreRetainsNativeAndTaprootProgressAndDisclosureAfterRestart[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.importedOlderIndexCannotOverrideLegacyReceiveProgress[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.invalidSectionRejectsEveryFieldBeforeAnyWrites[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.olderBackupMergesAndNeverRollsBackCountersOrDisclosures[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyBackupTest.wrongWalletOrTaprootFailsWithoutChangingAnySettings[iosX64]"
+      ],
+      [
+        "app-ios",
+        "com.kilombino.kilowallet.app.WalletPrivacyKabTest.encryptedBackupRebindsReservationsToItsOwnDerivedKeys[iosX64]"
+      ]
+    ],
+    "skipped": [
+      [
+        "core-jvm",
+        "com.kilombino.kilowallet.core.joinblaket.JoinBlaketLiveTest.mainnetOrderbookReadOnly[jvm]"
+      ]
+    ]
+  },
+  "parentNativeReceiptSha256": "445ef2d02485c11990e79e3231819b1dcefacf1494c7747c8c86d28067053b6d",
+  "physicalInstall": false,
+  "result": "EXACT_PR134_UNSIGNED_NATIVE_EVIDENCE_MATCHES",
+  "screens": {
+    "01-welcome.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 3639,
+      "sha256": "53c32e6a451a5feeff4982669f9c6a675050e3ecd51b2bd4cf66a33ba396f885"
+    },
+    "02-history.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 7066,
+      "sha256": "8a0de9bb50d47c7f516f83dcb43ad91dc909696a4b7d6e0f021f73826d6b2d84"
+    },
+    "03-create.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 10457,
+      "sha256": "646816c5aa2d406beec58961c5f97443d9df28baa1315e921acaf7a6f87ed235"
+    },
+    "04-restore.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 13069,
+      "sha256": "b7cddd88ab878299fb1469f1d19cc37fb9d77da92e516fe935ffb30a9023e831"
+    },
+    "05-watch.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 14424,
+      "sha256": "35ced400acb557e1be5c5eb334525a103126bbcac733af84d869f3e99ce3aac2"
+    },
+    "06-home.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 15682,
+      "sha256": "58a3cc984797b0c5ce62285bd49d3f512415e8eeba9600c4fc2bdc6d5a1e6f4d"
+    },
+    "07-simple.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 17792,
+      "sha256": "c6fdbf5a18b87a4c7b07b98b7203aba4bd9c93f2866cfb399895f25490d86d1e"
+    },
+    "08-lightning.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 22650,
+      "sha256": "779388eeddfdf81c8bfff4453b1ae53a9cdd070f2ea9aef2062912a45ad24566"
+    },
+    "09-ln-starting.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 23718,
+      "sha256": "7377b5dfae0b8736e01997de98a32a3bfccae81bd2220f8e6c270757ad50cbcf"
+    },
+    "10-ln-running.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 25036,
+      "sha256": "58b5672d556de4137529761ea8875f5d03ce28aea780597c49d6d26e1ca8ed92"
+    },
+    "11-ln-failed.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 27385,
+      "sha256": "76c5628bb09c4a7a47d3e0ab0b0e8bb1836377a129b228eeb1577c87c9d38401"
+    },
+    "12-ark.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 29028,
+      "sha256": "10f5d8dd29539f3cfea59fd362a9354240a620968cdc24c1595e08e3a54af073"
+    },
+    "13-locked.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 30307,
+      "sha256": "ad70cbdfb8aa3bdd8aa1fb1f60155a6fee0d7218933d937f91529ead8847e621"
+    },
+    "14-receive.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 31245,
+      "sha256": "a70fdd32d2a9a76efc5003eaf619ebd8903f031cfe6005ef867e6c74bfd5378e"
+    },
+    "15-send.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 32329,
+      "sha256": "06157269fe875e51a24026aecf155ba30e75a50016034a8ecb717f52d9c58cbf"
+    },
+    "16-review.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 33463,
+      "sha256": "56cb0f56b9bd2568488a67ebb6d8e92c29c53b6103690371cfa311001ed7e5e3"
+    },
+    "17-replace.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 35767,
+      "sha256": "50a757d71a936c592a82312e47d7d7fc5b2f3f6d0736ba86f57d91ef49cb1afa"
+    },
+    "18-settings.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 37029,
+      "sha256": "bd0e111dc36dc2aff1e09da284fcb884b3ec060ec5e93eabb5a09f41fe0e4b66"
+    },
+    "19-pool-intro.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 38250,
+      "sha256": "c258a140940d96d3a4bafd2f56478937a9c28b98f4417e063d827efc7437d639"
+    },
+    "20-pools.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 40046,
+      "sha256": "63bcd92486e204b9f23097d675fa2cca2241b08676a5c57ce69588da14d9e9f1"
+    },
+    "21-pool-join.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 42180,
+      "sha256": "ce44b5dedfb2ae6852b71bdae5389697cb35c768132ddc8824afe9ac69bb9f4a"
+    },
+    "22-pool-create.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 43711,
+      "sha256": "f4d9fd0ff8789ec5571641d9b0943e274a3b3a6d81da8cf3bcfc08dd35a86bef"
+    },
+    "23-pool-pay.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 44781,
+      "sha256": "952c9eb8afe230791d9bbd4a0ff79377a267ae6cf40d7cdf2aab7c9bcfa7fbe4"
+    },
+    "24-pool-round.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 46804,
+      "sha256": "dda78a3ff7e9f4945f0447749e4822973edb354f8fba6284aea770eb568b6f28"
+    },
+    "25-home-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 48943,
+      "sha256": "7333f394c8684d19adc182d9aa82fa59cc84515aa471fbc1412eda05a5cb6c6b"
+    },
+    "26-receive-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 50252,
+      "sha256": "9f21c19d1815fb4edbac19f02b7a389118df3856deed8ed18dd7372a54362063"
+    },
+    "27-settings-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 52085,
+      "sha256": "b69bcf7e59eb31c5528f336c62c1fb08f2a7d4c8b00a647d92ec95f354e117d0"
+    },
+    "28-lightning-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 55066,
+      "sha256": "11c9dad8a91d00dc084521f4348fa8f8f73a203a40ac1d1ec5135627a2b997a7"
+    },
+    "29-ln-running-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 56396,
+      "sha256": "3b68e0bf52aeb191bb0dbbee3ec4c63a6a728cb240496a714f9845499bbdda75"
+    },
+    "30-pools-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 59470,
+      "sha256": "ed8a5e049b100e7d67db4d5a588dfa2547bc7ba83a54efbea0c4e970c3f0319e"
+    },
+    "31-pool-round-zh.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 60817,
+      "sha256": "2bb117360e5eb8701c96098370f97ddf751bef7fe25e961e9777ad4ed97645bb"
+    },
+    "32-home-zh.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 62450,
+      "sha256": "8841839c7501e63e763941a2ffd62b8237578a1594ec65d1e9ab63d57b5e96af"
+    },
+    "33-dice.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 63785,
+      "sha256": "f3ecb49acc9a32bcfee79be01403f61bc8e1a66f8b0da7aed9cc2e008ff83042"
+    },
+    "34-backup.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 64677,
+      "sha256": "ad1a5d324fff5089ceee90e678296674ee8bdb9eb3c1dafc69806e7e459df8aa"
+    },
+    "35-cpfp.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 65555,
+      "sha256": "1b9dc8f2771308a19d3f94206e9e5a6da83cf549473413e748a25b9208e69141"
+    },
+    "36-receive-taproot.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 66569,
+      "sha256": "f533c6dbd26ff5ec12df8db33c9775c2d00dcaf2522cab5d26e12a69b3a32c5b"
+    },
+    "37-settings-taproot.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 67738,
+      "sha256": "07bfb6001ddcb4e1f5ce94d672dc9134adf12b0f47970b12da42a6dc92d30f03"
+    },
+    "38-pool-history.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 69168,
+      "sha256": "605caa45278bca7851a4f68c33ffe64339deb44152ed7e5f6cc21b69059c9391"
+    },
+    "39-psbt.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 70121,
+      "sha256": "fb99c13d3e8af4e7a06f3af08e9fc78d31e6906939ae6a08246acda69eaa147b"
+    },
+    "40-immature.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 71036,
+      "sha256": "f17f5fefb9e90679e371f6e58501ef8bd2029ab4e4ff15659dd215df04216c02"
+    },
+    "41-dice-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 72349,
+      "sha256": "e0c002cafbcf7c6d8286af48c9487d16c88e633436ea7d49a696dffbf7af5eef"
+    },
+    "42-backup-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 73403,
+      "sha256": "b2dba3b9b118d1cce275dbb6155dcaa501aaa64313a9b3102c24c746092127ec"
+    },
+    "43-pool-history-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 74261,
+      "sha256": "b03f6a39195f59405e631e517f7cc1a969ead76a419dc3fae32933972acf86b1"
+    },
+    "44-psbt-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 75130,
+      "sha256": "87aaacf3746e7709fd5cb31afc51a612a1fa22db2de7701731d8e63ef0e5004c"
+    },
+    "45-ark-ready.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 76326,
+      "sha256": "ef1d426dace1558c905736e0196de69779857675a932c7a620394c41b2b206ba"
+    },
+    "46-ark-ready-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 77295,
+      "sha256": "270505dc9910c0bd7224f97849593f0961f5ddaf0f72e2282d744bbb03be10cd"
+    },
+    "47-ark-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 78131,
+      "sha256": "30b50a62b735d64554e2108f7057a44fba38d75ee01235660f1eb799487ece71"
+    },
+    "48-ln-bridge.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 79039,
+      "sha256": "e3de83c8a17fe50ef3574a75fe2870a5e4c999146a4de485f608e53153f491b2"
+    },
+    "49-ln-move.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 80320,
+      "sha256": "8b15cbab91520c04d9b10a22f5aea7305a5bcf1977960ff2049c249e20441ec2"
+    },
+    "50-settings-notify.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 81285,
+      "sha256": "3d729e483e0eeec56574977a1340370245fe5cd3d435dd526d1546802df8cea6"
+    },
+    "51-ln-bridge-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 82164,
+      "sha256": "a5ce7c923cd37268af7ae032624f8e22232b5d7c2df7a9b4cc7c72559581b422"
+    },
+    "52-ark-live.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 83392,
+      "sha256": "fc49f43f252c676dfc28de6613227125b1c7b6dcfd077fc3295fd16d89dd944b"
+    },
+    "53-tor-live.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 85416,
+      "sha256": "e6045c977a12de3064e318c6e3a462bae9814449e71999d7f79cef6cbdc2234f"
+    },
+    "54-tor-log.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 88565,
+      "sha256": "5efc22316c86c5d8f9eff7ce5d29d71572772729cfb46ec4bd5d9afafe23b4de"
+    },
+    "55-ln-live.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 89512,
+      "sha256": "8d8e7fc63b3b0f617f54dabd1a899b873f85b58aacdbd758c7da21c4a2d9454c"
+    },
+    "56-wallets.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 12680,
+      "sha256": "40c5f4c3996c1ff1a72e8950a1fb4017813ba5a89d07a43689fefef564ae4ef3"
+    },
+    "57-private.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 14371,
+      "sha256": "5fdffcc0a646baa4be692ff2f63b527ff849f80fb876ecb56c9565488e43cbf0"
+    },
+    "58-note.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 16971,
+      "sha256": "b270bbcf3d96fa6ade3ae0dcd2914901ca242be780807ef72e053d78745b725d"
+    },
+    "59-request.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 19385,
+      "sha256": "82f6d64ae9c9aa46c3affe918298b9a775dac1f09355d3f953f7cf8a3b002552"
+    },
+    "60-export.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 20437,
+      "sha256": "257d2cb60d2decdefc1db7923b94d9c9fe579875c9118b7796f0b149cc16a104"
+    },
+    "61-coins.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 22860,
+      "sha256": "a6fcd964d5f7ffdf9676dde133ebe0911fcb8a9364520529db6ca658014fb918"
+    },
+    "62-recipients.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 24021,
+      "sha256": "f4736b3b31e693426b47b10e11b1f7ac5d8fbbfeb2ce9c400af746bcf755ca8d"
+    },
+    "63-filters.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 26844,
+      "sha256": "21219cbfba5d86aadd7201ecd2b59d5c3bfbf74bb6e36da2446a751b33ad5bd1"
+    },
+    "64-units.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 28515,
+      "sha256": "b85fab74a3895c0f113062134ea0240bf8b9ee9baf27679d944546d2f10ddf74"
+    },
+    "65-backup-check.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 30539,
+      "sha256": "48ec5fb73e304ef0787a590d116fbb635a0e2afd1670344af78ec58994981c49"
+    },
+    "66-pool-v6.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 31119,
+      "sha256": "9be5b792842a24ff1f5b5f8ed2b52ea53a90ec18c75b28fd84c182231687fcea"
+    },
+    "67-pool-v6-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 31949,
+      "sha256": "4c6348c7259844181c843d65776f4c732e1be61ee3ba0eca79e1e33ad0e83689"
+    },
+    "68-pool-create-v6.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 32778,
+      "sha256": "f4d9fd0ff8789ec5571641d9b0943e274a3b3a6d81da8cf3bcfc08dd35a86bef"
+    },
+    "69-jb-send.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 34086,
+      "sha256": "a4b7766245bd2495235808a17238873366b5299e2dbd2c4df30057caabd64bf0"
+    },
+    "70-jb-plan.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 34798,
+      "sha256": "cb88d6133cf4057474258c301ea8f4629195e759e940c50084e6cc53a2570b93"
+    },
+    "71-jb-progress.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 35610,
+      "sha256": "dbc97ac66a7d693d99bfc6ac3dbca3a42577fd156dd3ca43eab9cef307ecae8d"
+    },
+    "72-jb-sent.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 36447,
+      "sha256": "04d072d5cc19256b261be641f27e535b80d19130962abcef2c1694de07f5ef2c"
+    },
+    "73-jb-failed.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 37066,
+      "sha256": "2fac97056b996fc65c276b4a5e0c269ddf1a2bec6fba121fd5e8770ad4921b38"
+    },
+    "74-jb-send-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 37765,
+      "sha256": "cc0fbcda5af898e314de66ce89ac1f7a0cee9ada01c96030cd356c948990b862"
+    },
+    "75-jb-plan-es.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 38583,
+      "sha256": "502a714c94223f47a10b2aeb2b2f68322d3afa46fe33d92978f5d15c1e447dd6"
+    },
+    "76-jb-sent-zh.png": {
+      "dimensions": [
+        1290,
+        2796
+      ],
+      "launchPID": 39246,
+      "sha256": "2e6e7559d6bac5c7642c4c517b5c3866d21000170d6cf252b7eaeefb56d6e9c0"
+    }
+  },
+  "signed": false,
+  "signingApproved": false,
+  "strict": {
+    "artifacts": {
+      "release-build-log": {
+        "id": 18360842271,
+        "sha256": "d6d6e9a30ea57d69c6f245084870d129503564a24cbcae45186048b897d96be5",
+        "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18360842271"
+      },
+      "reports": {
+        "id": 18358991750,
+        "sha256": "751fac398564a290af8c1676a3276f84447f287d5546ac45c6e369a81a4686b6",
+        "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18358991750"
+      },
+      "screenshots": {
+        "id": 18358817082,
+        "sha256": "13b3b786831f94077b6d6c4a6a86186a7e43387b48e92ecd3bda61eeca7d6411",
+        "url": "https://github.com/romanmodin/kilowallet-ios/actions/runs/53008360519/artifacts/18358817082"
+      }
+    },
+    "attempt": 1,
+    "commit": "9e604ebc7a9daea0aa6ffd10b3c7749f9f24292a",
+    "engineHashes": {
+      "KilombinoArk.xcframework": "e1be8ad8cb45e1917026f1287bdfc1ef2adec1319829271ce02b067fc0ca5647",
+      "KilombinoTor.xcframework": "d39a9f4b8ba61a8f5b3dd2d16ef6b83cf1bb00c4d31c6aef2901336691a161ea",
+      "Lndmobile.xcframework": "321a3496ff31439005fb5c022fa3f695e11a0d8efb86e2e25a01b059769dde2a"
+    },
+    "job": 164131658731,
+    "limitations": "Offline validation of supplied evidence only. Fetch metadata/logs/artifacts from authenticated GitHub pinned run/attempt; verify protected independent approval, old/new signed export parity, real upgrade and Apple records separately. Never authorizes signing or uploads.",
+    "logSha256": "19cb05f64cf25f86f9d952ac653172c3f5a65f2c7c85153ce73cfdcda38f0763",
+    "merge": "d7c6b1943e82d90b67fdf4b19a6a962fe7632ab5",
+    "reports": {
+      "bundle_launches": 76,
+      "electrum_result_count": 1,
+      "engine_markers": {
+        "arkBackupRestored": true,
+        "coinjoinRelayThroughTor": true,
+        "electrumEvidencePresent": true,
+        "emptyChannelBackupRpc": true,
+        "lightningUsesTor": true,
+        "onionPeerConnected": true,
+        "torStarted": true,
+        "watchtowerRegistered": true
+      },
+      "fundedChannelRestoreTested": false,
+      "note": "Review actual Electrum outcome separately; native smoke, empty backup RPC etc. are not funded recovery.",
+      "physicalPhoneTested": false,
+      "test_counts": {
+        "app-desktop": {
+          "pass": 202
+        },
+        "app-ios": {
+          "pass": 174
+        },
+        "core-ios": {
+          "pass": 134
+        },
+        "core-jvm": {
+          "pass": 278,
+          "skipped": 1
+        }
+      }
+    },
+    "result": "UNSIGNED_NATIVE_EVIDENCE_MATCHES",
+    "run": 53008360519,
+    "screenshots": 76,
+    "tree": "a7ec5c1ef6204808b29fefb8e86b7366bcad92f5"
+  },
+  "uploaded": false
+}
