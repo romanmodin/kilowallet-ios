@@ -7,6 +7,13 @@ import com.kilombino.kilowallet.core.tor.Tor
 import com.kilombino.kilowallet.core.wallet.AddressRow
 import com.kilombino.kilowallet.core.wallet.formatSats
 
+/** Ephemeral permit for one background refresh. Expiry is serialized with publication. */
+class BalanceWatchRefreshPermit {
+    internal var expired = false // accessed only under BalanceWatch's gate
+    fun expire() = BalanceWatch.expire(this)
+    fun isActive(): Boolean = BalanceWatch.isActive(this)
+}
+
 /**
  * "Tell me when the balance changes" with the app closed (Android's WatchService + Notifier, as far
  * as iOS lets an app): after each scan the app keeps the wallet's addresses (used ones and the
@@ -22,25 +29,56 @@ object BalanceWatch {
     const val KEY_ON = "watch.notify"
     private const val KEY_LIST = "watch.list."
     private val gate = WatchRegistrationLock()
+    internal fun expire(permit: BalanceWatchRefreshPermit) = gate.locked { permit.expired = true }
+    internal fun isActive(permit: BalanceWatchRefreshPermit): Boolean = gate.locked { !permit.expired }
     // Process-local identities, never persisted: an outstanding response cannot survive an
     // opt-out/re-enable, same-byte registration replacement or another accepted refresh.
     private var session = Any()
     private val owners = mutableMapOf<String, Any>()
     private fun currentWallets(p: Prefs) = WalletCatalog(p, migrateLegacy = false).value.wallets.map { it.id }
-    private data class Snapshot(val kind: String, val raw: String, val session: Any, val owner: Any)
+    private data class Snapshot(val kind: String, val raw: String, val entries: List<Entry>, val session: Any, val owner: Any)
+    private data class Route(val endpoint: NodeEndpoint, val pinned: String?, val direct: Boolean)
+    private data class Capture(val snapshots: List<Snapshot>, val route: Route)
 
-    private fun capture(p: Prefs): List<Snapshot> = gate.locked {
-        if (!enabled(p)) return@locked emptyList()
+    // User settings changes must use this short critical section. Invalidate every captured
+    // observation even if settings are changed back to their previous values (A-B-A).
+    // The callback must do local preference writes only, never network work.
+    fun <T> changeRoute(change: () -> T): T = gate.locked {
+        session = Any()
+        change()
+    }
+
+    fun syncElectrumTorPreference(p: Prefs) = gate.locked {
+        val on = p.get("tor.electrum") == "1"
+        if (Tor.electrum != on) {
+            session = Any()
+            Tor.electrum = on
+        }
+    }
+
+    private fun route(p: Prefs): Route {
+        val host = p.get("server.host")
+        val port = p.get("server.port")?.toIntOrNull()
+        val endpoint = if (host != null && port != null) NodeEndpoint(host, port, true) else NodeEndpoint.DEFAULT
+        return Route(endpoint, p.get("pin.${endpoint.host}:${endpoint.port}"),
+            !isOnionHost(endpoint.host) && !Tor.electrum && p.get("tor.electrum") != "1")
+    }
+
+    private fun capture(p: Prefs, permit: BalanceWatchRefreshPermit): Capture? = gate.locked {
+        if (permit.expired || !enabled(p)) return@locked null
         val ids = currentWallets(p)
         owners.keys.retainAll(ids.toSet())
-        ids.mapNotNull { id -> p.get(KEY_LIST + id)?.takeIf { decode(it).isNotEmpty() }?.let {
-            Snapshot(id, it, session, owners.getOrPut(id) { Any() })
-        } }
+        val snapshots = ids.mapNotNull { id ->
+            val raw = p.get(KEY_LIST + id) ?: return@mapNotNull null
+            val entries = decodeRegistration(raw) ?: return@mapNotNull null
+            Snapshot(id, raw, entries, session, owners.getOrPut(id) { Any() })
+        }
+        if (snapshots.isEmpty()) null else Capture(snapshots, route(p))
     }
 
     // Called only while the gate is held; never do network work in this section.
-    private fun current(p: Prefs, s: Snapshot): Boolean =
-        enabled(p) && session === s.session && owners[s.kind] === s.owner &&
+    private fun current(p: Prefs, s: Snapshot, capturedRoute: Route): Boolean =
+        enabled(p) && session === s.session && route(p) == capturedRoute && owners[s.kind] === s.owner &&
             p.get(KEY_LIST + s.kind) == s.raw && s.kind in currentWallets(p)
 
     private fun rememberLocked(p: Prefs, kind: String, rows: List<AddressRow>) {
@@ -87,6 +125,32 @@ object BalanceWatch {
         val f = e.split(','); if (f.size != 3) null else runCatching { Entry(f[0], f[1].toLong(), f[2].toLong()) }.getOrNull()
     } ?: emptyList()
 
+    // A saved watch cache is public-only, but a partially decoded or overflowing cache must
+    // not be queried, overwritten, or mistaken for a genuine balance change. Leave its bytes
+    // untouched until a foreground scan replaces the whole registration. A signed unconfirmed
+    // delta is valid (a mempool spend); confirmed and combined balances cannot be negative.
+    private fun decodeRegistration(raw: String): List<Entry>? {
+        val entries = mutableListOf<Entry>()
+        val scripts = mutableSetOf<String>()
+        var confirmed = 0L
+        var total = 0L
+        for (row in raw.split(';')) {
+            val f = row.split(',')
+            if (f.size != 3 || f[0].length != 64 ||
+                !f[0].all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } ||
+                !scripts.add(f[0].lowercase())) return null
+            val c = f[1].toLongOrNull() ?: return null
+            val u = f[2].toLongOrNull() ?: return null
+            if (c < 0 || u < -c || u > Long.MAX_VALUE - c) return null
+            val balance = c + u
+            if (c > Long.MAX_VALUE - confirmed || balance > Long.MAX_VALUE - total) return null
+            confirmed += c
+            total += balance
+            entries += Entry(f[0], c, u)
+        }
+        return entries.takeIf { it.isNotEmpty() }
+    }
+
     /**
      * What changed between [old] and [now] (scripthash → confirmed, unconfirmed), in the words of
      * Android's notifications. Empty when nothing did.
@@ -110,20 +174,26 @@ object BalanceWatch {
      * as its guarded preference update. OS delivery itself remains outside our control.
      * The notifier must enqueue synchronously without re-entering BalanceWatch.
      */
-    fun check(platform: AppPlatform, notify: (String) -> Unit) {
+    fun check(platform: AppPlatform, permit: BalanceWatchRefreshPermit = BalanceWatchRefreshPermit(),
+              notify: (String) -> Unit) {
         val p = platform.prefs
-        val snapshots = capture(p)
-        if (snapshots.isEmpty()) return
-        val host = p.get("server.host"); val port = p.get("server.port")?.toIntOrNull()
-        val endpoint = if (host != null && port != null) NodeEndpoint(host, port, true) else NodeEndpoint.DEFAULT
-        if (isOnionHost(endpoint.host) || Tor.electrum) return
-        val client = ElectrumClient(endpoint, p.get("pin.${endpoint.host}:${endpoint.port}"), platform.transports)
+        val captured = capture(p, permit) ?: return
+        val snapshots = captured.snapshots
+        val route = captured.route
+        if (!route.direct || !gate.locked { !permit.expired && snapshots.any { current(p, it, route) } }) return
+        val client = ElectrumClient(route.endpoint, route.pinned, platform.transports)
         try {
             client.connect()
             for (snapshot in snapshots) {
-                if (!gate.locked { current(p, snapshot) }) continue
-                val old = decode(snapshot.raw)
-                val coins = client.listUnspentMany(old.map { it.s })
+                if (!gate.locked { !permit.expired && current(p, snapshot, route) }) continue
+                val old = snapshot.entries
+                val coins = try {
+                    client.listUnspentManyForBalanceWatch(old.map { it.s })
+                } catch (_: ElectrumClient.InvalidBalanceWatchObservation) {
+                    // All JSON-RPC replies for this observation were received before validation.
+                    // Keep this wallet's baseline, but allow other wallets to refresh.
+                    continue
+                }
                 if (coins.size != old.size) continue
                 val now = old.mapIndexed { i, e ->
                     val u = coins.getOrNull(i).orEmpty()
@@ -132,7 +202,7 @@ object BalanceWatch {
                 val next = encode(old.map { Entry(it.s, now[it.s]!!.first, now[it.s]!!.second) })
                 val messages = changes(old, now)
                 gate.locked {
-                    if (!current(p, snapshot)) return@locked
+                    if (permit.expired || !current(p, snapshot, route)) return@locked
                     // Advance the owner even if bytes are identical: overlapping refreshes with
                     // the same snapshot must not both publish or let an older result win later.
                     owners[snapshot.kind] = Any()

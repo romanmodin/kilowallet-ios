@@ -14,12 +14,24 @@ enum BalanceWatch {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskId, using: nil) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             schedule()
+            let permit = BalanceWatchRefreshPermit()
+            let completionLock = NSLock()
             var finished = false
-            task.expirationHandler = { if !finished { finished = true; task.setTaskCompleted(success: false) } }
-            WatchBackgroundKt.balanceWatchInBackground(bridge: Bridge.shared) { ok in
-                DispatchQueue.main.async {
-                    if !finished { finished = true; task.setTaskCompleted(success: ok.boolValue) }
-                }
+            func finish(_ success: Bool) {
+                completionLock.lock()
+                if finished { completionLock.unlock(); return }
+                // Expiry may win after the Kotlin check returned but before this callback.
+                let completedSuccessfully = success && permit.isActive()
+                finished = true
+                completionLock.unlock()
+                task.setTaskCompleted(success: completedSuccessfully)
+            }
+            task.expirationHandler = {
+                permit.expire()
+                finish(false)
+            }
+            WatchBackgroundKt.balanceWatchInBackground(bridge: Bridge.shared, permit: permit) { ok in
+                DispatchQueue.main.async { finish(ok.boolValue) }
             }
         }
     }

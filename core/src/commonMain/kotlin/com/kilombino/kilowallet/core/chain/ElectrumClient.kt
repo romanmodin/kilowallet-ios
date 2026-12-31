@@ -207,6 +207,57 @@ class ElectrumClient(
         return batch("blockchain.scripthash.listunspent", scriptHashes).map { utxos(it as? JsonArray) }
     }
 
+    class InvalidBalanceWatchObservation(message: String) : ElectrumException(message)
+
+    /**
+     * Strict Electrum observations for the balance-alert watcher. An absent or malformed result
+     * must not look like an empty confirmed balance. Parse the entire wallet observation before
+     * returning any balances. The foreground scanner and own-node RPC keep their existing API.
+     */
+    fun listUnspentManyForBalanceWatch(scriptHashes: List<String>): List<List<Utxo>> {
+        if (node != null) throw ElectrumException("Balance watch requires an Electrum endpoint")
+        val observations = if (scriptHashes.size <= 1) {
+            scriptHashes.map { strictWatchUtxos(call("blockchain.scripthash.listunspent", params(it))) }
+        } else {
+            batch("blockchain.scripthash.listunspent", scriptHashes).map { strictWatchUtxos(it) }
+        }
+        // Outpoints are unique across the entire wallet observation, not just within one
+        // address or one RPC batch. Reject conflicting or repeated rows rather than count
+        // one output twice (even if server hex casing differs).
+        val seen = mutableSetOf<Pair<String, Int>>()
+        // All sums used by BalanceWatch must fit Long. Values have been checked nonnegative.
+        var total = 0L
+        for (address in observations) for (coin in address) {
+            if (!seen.add(coin.txid.lowercase() to coin.vout))
+                throw InvalidBalanceWatchObservation("Repeated outpoint in balance watch observation")
+            if (coin.value > Long.MAX_VALUE - total)
+                throw InvalidBalanceWatchObservation("Balance watch unspent total exceeds the supported range")
+            total += coin.value
+        }
+        return observations
+    }
+
+    private fun strictWatchUtxos(result: JsonElement?): List<Utxo> {
+        fun malformed(): Nothing = throw InvalidBalanceWatchObservation("Malformed listunspent result for balance watch")
+        val rows = result as? JsonArray ?: malformed()
+        return rows.map { row ->
+            val o = row as? JsonObject ?: malformed()
+            val hash = o["tx_hash"] as? JsonPrimitive ?: malformed()
+            if (!hash.isString || hash.content.length != 64 ||
+                !hash.content.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) malformed()
+            val pos = o["tx_pos"] as? JsonPrimitive ?: malformed()
+            val value = o["value"] as? JsonPrimitive ?: malformed()
+            val height = o["height"] as? JsonPrimitive ?: malformed()
+            if (pos.isString || value.isString || height.isString) malformed()
+            val vout = pos.intOrNull ?: malformed()
+            val sats = value.longOrNull ?: malformed()
+            val h = height.intOrNull ?: malformed()
+            // listunspent normally uses 0 for mempool; retain the existing -1 compatibility.
+            if (vout < 0 || sats < 0 || h < -1) malformed()
+            Utxo(hash.content, vout, sats, h)
+        }
+    }
+
     /** One request per scripthash, all written before any answer is read; the answers in order. */
     private fun batch(method: String, scriptHashes: List<String>): List<JsonElement?> {
         // Servers cap how many requests may wait at once: a long list goes in rounds.

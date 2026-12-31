@@ -443,7 +443,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     init {
         // Tor's two settings (Android: "Only over Tor" on by default, Electrum through Tor off).
         com.kilombino.kilowallet.core.tor.Tor.only = prefs.get(K_TOR_ONLY) != "0"
-        com.kilombino.kilowallet.core.tor.Tor.electrum = prefs.get(K_TOR_ELECTRUM) == "1"
+        BalanceWatch.syncElectrumTorPreference(prefs)
         // Back from the background: Tor's port may be gone (iOS suspends the app); it comes back
         // before the node and the pools need it again.
         platform.onForeground { scope.launch { runCatching { com.kilombino.kilowallet.core.tor.Tor.onForeground() } } }
@@ -1119,8 +1119,11 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     private fun pinIfFirst(endpoint: NodeEndpoint, fp: String?) {
         if (fp == null || prefs.get(pinKey(endpoint)) != null) return
-        prefs.put(pinKey(endpoint), fp)
-        _state.update { it.copy(pinned = fp) }
+        val saved = BalanceWatch.changeRoute {
+            if (prefs.get(pinKey(endpoint)) != null) false
+            else { prefs.put(pinKey(endpoint), fp); true }
+        }
+        if (saved) _state.update { it.copy(pinned = fp) }
     }
 
     /** Leave the old pin in place (nothing is sent to the server until the user decides). */
@@ -1130,7 +1133,7 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
     fun trustNewCertificate() {
         val s = _state.value
         val fp = s.certChanged ?: return
-        prefs.put(pinKey(s.endpoint), fp)
+        BalanceWatch.changeRoute { prefs.put(pinKey(s.endpoint), fp) }
         _state.update { it.copy(pinned = fp, certChanged = null) }
         scan()
     }
@@ -1154,8 +1157,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
 
     /** "Connect to the server through Tor": every Electrum server through Tor; scans again that way. */
     fun setElectrumThroughTor(on: Boolean) {
-        com.kilombino.kilowallet.core.tor.Tor.electrum = on
-        prefs.put(K_TOR_ELECTRUM, if (on) "1" else null)
+        BalanceWatch.changeRoute {
+            com.kilombino.kilowallet.core.tor.Tor.electrum = on
+            prefs.put(K_TOR_ELECTRUM, if (on) "1" else null)
+        }
         if (_state.value.zpub != null) scan()
     }
 
@@ -1218,8 +1223,10 @@ class WalletModel(private val platform: AppPlatform, private val cryptoDispatche
         cancelAction(); scanJob?.cancel(); walletEpoch++
         val e = if (host.isBlank() || port == null) NodeEndpoint.DEFAULT
                 else NodeEndpoint(host.trim(), port, !(host.trim() == NodeEndpoint.DEFAULT.host && port == NodeEndpoint.DEFAULT.port))
-        prefs.put(K_HOST, if (e.isCustom) e.host else null)
-        prefs.put(K_PORT, if (e.isCustom) e.port.toString() else null)
+        BalanceWatch.changeRoute {
+            prefs.put(K_HOST, if (e.isCustom) e.host else null)
+            prefs.put(K_PORT, if (e.isCustom) e.port.toString() else null)
+        }
         _state.update { it.copy(endpoint = e, pinned = prefs.get(pinKey(e)), rows = emptyList(), txs = emptyList(), lastSyncedAt = null, spendable = null, selectedCoins = null, send = SendPhase.Editing) }
         if (_state.value.zpub != null) scan()
     }
