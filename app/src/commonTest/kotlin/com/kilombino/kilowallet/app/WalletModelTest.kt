@@ -729,6 +729,563 @@ class WalletModelTest {
         } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
     }
 
+    // Draft regression: only the fake transport and a synthetic watch-only wallet are used.
+    @Test fun watchRejectsMalformedSingleUnspentResult() = watchMalformedUnspent(1)
+    @Test fun watchRejectsMalformedBatchUnspentResult() = watchMalformedUnspent(2)
+
+    private fun watchMalformedUnspent(n: Int) {
+        val invalid = listOf<JsonElement>(
+            JsonNull,
+            JsonPrimitive("not an array"),
+            buildJsonObject { put("unexpected", true) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                put("value", "not-sats"); put("height", 1)
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                put("value", if (n == 1) 25 else 40); put("height", "not-height")
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                put("value", -1); put("height", 1)
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", -1)
+                put("value", 7); put("height", 1)
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "not-a-hash"); put("tx_pos", 0)
+                put("value", 7); put("height", 1)
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                put("value", 25)
+            }) },
+            buildJsonArray { add(buildJsonObject {
+                put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                put("value", "7"); put("height", 1)
+            }) },
+            buildJsonArray {
+                add(buildJsonObject {
+                    put("tx_hash", "11".repeat(32)); put("tx_pos", 0)
+                    put("value", Long.MAX_VALUE); put("height", 1)
+                })
+                add(buildJsonObject {
+                    put("tx_hash", "22".repeat(32)); put("tx_pos", 0)
+                    put("value", 1); put("height", 1)
+                })
+            }
+        )
+        for ((case, bad) in invalid.withIndex()) {
+            val p = FakePlatform()
+            val c = WalletCatalog(p.prefs)
+            val zpub = Signer.accountZpub(words, "watch malformed fixture")
+            val w = c.candidate("Synthetic watch", WalletKind.WATCH, zpub)
+            c.addWatch(w)
+            val rows = listOf(
+                com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture-a", "fixture-a", "ab".repeat(32), confirmed = 25),
+                com.kilombino.kilowallet.core.wallet.AddressRow(0, 1, "fixture-b", "fixture-b", "cd".repeat(32), confirmed = 40)
+            ).take(n)
+            val key = "watch.list." + w.id
+            p.values["pending.fixture"] = "pending"
+            p.values["frozen.fixture"] = "frozen"
+            p.values["engine.fixture.ark"] = "ark"
+            p.values["engine.fixture.lnd"] = "lnd"
+            BalanceWatch.setEnabled(p.prefs, true, w.id, rows, listOf(w.id))
+            val original = assertNotNull(p.values[key])
+            val before = p.values.toMap()
+            val secretBefore = p.secrets.toMap()
+            mockLostReceipt(p)
+            val fallback = assertNotNull(p.reply)
+            var calls = 0
+            var unexpected: String? = null
+            var deliveredMalformed = false
+            val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+            com.kilombino.kilowallet.core.tor.Tor.electrum = false
+            try {
+                val notes = mutableListOf<String>()
+                p.reply = { q ->
+                    val method = q["method"]!!.jsonPrimitive.content
+                    if (method == "blockchain.scripthash.listunspent") {
+                        calls++
+                        val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                        if (sh == rows.last().scriptHash) { deliveredMalformed = true; bad }
+                        else if (rows.any { it.scriptHash == sh }) JsonArray(emptyList())
+                        else { unexpected = sh; error("Unexpected synthetic script") }
+                    } else fallback(q)
+                }
+                // Both an explicit failure and a no-op refresh are acceptable; publishing a
+                // partial/malformed wallet observation is not. Inspect actual persisted bytes.
+                runCatching { BalanceWatch.check(p) { notes += it } }
+                assertNull(unexpected)
+                assertEquals(n, calls, "case $case must reach the bad result")
+                assertTrue(deliveredMalformed, "case $case never delivered malformed response")
+                assertEquals(original, p.values[key], "case $case changed the baseline")
+                assertTrue(notes.isEmpty(), "case $case caused an alert: $notes")
+                assertEquals(before, p.values)
+                assertEquals(secretBefore, p.secrets)
+
+                // An unchanged valid retry must be silent, including after a bad height.
+                calls = 0
+                p.reply = { q ->
+                    if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") {
+                        calls++
+                        val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                        val row = rows.single { it.scriptHash == sh }
+                        buildJsonArray { add(buildJsonObject {
+                            put("tx_hash", if (row == rows.first()) "11".repeat(32) else "22".repeat(32))
+                            put("tx_pos", 0); put("value", row.confirmed); put("height", 1)
+                        }) }
+                    } else fallback(q)
+                }
+                BalanceWatch.check(p) { notes += it }
+                assertEquals(n, calls)
+                assertTrue(notes.isEmpty(), "valid unchanged retry must be silent")
+                assertEquals(original, p.values[key])
+
+                // An actual empty array is valid and must still generate a single alert.
+                calls = 0
+                p.reply = { q ->
+                    if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") {
+                        calls++; JsonArray(emptyList())
+                    } else fallback(q)
+                }
+                BalanceWatch.check(p) { notes += it }
+                assertEquals(n, calls)
+                assertTrue(notes.single().startsWith("Sent:"))
+                assertEquals(BalanceWatch.encode(rows.map {
+                    BalanceWatch.Entry(it.scriptHash, 0, 0)
+                }), p.values[key])
+                assertEquals(before.filterKeys { it != key }, p.values.filterKeys { it != key })
+                assertEquals(secretBefore, p.secrets)
+                assertEquals(0, p.broadcastAttempts)
+                assertEquals(0, p.saveCalls)
+                assertTrue(p.deletedIds.isEmpty())
+                assertEquals(w.id, WalletCatalog(p.prefs).value.wallets.single().id)
+            } finally {
+                com.kilombino.kilowallet.core.tor.Tor.electrum = tor
+            }
+        }
+    }
+
+    @Test fun watchStrictAcceptsMempoolAndConfirmation() {
+        val p = FakePlatform()
+        val c = WalletCatalog(p.prefs)
+        val w = c.candidate("Synthetic watch", WalletKind.WATCH, Signer.accountZpub(words, "watch strict positive fixture"))
+        c.addWatch(w)
+        val rows = listOf(
+            com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture-a", "fixture-a", "ab".repeat(32), confirmed = 0),
+            com.kilombino.kilowallet.core.wallet.AddressRow(0, 1, "fixture-b", "fixture-b", "cd".repeat(32), confirmed = 0)
+        )
+        val key = "watch.list." + w.id
+        BalanceWatch.setEnabled(p.prefs, true, w.id, rows, listOf(w.id))
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        var confirmed = false
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            p.reply = { q ->
+                if (q["method"]!!.jsonPrimitive.content != "blockchain.scripthash.listunspent") fallback(q)
+                else {
+                    val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                    val first = sh == rows[0].scriptHash
+                    assertTrue(first || sh == rows[1].scriptHash)
+                    buildJsonArray { add(buildJsonObject {
+                        put("tx_hash", if (first) "11".repeat(32) else "22".repeat(32))
+                        put("tx_pos", 0); put("value", if (first) 25 else 40)
+                        put("height", if (confirmed) 1 else if (first) -1 else 0)
+                    }) }
+                }
+            }
+            val notes = mutableListOf<String>()
+            BalanceWatch.check(p) { notes += it }
+            assertTrue(notes.single().startsWith("New incoming payment in the mempool:"))
+            assertEquals(BalanceWatch.encode(listOf(BalanceWatch.Entry(rows[0].scriptHash, 0, 25),
+                BalanceWatch.Entry(rows[1].scriptHash, 0, 40))), p.values[key])
+            BalanceWatch.check(p) { notes += it }
+            assertEquals(1, notes.size)
+            confirmed = true
+            BalanceWatch.check(p) { notes += it }
+            assertEquals(2, notes.size)
+            assertTrue(notes.last().startsWith("Confirmed:"))
+            assertEquals(BalanceWatch.encode(listOf(BalanceWatch.Entry(rows[0].scriptHash, 25, 0),
+                BalanceWatch.Entry(rows[1].scriptHash, 40, 0))), p.values[key])
+            assertEquals(0, p.broadcastAttempts)
+            assertEquals(0, p.saveCalls)
+            assertTrue(p.deletedIds.isEmpty())
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
+    @Test fun watchMalformedWalletDoesNotBlockAnIndependentWallet() {
+        val p = FakePlatform()
+        val c = WalletCatalog(p.prefs)
+        for (label in listOf("one", "two")) {
+            c.addWatch(c.candidate("Synthetic " + label, WalletKind.WATCH,
+                Signer.accountZpub(words, "watch strict isolation " + label)))
+        }
+        val ids = WalletCatalog(p.prefs).value.wallets.map { it.id }
+        assertEquals(2, ids.size)
+        val bad = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture-a", "fixture-a", "ab".repeat(32), confirmed = 25)
+        val good = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture-b", "fixture-b", "cd".repeat(32), confirmed = 40)
+        BalanceWatch.setEnabled(p.prefs, true, ids[0], listOf(bad), ids)
+        BalanceWatch.remember(p.prefs, ids[1], listOf(good))
+        val badKey = "watch.list." + ids[0]
+        val goodKey = "watch.list." + ids[1]
+        val badBefore = assertNotNull(p.values[badKey])
+        val before = p.values.toMap()
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        val scripts = mutableListOf<String>()
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            p.reply = { q ->
+                if (q["method"]!!.jsonPrimitive.content != "blockchain.scripthash.listunspent") fallback(q)
+                else {
+                    val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                    scripts += sh
+                    when (sh) {
+                        bad.scriptHash -> JsonNull
+                        good.scriptHash -> JsonArray(emptyList())
+                        else -> error("Unexpected synthetic script")
+                    }
+                }
+            }
+            val notes = mutableListOf<String>()
+            BalanceWatch.check(p) { notes += it }
+            assertEquals(listOf(bad.scriptHash, good.scriptHash), scripts)
+            assertEquals(badBefore, p.values[badKey])
+            assertEquals(BalanceWatch.encode(listOf(BalanceWatch.Entry(good.scriptHash, 0, 0))), p.values[goodKey])
+            assertTrue(notes.single().startsWith("Sent:"))
+            assertEquals(before.filterKeys { it != goodKey }, p.values.filterKeys { it != goodKey })
+            assertEquals(0, p.broadcastAttempts)
+            assertEquals(0, p.saveCalls)
+            assertTrue(p.deletedIds.isEmpty())
+            assertEquals(ids, WalletCatalog(p.prefs).value.wallets.map { it.id })
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
+
+    // Route and expiry qualification for the background watcher using the existing in-memory
+    // app platform. No network access, real secret storage or actual payment.
+    @Test fun watchHostSwitchBeforeQueryRejectsOldRoute() = watchInvalidatedObservation("host", true)
+    @Test fun watchHostSwitchAfterQueryRejectsOldResult() = watchInvalidatedObservation("host", false)
+    @Test fun watchRouteAbaRejectsOldResult() = watchInvalidatedObservation("aba", false)
+    @Test fun watchPinSwitchRejectsOldResult() = watchInvalidatedObservation("pin", false)
+    @Test fun watchTorOnBeforeQueryRejectsOldRoute() = watchInvalidatedObservation("tor", true)
+    @Test fun watchRawRouteChangeRejectsOldResult() = watchInvalidatedObservation("raw", false)
+    @Test fun watchExpiredBeforeQueryRejectsOldRoute() = watchInvalidatedObservation("expiry", true)
+    @Test fun watchExpiredAfterQueryRejectsOldResult() = watchInvalidatedObservation("expiry", false)
+    @Test fun watchExpiredBeforeEntryDoesNotConnect() = watchInvalidatedObservation("expiry", true, beforeEntry = true)
+
+    private fun watchInvalidatedObservation(action: String, beforeQuery: Boolean, beforeEntry: Boolean = false) {
+        val p = FakePlatform()
+        val catalog = WalletCatalog(p.prefs)
+        val w = catalog.candidate("Synthetic watch", WalletKind.WATCH,
+            Signer.accountZpub(words, "watch route fixture"))
+        catalog.addWatch(w)
+        val row = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture", "fixture",
+            "ab".repeat(32), confirmed = 25)
+        p.values["pending.fixture"] = "pending"
+        p.values["frozen.fixture"] = "frozen"
+        p.values["engine.fixture.ark"] = "ark"
+        p.values["engine.fixture.lnd"] = "lnd"
+        p.values["backup.fixture"] = "backup"
+        p.secrets["fixture"] = "inert fixture"
+        val originalTor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        val permit = BalanceWatchRefreshPermit()
+        val pinKey = "pin.${NodeEndpoint.DEFAULT.host}:${NodeEndpoint.DEFAULT.port}"
+        val routeKeys = setOf("server.host", "server.port", "tor.electrum", pinKey)
+        BalanceWatch.changeRoute { com.kilombino.kilowallet.core.tor.Tor.electrum = false }
+        BalanceWatch.setEnabled(p.prefs, true, w.id, listOf(row), listOf(w.id))
+        val before = p.values.toMap()
+        val originalSecret = p.secrets.toMap()
+        val notifications = mutableListOf<String>()
+        var queries = 0
+        var invalidated = false
+        fun changeHost() {
+            p.prefs.put("server.host", "other.invalid")
+            p.prefs.put("server.port", "12345")
+        }
+        fun invalidate() {
+            if (invalidated) return
+            invalidated = true
+            when (action) {
+                "host" -> BalanceWatch.changeRoute { changeHost() }
+                "aba" -> {
+                    BalanceWatch.changeRoute { changeHost() }
+                    BalanceWatch.changeRoute {
+                        p.prefs.put("server.host", null)
+                        p.prefs.put("server.port", null)
+                    }
+                }
+                "pin" -> BalanceWatch.changeRoute { p.prefs.put(pinKey, "b".repeat(64)) }
+                "tor" -> BalanceWatch.changeRoute {
+                    com.kilombino.kilowallet.core.tor.Tor.electrum = true
+                    p.prefs.put("tor.electrum", "1")
+                }
+                "raw" -> changeHost()
+                "expiry" -> permit.expire()
+                else -> error("Unknown test case")
+            }
+        }
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        p.reply = { q ->
+            when (q["method"]!!.jsonPrimitive.content) {
+                "blockchain.headers.subscribe" -> {
+                    if (beforeQuery && !beforeEntry) invalidate()
+                    fallback(q)
+                }
+                "blockchain.scripthash.listunspent" -> {
+                    queries++
+                    if (!beforeQuery) invalidate()
+                    JsonArray(emptyList())
+                }
+                else -> fallback(q)
+            }
+        }
+        try {
+            if (beforeEntry) invalidate()
+            BalanceWatch.check(p, permit) { notifications += it }
+            assertTrue(invalidated)
+            assertEquals(if (beforeQuery) 0 else 1, queries)
+            assertEquals(if (beforeEntry) 0 else 1, p.connections)
+            assertTrue(notifications.isEmpty())
+            assertEquals(before.filterKeys { it !in routeKeys }, p.values.filterKeys { it !in routeKeys })
+            assertEquals(originalSecret, p.secrets)
+            assertEquals(0, p.broadcastAttempts)
+            assertEquals(0, p.saveCalls)
+            assertEquals(0, p.loadCalls)
+            assertEquals(w.id, WalletCatalog(p.prefs).value.wallets.single().id)
+            // Restore only the route, and use a fresh permit. A real unchanged observation is silent.
+            BalanceWatch.changeRoute {
+                routeKeys.forEach { p.prefs.put(it, before[it]) }
+                com.kilombino.kilowallet.core.tor.Tor.electrum = false
+            }
+            queries = 0
+            p.reply = { q ->
+                if (q["method"]!!.jsonPrimitive.content == "blockchain.scripthash.listunspent") {
+                    queries++
+                    buildJsonArray { add(buildJsonObject {
+                        put("tx_hash", "11".repeat(32)); put("tx_pos", 0); put("value", 25); put("height", 1)
+                    }) }
+                } else fallback(q)
+            }
+            BalanceWatch.check(p, BalanceWatchRefreshPermit()) { notifications += it }
+            assertEquals(1, queries)
+            assertTrue(notifications.isEmpty())
+            assertEquals(before, p.values)
+            assertEquals(originalSecret, p.secrets)
+        } finally {
+            BalanceWatch.changeRoute { com.kilombino.kilowallet.core.tor.Tor.electrum = originalTor }
+        }
+    }
+
+    @Test fun watchSavedRegistrationRejectsPartialRow() = watchDamagedRegistration("partial")
+    @Test fun watchSavedRegistrationRejectsInvalidScript() = watchDamagedRegistration("script")
+    @Test fun watchSavedRegistrationRejectsDuplicateScript() = watchDamagedRegistration("duplicate")
+    @Test fun watchSavedRegistrationRejectsCaseDuplicate() = watchDamagedRegistration("case")
+    @Test fun watchSavedRegistrationRejectsNegativeConfirmed() = watchDamagedRegistration("negative")
+    @Test fun watchSavedRegistrationRejectsNegativeTotal() = watchDamagedRegistration("negativeTotal")
+    @Test fun watchSavedRegistrationRejectsOverflow() = watchDamagedRegistration("overflow")
+    @Test fun watchSavedRegistrationRejectsAggregateOverflow() = watchDamagedRegistration("aggregate")
+    @Test fun watchSavedRegistrationAllowsNegativeUnconfirmedDelta() = watchDamagedRegistration("validDelta")
+
+    private fun watchDamagedRegistration(mode: String) {
+        val p = FakePlatform()
+        val c = WalletCatalog(p.prefs)
+        val a = c.candidate("Synthetic A", WalletKind.WATCH, Signer.accountZpub(words, "saved baseline A"))
+        c.addWatch(a)
+        val b = c.candidate("Synthetic B", WalletKind.WATCH, Signer.accountZpub(words, "saved baseline B"))
+        c.addWatch(b)
+        val ids = listOf(a.id, b.id)
+        val s = "ab".repeat(32)
+        val t = "ef".repeat(32)
+        val healthy = "cd".repeat(32)
+        val row = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture", "fixture", s, confirmed = 25)
+        val rowB = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture", "fixture", healthy, confirmed = 40)
+        BalanceWatch.setEnabled(p.prefs, true, a.id, listOf(row), ids)
+        BalanceWatch.remember(p.prefs, b.id, listOf(rowB))
+        val aKey = "watch.list." + a.id
+        val bKey = "watch.list." + b.id
+        val raw = when (mode) {
+            "partial" -> "$s,25,0;broken"
+            "script" -> "$s,25,0;not-a-script,10,0"
+            "duplicate" -> "$s,25,0;$s,25,0"
+            "case" -> "$s,25,0;${s.uppercase()},25,0"
+            "negative" -> "$s,-25,0"
+            "negativeTotal" -> "$s,25,-26"
+            "overflow" -> "$s,${Long.MAX_VALUE},1"
+            "aggregate" -> "$s,${Long.MAX_VALUE},0;$t,1,0"
+            "validDelta" -> "$s,25,-5"
+            else -> error("Unknown mode")
+        }
+        p.values[aKey] = raw
+        p.values["pending.fixture"] = "pending"
+        p.values["frozen.fixture"] = "frozen"
+        p.values["engine.fixture.ark"] = "ark"
+        p.values["engine.fixture.lnd"] = "lnd"
+        p.values["backup.fixture"] = "backup"
+        p.secrets["fixture"] = "synthetic-secret"
+        val before = p.values.toMap()
+        val secrets = p.secrets.toMap()
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        val queried = mutableListOf<String>()
+        p.reply = { q ->
+            if (q["method"]!!.jsonPrimitive.content != "blockchain.scripthash.listunspent") fallback(q)
+            else {
+                queried += q["params"]!!.jsonArray[0].jsonPrimitive.content
+                JsonArray(emptyList())
+            }
+        }
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            val notes = mutableListOf<String>()
+            BalanceWatch.check(p) { notes += it }
+            if (mode == "validDelta") {
+                assertEquals(listOf(s, healthy), queried)
+                assertEquals("$s,0,0", p.values[aKey])
+                assertEquals(2, notes.size)
+            } else {
+                assertEquals(listOf(healthy), queried)
+                assertEquals(raw, p.values[aKey])
+                assertEquals(1, notes.size)
+            }
+            assertTrue(notes.all { it.startsWith("Sent:") })
+            assertEquals("$healthy,0,0", p.values[bKey])
+            assertEquals(before.filterKeys { it != aKey && it != bKey }, p.values.filterKeys { it != aKey && it != bKey })
+            assertEquals(secrets, p.secrets)
+            assertEquals(0, p.loadCalls)
+            assertEquals(0, p.saveCalls)
+            assertEquals(0, p.broadcastAttempts)
+            assertTrue(p.deletedIds.isEmpty())
+            assertEquals(ids, WalletCatalog(p.prefs).value.wallets.map { it.id })
+            if (mode != "validDelta") {
+                // A fresh foreground scan can safely replace the corrupt public-only cache.
+                BalanceWatch.remember(p.prefs, a.id, listOf(row))
+                queried.clear()
+                notes.clear()
+                BalanceWatch.check(p) { notes += it }
+                assertEquals(listOf(s, healthy), queried)
+                assertEquals("$s,0,0", p.values[aKey])
+                assertTrue(notes.single().startsWith("Sent:"))
+            }
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
+    @Test fun watchDuplicateOutpointInOneReply() = watchOutpointObservation("single")
+    @Test fun watchConflictingDuplicateOutpoint() = watchOutpointObservation("conflict")
+    @Test fun watchCaseDuplicateOutpoint() = watchOutpointObservation("case")
+    @Test fun watchDuplicateOutpointAcrossAddresses() = watchOutpointObservation("across")
+    @Test fun watchDuplicateOutpointAcrossChunks() = watchOutpointObservation("acrossChunks")
+    @Test fun watchInvalidNegativeHeight() = watchOutpointObservation("height")
+    @Test fun watchAllowsDistinctOutputsOfSameTransaction() = watchOutpointObservation("distinct")
+
+    private fun watchOutpointObservation(mode: String) {
+        val p = FakePlatform()
+        val c = WalletCatalog(p.prefs)
+        val a = c.candidate("Synthetic A", WalletKind.WATCH, Signer.accountZpub(words, "outpoint A"))
+        c.addWatch(a)
+        val b = c.candidate("Synthetic B", WalletKind.WATCH, Signer.accountZpub(words, "outpoint B"))
+        c.addWatch(b)
+        val ids = listOf(a.id, b.id)
+        val n = when (mode) { "acrossChunks" -> 51; "across", "distinct" -> 2; else -> 1 }
+        val rows = (0 until n).map { i ->
+            com.kilombino.kilowallet.core.wallet.AddressRow(0, i, "fixture", "fixture",
+                i.toString(16).padStart(64, '0'), confirmed = if (i == 0 || i == n - 1) 10 else 0)
+        }
+        val healthy = "cd".repeat(32)
+        val rowB = com.kilombino.kilowallet.core.wallet.AddressRow(0, 0, "fixture", "fixture", healthy, confirmed = 40)
+        BalanceWatch.setEnabled(p.prefs, true, a.id, rows, ids)
+        BalanceWatch.remember(p.prefs, b.id, listOf(rowB))
+        val aKey = "watch.list." + a.id
+        val bKey = "watch.list." + b.id
+        val original = assertNotNull(p.values[aKey])
+        p.values["pending.fixture"] = "pending"
+        p.values["frozen.fixture"] = "frozen"
+        p.values["engine.fixture.ark"] = "ark"
+        p.values["engine.fixture.lnd"] = "lnd"
+        p.values["backup.fixture"] = "backup"
+        p.secrets["fixture"] = "synthetic-secret"
+        val before = p.values.toMap()
+        val secrets = p.secrets.toMap()
+        mockLostReceipt(p)
+        val fallback = assertNotNull(p.reply)
+        val tx = "ab".repeat(32)
+        fun coin(hash: String, pos: Int, amount: Long, height: Int = 1) = buildJsonObject {
+            put("tx_hash", hash); put("tx_pos", pos); put("value", amount); put("height", height)
+        }
+        val queried = mutableListOf<String>()
+        val tor = com.kilombino.kilowallet.core.tor.Tor.electrum
+        com.kilombino.kilowallet.core.tor.Tor.electrum = false
+        try {
+            val notes = mutableListOf<String>()
+            p.reply = { q ->
+                if (q["method"]!!.jsonPrimitive.content != "blockchain.scripthash.listunspent") fallback(q)
+                else {
+                    val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                    queried += sh
+                    when {
+                        sh == healthy -> JsonArray(emptyList())
+                        mode == "single" -> buildJsonArray { add(coin(tx, 0, 25)); add(coin(tx, 0, 25)) }
+                        mode == "conflict" -> buildJsonArray { add(coin(tx, 0, 25)); add(coin(tx, 0, 26, 0)) }
+                        mode == "case" -> buildJsonArray { add(coin(tx, 0, 25)); add(coin(tx.uppercase(), 0, 25)) }
+                        mode == "height" -> buildJsonArray { add(coin(tx, 0, 25, -2)) }
+                        sh == rows.first().scriptHash -> buildJsonArray { add(coin(tx, 0, 10)) }
+                        sh == rows.last().scriptHash -> buildJsonArray { add(coin(tx, if (mode == "distinct") 1 else 0, 25)) }
+                        rows.any { it.scriptHash == sh } -> JsonArray(emptyList())
+                        else -> error("Unexpected synthetic script")
+                    }
+                }
+            }
+            BalanceWatch.check(p) { notes += it }
+            assertEquals(rows.map { it.scriptHash } + listOf(healthy), queried)
+            if (mode == "distinct") {
+                assertEquals(BalanceWatch.encode(rows.mapIndexed { index, row ->
+                    BalanceWatch.Entry(row.scriptHash, if (index == rows.lastIndex) 25 else row.confirmed, 0)
+                }), p.values[aKey])
+                assertEquals(2, notes.size)
+                assertTrue(notes.first().startsWith("Received:"))
+                assertTrue(notes.last().startsWith("Sent:"))
+            } else {
+                assertEquals(original, p.values[aKey], "Invalid outpoint observation changed saved balance")
+                assertTrue(notes.single().startsWith("Sent:"))
+            }
+            assertEquals("$healthy,0,0", p.values[bKey])
+            assertEquals(before.filterKeys { it != aKey && it != bKey }, p.values.filterKeys { it != aKey && it != bKey })
+            assertEquals(secrets, p.secrets)
+            assertEquals(0, p.loadCalls)
+            assertEquals(0, p.saveCalls)
+            assertEquals(0, p.broadcastAttempts)
+            assertTrue(p.deletedIds.isEmpty())
+            assertEquals(ids, WalletCatalog(p.prefs).value.wallets.map { it.id })
+            if (mode != "distinct") {
+                // Distinct vouts from one txid are valid and must not be falsely rejected.
+                notes.clear()
+                queried.clear()
+                p.reply = { q ->
+                    if (q["method"]!!.jsonPrimitive.content != "blockchain.scripthash.listunspent") fallback(q)
+                    else {
+                        val sh = q["params"]!!.jsonArray[0].jsonPrimitive.content
+                        queried += sh
+                        val ix = rows.indexOfFirst { it.scriptHash == sh }
+                        if (ix < 0 || rows[ix].confirmed == 0L) JsonArray(emptyList())
+                        else buildJsonArray { add(coin(tx, ix, rows[ix].confirmed)) }
+                    }
+                }
+                BalanceWatch.check(p) { notes += it }
+                assertEquals(rows.map { it.scriptHash } + listOf(healthy), queried)
+                assertEquals(original, p.values[aKey])
+                assertTrue(notes.isEmpty())
+            }
+        } finally { com.kilombino.kilowallet.core.tor.Tor.electrum = tor }
+    }
+
     @Test fun watchRegistrationLegacyReadDoesNotMigrateCatalog() {
         val p = FakePlatform()
         val key = Signer.accountZpub(words, "legacy watch fixture")
